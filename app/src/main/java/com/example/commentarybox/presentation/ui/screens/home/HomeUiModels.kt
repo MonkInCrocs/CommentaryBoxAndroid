@@ -1,0 +1,27 @@
+package com.example.commentarybox.presentation.ui.screens.home
+
+data class MatchSummary(
+    val id: String,
+    val teamA: TeamMini,
+    val teamB: TeamMini,
+    val scoreA: String?,
+    val oversA: String?,
+    val scoreB: String?,
+    val oversB: String?,
+    val requiredRuns: String?,
+    val striker: String?,
+    val bowler: String?,
+    val startTime: String,
+    val venue: String,
+    val isLive: Boolean
+)
+
+data class TeamMini(
+    val name: String,
+    val shortName: String
+)
+
+data class HomeFeature(
+    val title: String,
+    val route: String
+)
