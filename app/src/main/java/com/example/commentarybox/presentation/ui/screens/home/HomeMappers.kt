@@ -1,0 +1,21 @@
+package com.example.commentarybox.presentation.ui.screens.home
+
+import com.example.commentarybox.domain.models.Match
+
+fun Match.toUi(): MatchSummary {
+    return MatchSummary(
+        id = id,
+        teamA = TeamMini(teamA, teamA.take(3)),
+        teamB = TeamMini(teamB, teamB.take(3)),
+        scoreA = scoreA,
+        oversA = oversA,
+        scoreB = scoreB,
+        oversB = oversB,
+        requiredRuns = null,
+        striker = null,
+        bowler = null,
+        startTime = startTime,
+        venue = venue,
+        isLive = isLive
+    )
+}
