@@ -11,8 +11,28 @@ data class MatchSummary(
     val requiredRuns: String?,
     val striker: String?,
     val bowler: String?,
-    val startTime: String,
-    val venue: String,
+    val startTime: String?,
+    val venue: String?,
+    val isLive: Boolean
+)
+
+data class LiveMatchUi(
+    val id: String,
+    val teamA: TeamMini,
+    val teamAName: String,
+    val teamALogoKey: String,
+    val teamB: TeamMini,
+    val teamBName: String,
+    val teamBLogoKey: String,
+    val scoreA: String?,
+    val oversA: String?,
+    val scoreB: String?,
+    val oversB: String?,
+    val requiredRuns: String?,
+    val striker: String?,
+    val bowler: String?,
+    val startTime: String?,
+    val venue: String?,
     val isLive: Boolean
 )
 
