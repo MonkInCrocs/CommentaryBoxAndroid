@@ -1,7 +1,6 @@
 package com.example.commentarybox.presentation.ui.components.cards
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,7 +35,8 @@ fun LiveMatchCard(match: MatchSummary) {
 
         Text(
             "${match.teamA.name} vs ${match.teamB.name}",
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.height(8.dp))
         Row(
@@ -50,13 +48,13 @@ fun LiveMatchCard(match: MatchSummary) {
         }
         Spacer(Modifier.height(8.dp))
         match.requiredRuns?.let {
-            Text("Need $it to win")
+            Text("Need $it to win", color = MaterialTheme.colorScheme.onSurface)
         }
         match.striker?.let {
-            Text("Striker: $it")
+            Text("Striker: $it", color = MaterialTheme.colorScheme.onSurface)
         }
         match.bowler?.let {
-            Text("Bowler: $it")
+            Text("Bowler: $it", color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }

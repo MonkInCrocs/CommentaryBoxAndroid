@@ -23,14 +23,13 @@ fun UpcomingMatchCard(match: MatchSummary) {
             )
             .padding(16.dp)
     ) {
-        Text("UPCOMING MATCH")
-
+        Text("UPCOMING MATCH", color = MaterialTheme.colorScheme.onSurface)
         Text(
             "${match.teamA.name} vs ${match.teamB.name}",
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface
         )
-
-        Text(match.startTime)
-        Text(match.venue)
+        Text(match.startTime, color = MaterialTheme.colorScheme.onSurface)
+        Text(match.venue, color = MaterialTheme.colorScheme.onSurface)
     }
 }

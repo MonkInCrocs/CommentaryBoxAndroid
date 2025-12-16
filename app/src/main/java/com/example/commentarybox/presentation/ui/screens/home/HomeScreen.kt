@@ -4,10 +4,7 @@ import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -15,7 +12,6 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,13 +22,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.commentarybox.presentation.ui.screens.home.HomeViewModel
-import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.commentarybox.presentation.ui.components.cards.TeamScore
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.commentarybox.presentation.ui.components.navigation.BottomNavItem
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.commentarybox.presentation.ui.components.cards.LiveMatchCard
 import com.example.commentarybox.presentation.ui.components.cards.UpcomingMatchCard
+import com.example.commentarybox.presentation.ui.theme.CommentaryBoxTheme
 
 @Composable
 fun HomeScreen(
@@ -40,18 +35,42 @@ fun HomeScreen(
     onNavigate: (String) -> Unit
 ) {
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
+    HomeScreenContent(ui = ui, onNavigate = onNavigate)
+//    LazyColumn(
+//        modifier = Modifier.fillMaxSize()
+//    ) {
+//        item { PremiumButton(onNavigate) }
+//        item { CommentaryBanner() }
+//        ui.liveMatch?.let { live ->
+//            item { LiveMatchCard(live) }
+//        }
+//        if (ui.upcomingMatches.isNotEmpty()) {
+//            item {
+//                UpcomingMatchCard(ui.upcomingMatches.first())
+//            }
+//        }
+//        item { FeatureGrid(ui.featureCards, onNavigate) }
+//        item { Spacer(Modifier.height(80.dp)) }
+//    }
+}
+
+@Composable
+fun HomeScreenContent(
+    ui: HomeUiState,
+    onNavigate: (String) -> Unit
+) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
     ) {
         item { PremiumButton(onNavigate) }
         item { CommentaryBanner() }
-        ui.liveMatch?.let { live ->
-            item { LiveMatchCard(live) }
+        ui.liveMatch?.let {
+            item { LiveMatchCard(it) }
         }
         if (ui.upcomingMatches.isNotEmpty()) {
-            item {
-                UpcomingMatchCard(ui.upcomingMatches.first())
-            }
+            item { UpcomingMatchCard(ui.upcomingMatches.first()) }
         }
         item { FeatureGrid(ui.featureCards, onNavigate) }
         item { Spacer(Modifier.height(80.dp)) }
@@ -62,16 +81,20 @@ fun HomeScreen(
 fun PremiumButton(onNavigate: (String) -> Unit) {
     Box(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        contentAlignment = Alignment.CenterStart
+            .padding(16.dp)
+            .background(
+                brush = Brush.horizontalGradient(
+                    listOf(Color(0xFFFFD700), Color(0xFFFFA000))
+                ),
+                shape = RoundedCornerShape(12.dp)
+            )
+            .clickable { onNavigate("premium") }
+            .padding(vertical = 10.dp, horizontal = 16.dp)
     ) {
-        Button(
-            onClick = { onNavigate("premium") },
-            shape = RoundedCornerShape(8.dp)
-        ) {
-            Text("PREMIUM")
-        }
+        Text(
+            text = "GO PREMIUM",
+            style = MaterialTheme.typography.labelLarge
+        )
     }
 }
 
@@ -81,14 +104,27 @@ fun CommentaryBanner() {
         modifier = Modifier
             .fillMaxWidth()
             .height(165.dp)
-            .padding(horizontal = 16.dp)
+            .padding(16.dp)
             .background(
-                color = Color.DarkGray,
-                shape = RoundedCornerShape(16.dp)
-            ),
-        contentAlignment = Alignment.Center
+                brush = Brush.linearGradient(
+                    listOf(Color(0xFF1E1E1E), Color(0xFF2C2C2C))
+                ),
+                shape = RoundedCornerShape(20.dp)
+            )
+            .padding(16.dp)
     ) {
-        Text("COMMENTARY BOX BANNER")
+        Column(
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("Live Ball-by-Ball Commentary",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface)
+            Text("Fast. Accurate. No ads.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.Gray)
+            Text("Explore →",
+                color = Color.Green)
+        }
     }
 }
 
@@ -97,26 +133,34 @@ fun FeatureGrid(
     features: List<HomeFeature>,
     onNavigate: (String) -> Unit
 ) {
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+    Column(
         modifier = Modifier.padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        items(features) { feature ->
-            Box(
-                modifier = Modifier
-                    .height(80.dp)
-                    .background(
-                        Color.DarkGray,
-                        RoundedCornerShape(16.dp)
-                    )
-                    .clickable {
-                        onNavigate(feature.route)
-                    },
-                contentAlignment = Alignment.Center
+        features.chunked(2).forEach { rowItems ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(feature.title)
+                rowItems.forEach { feature ->
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(80.dp)
+                            .background(
+                                Color.DarkGray,
+                                RoundedCornerShape(16.dp)
+                            )
+                            .clickable { onNavigate(feature.route) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(feature.title, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+
+                if (rowItems.size == 1) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
             }
         }
     }
@@ -190,31 +234,31 @@ fun HomeScreenPreview() {
             HomeFeature("Archive", "archive")
         )
     )
-    MaterialTheme {
-        HomeScreenPreviewContent(
+    CommentaryBoxTheme {
+        HomeScreenContent(
             ui = previewState,
             onNavigate = {}
         )
     }
 }
 
-@Composable
-private fun HomeScreenPreviewContent(
-    ui: HomeUiState,
-    onNavigate: (String) -> Unit
-) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize()
-    ) {
-        item { PremiumButton(onNavigate) }
-        item { CommentaryBanner() }
-        ui.liveMatch?.let {
-            item { LiveMatchCard(it) }
-        }
-        if (ui.upcomingMatches.isNotEmpty()) {
-            item { UpcomingMatchCard(ui.upcomingMatches.first()) }
-        }
-        item { FeatureGrid(ui.featureCards, onNavigate) }
-        item { Spacer(Modifier.height(80.dp)) }
-    }
-}
+//@Composable
+//private fun HomeScreenPreviewContent(
+//    ui: HomeUiState,
+//    onNavigate: (String) -> Unit
+//) {
+//    LazyColumn(
+//        modifier = Modifier.fillMaxSize()
+//    ) {
+//        item { PremiumButton(onNavigate) }
+//        item { CommentaryBanner() }
+//        ui.liveMatch?.let {
+//            item { LiveMatchCard(it) }
+//        }
+//        if (ui.upcomingMatches.isNotEmpty()) {
+//            item { UpcomingMatchCard(ui.upcomingMatches.first()) }
+//        }
+//        item { FeatureGrid(ui.featureCards, onNavigate) }
+//        item { Spacer(Modifier.height(80.dp)) }
+//    }
+//}
