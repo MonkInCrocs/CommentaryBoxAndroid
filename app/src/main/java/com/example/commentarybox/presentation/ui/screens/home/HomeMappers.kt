@@ -5,8 +5,14 @@ import com.example.commentarybox.domain.models.Match
 fun Match.toUi(): MatchSummary {
     return MatchSummary(
         id = id,
-        teamA = TeamMini(teamA, teamA.take(3)),
-        teamB = TeamMini(teamB, teamB.take(3)),
+        teamA = TeamMini(
+            name = teamA,
+            shortName = teamA.take(3)
+        ),
+        teamB = TeamMini(
+            name = teamB,
+            shortName = teamB.take(3)
+        ),
         scoreA = scoreA,
         oversA = oversA,
         scoreB = scoreB,

@@ -2,59 +2,140 @@ package com.example.commentarybox.presentation.ui.components.cards
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.example.commentarybox.presentation.ui.screens.home.MatchSummary
+import com.example.commentarybox.presentation.ui.screens.home.LiveMatchUi
 
 @Composable
-fun LiveMatchCard(match: MatchSummary) {
-    Column(
+fun LiveMatchCard(match: LiveMatchUi) {
+    Box(
         modifier = Modifier
+            .fillMaxWidth()
             .padding(16.dp)
             .background(
-                brush = Brush.verticalGradient(
-                    listOf(Color(0xFF0B1A3A), Color.Black)
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Color(0xFF0B1C3D),
+                        Color(0xFF0A0F1F),
+                        Color.Black
+                    )
                 ),
                 shape = RoundedCornerShape(24.dp)
             )
-            .padding(16.dp)
+            .padding(20.dp)
     ) {
-        Text("LIVE", color = Color.Red)
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .background(Color.Red, RoundedCornerShape(12.dp))
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        "LIVE",
+                        color = Color.White,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TeamLiveBadge(match.teamA.shortName)
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        "VS",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color.White.copy(alpha = 0.7f)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    TeamLiveBadge(match.teamB.shortName)
+                }
 
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                TeamScoreBlock(
+                    team = match.teamA.name,
+                    score = match.scoreA,
+                    overs = match.oversA
+                )
+                TeamScoreBlock(
+                    team = match.teamB.name,
+                    score = match.scoreB,
+                    overs = match.oversB,
+                    alignEnd = true
+                )
+            }
+
+            /* Match situation */
+            Text(
+                match.requiredRuns ?: "",
+                style = MaterialTheme.typography.titleSmall,
+                color = Color(0xFF4CAF50),
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
+
+            /* Footer */
+            Text(
+                "Striker: ${match.striker}  •  Bowler: ${match.bowler}",
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.Gray
+            )
+        }
+    }
+}
+
+@Composable
+fun TeamScoreBlock(
+    team: String,
+    score: String?,
+    overs: String?,
+    alignEnd: Boolean = false
+) {
+    Column(horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start) {
+        Text(team, color = Color.LightGray)
         Text(
-            "${match.teamA.name} vs ${match.teamB.name}",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            score ?: "--",
+            style = MaterialTheme.typography.headlineSmall,
+            color = Color.White
         )
-        Spacer(Modifier.height(8.dp))
-        Row(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            TeamScore(match.teamA.name, match.scoreA, match.oversA)
-            TeamScore(match.teamB.name, match.scoreB, match.oversB)
-        }
-        Spacer(Modifier.height(8.dp))
-        match.requiredRuns?.let {
-            Text("Need $it to win", color = MaterialTheme.colorScheme.onSurface)
-        }
-        match.striker?.let {
-            Text("Striker: $it", color = MaterialTheme.colorScheme.onSurface)
-        }
-        match.bowler?.let {
-            Text("Bowler: $it", color = MaterialTheme.colorScheme.onSurface)
-        }
+        Text(
+            "${overs ?: ""} ov",
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.Gray
+        )
+    }
+}
+
+@Composable
+fun TeamLiveBadge(shortName: String) {
+    Box(
+        modifier = Modifier
+            .background(
+                Color.White.copy(alpha = 0.12f),
+                RoundedCornerShape(8.dp)
+            )
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+    ) {
+        Text(
+            text = shortName,
+            style = MaterialTheme.typography.labelLarge,
+            color = Color.White
+        )
     }
 }

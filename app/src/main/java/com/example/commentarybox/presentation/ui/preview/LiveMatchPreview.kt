@@ -1,0 +1,33 @@
+package com.example.commentarybox.presentation.ui.preview
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.commentarybox.presentation.ui.components.cards.LiveMatchCard
+import com.example.commentarybox.presentation.ui.screens.home.LiveMatchUi
+import com.example.commentarybox.presentation.ui.screens.home.TeamMini
+
+@Preview(showBackground = true)
+@Composable
+fun LiveMatchPreview() {
+    LiveMatchCard(
+        match = LiveMatchUi(
+            id = "1",
+            teamA = TeamMini("India", "IND"),
+            teamAName = "India",
+            teamALogoKey = "IND",
+            teamB = TeamMini("Australia", "AUS"),
+            teamBName = "Australia",
+            teamBLogoKey = "AUS",
+            scoreA = "152/3",
+            oversA = "18.2",
+            scoreB = "148/6",
+            oversB = "20.0",
+            requiredRuns = "India need 12 runs in 10 balls",
+            striker = "Kohli",
+            bowler = "Starc",
+            startTime = "Today, 7:30 PM",
+            venue = "Mumbai",
+            isLive = true
+        )
+    )
+}

@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.commentarybox.domain.usecases.match.GetLiveMatchUseCase
 import com.example.commentarybox.domain.usecases.team.GetUpcomingMatchesUseCase
+import com.example.commentarybox.presentation.ui.mappers.toLiveMatchUi
+import com.example.commentarybox.presentation.ui.mappers.toUpcomingMatchUi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,8 +29,8 @@ class HomeViewModel @Inject constructor(
             val upcomingMatches = getUpcomingMatchesUseCase()
 
             _uiState.value = HomeUiState(
-                liveMatch = liveMatch?.toUi(), // mapping
-                upcomingMatches = upcomingMatches.map { it.toUi() },
+                liveMatch = liveMatch?.toLiveMatchUi(),
+                upcomingMatches = upcomingMatches.map { it.toUpcomingMatchUi() },
                 featureCards = defaultFeatures(),
                 isLoading = false
             )
@@ -41,4 +43,3 @@ class HomeViewModel @Inject constructor(
         HomeFeature("Archive", "archive")
     )
 }
-

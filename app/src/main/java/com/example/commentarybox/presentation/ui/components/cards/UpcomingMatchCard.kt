@@ -1,35 +1,174 @@
 package com.example.commentarybox.presentation.ui.components.cards
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.commentarybox.presentation.ui.screens.home.MatchSummary
+import com.example.commentarybox.presentation.ui.screens.home.UpcomingMatchUi
+
 
 @Composable
-fun UpcomingMatchCard(match: MatchSummary) {
-    Column(
-        modifier = Modifier
+fun UpcomingMatchCard(
+    match: UpcomingMatchUi,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
             .padding(16.dp)
             .background(
-                Color(0xFF0B3C78),
-                RoundedCornerShape(24.dp)
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFF0A3D91),
+                        Color(0xFF020B1A)
+                    ),
+                    radius = 900f
+                ),
+                shape = RoundedCornerShape(24.dp)
             )
-            .padding(16.dp)
+            .padding(20.dp)
     ) {
-        Text("UPCOMING MATCH", color = MaterialTheme.colorScheme.onSurface)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = "UPCOMING MATCH",
+                style = MaterialTheme.typography.titleSmall,
+                color = Color.White.copy(alpha = 0.9f)
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TeamBadge(
+                    shortName = match.teamALogoKey,
+                    fullName = match.teamAName
+                )
+                Text(
+                    text = "VS",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Color.White
+                )
+                TeamBadge(
+                    shortName = match.teamBLogoKey,
+                    fullName = match.teamBName
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Schedule,
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.7f),
+                    modifier = Modifier.size(16.dp)
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "${match.matchDate} • ${match.matchTime}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.85f)
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.LocationOn,
+                    contentDescription = null,
+                    tint = Color.Red,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                match.venue?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.85f)
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            LiveActivityToggle()
+        }
+    }
+}
+
+
+@Composable
+fun TeamBadge(
+    shortName: String,
+    fullName: String
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            modifier = Modifier
+                .size(90.dp)
+                .background(
+                    Color.Black.copy(alpha = 0.25f),
+                    RoundedCornerShape(16.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = shortName,
+                style = MaterialTheme.typography.titleLarge,
+                color = Color.White
+            )
+        }
+        Spacer(Modifier.height(6.dp))
         Text(
-            "${match.teamA.name} vs ${match.teamB.name}",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            text = fullName,
+            style = MaterialTheme.typography.labelMedium,
+            color = Color.White.copy(alpha = 0.8f),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.widthIn(max = 120.dp)
         )
-        Text(match.startTime, color = MaterialTheme.colorScheme.onSurface)
-        Text(match.venue, color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+@Composable
+fun LiveActivityToggle() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                Color.Black.copy(alpha = 0.35f),
+                RoundedCornerShape(50)
+            )
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = "ENABLE LIVE ACTIVITY",
+            style = MaterialTheme.typography.labelLarge,
+            color = Color.White
+        )
+        Switch(
+            checked = false,
+            onCheckedChange = {},
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Color.White,
+                checkedTrackColor = Color(0xFF1E88E5)
+            )
+        )
     }
 }
