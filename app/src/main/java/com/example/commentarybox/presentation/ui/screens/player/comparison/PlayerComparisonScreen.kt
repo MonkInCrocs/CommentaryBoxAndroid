@@ -17,6 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -24,8 +26,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.commentarybox.presentation.ui.theme.CommentaryBoxTheme
-//import com.example.commentarybox.presentation.ui.theme.PlayerOneRed
-//import com.example.commentarybox.presentation.ui.theme.PlayerTwoBlue
+import com.example.commentarybox.presentation.ui.theme.PlayerOneRed
+import com.example.commentarybox.presentation.ui.theme.PlayerOneRedDark
+import com.example.commentarybox.presentation.ui.theme.PlayerTwoBlue
+import com.example.commentarybox.presentation.ui.theme.PlayerTwoBlueDark
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
+import com.example.commentarybox.R
+import androidx.compose.foundation.Image
+import com.example.commentarybox.presentation.ui.theme.SelectedTabColor
+
 
 @Composable
 fun PlayerComparisonScreen(
@@ -52,8 +62,10 @@ fun PlayerComparisonScreenContent(
             TopAppBar(
                 title = {
                     Text(
-                        "Player Comparison",
-                        style = MaterialTheme.typography.titleLarge
+                        "PLAYER COMPARISON",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold
+                        )
                     )
                 },
                 navigationIcon = {
@@ -65,8 +77,8 @@ fun PlayerComparisonScreenContent(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground
                 )
             )
         }
@@ -116,88 +128,98 @@ fun PlayerComparisonHeader(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
-            )
-            .padding(vertical = 24.dp, horizontal = 16.dp)
+            .height(240.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Player 1
-            PlayerCard(
-                player = playerOne,
-                modifier = Modifier.weight(1f),
-                alignment = Alignment.Start,
-                isPlayerOne = true
-            )
+        // Background Image
+        Image(
+            painter = painterResource(id = R.drawable.vs_background),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
 
-            // VS Indicator
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.primary,
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
+        // Dark overlay for text readability
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Black.copy(alpha = 0.3f),
+                            Color.Black.copy(alpha = 0.5f)
+                        )
+                    )
+                )
+        )
+
+        // Player Content
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(vertical = 16.dp, horizontal = 16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "VS",
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = MaterialTheme.colorScheme.onPrimary
+                // Player 1 - Red Side
+                PlayerCard(
+                    player = playerOne,
+                    modifier = Modifier.weight(1f),
+                    alignment = Alignment.Start,
+                    primaryColor = PlayerOneRed,
+                    gradientColors = listOf(PlayerOneRedDark, PlayerOneRed)
+                )
+
+
+
+                // Player 2 - Blue Side
+                PlayerCard(
+                    player = playerTwo,
+                    modifier = Modifier.weight(1f),
+                    alignment = Alignment.End,
+                    primaryColor = PlayerTwoBlue,
+                    gradientColors = listOf(PlayerTwoBlueDark, PlayerTwoBlue)
                 )
             }
-
-            // Player 2
-            PlayerCard(
-                player = playerTwo,
-                modifier = Modifier.weight(1f),
-                alignment = Alignment.End,
-                isPlayerOne = false
-            )
         }
     }
 }
-
 @Composable
 fun PlayerCard(
     player: PlayerComparisonDisplay,
     modifier: Modifier = Modifier,
     alignment: Alignment.Horizontal,
-    isPlayerOne: Boolean
+    primaryColor: Color,
+    gradientColors: List<Color>
 ) {
     Column(
         modifier = modifier,
         horizontalAlignment = alignment
     ) {
-        // Player Image Placeholder
+        // Player Image with Gradient Background
         Box(
             modifier = Modifier
-                .size(80.dp)
+                .size(100.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .background(
+                    brush = Brush.verticalGradient(gradientColors)
+                )
                 .border(
                     width = 3.dp,
-                    color = if (isPlayerOne)
-                        MaterialTheme.colorScheme.error  // Red-ish for player 1
-                    else
-                        MaterialTheme.colorScheme.tertiary,  // Blue-ish for player 2
+                    color = primaryColor,
                     shape = CircleShape
                 ),
             contentAlignment = Alignment.Center
         ) {
+            // Placeholder for player initials (replace with AsyncImage when API ready)
             Text(
-                text = player.name.take(2).uppercase(),
-                style = MaterialTheme.typography.titleLarge.copy(
+                text = player.name.split(" ").mapNotNull { it.firstOrNull() }.take(2).joinToString(""),
+                style = MaterialTheme.typography.headlineLarge.copy(
                     fontWeight = FontWeight.Bold
                 ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = Color.White
             )
         }
 
@@ -205,10 +227,10 @@ fun PlayerCard(
 
         Text(
             text = player.name,
-            style = MaterialTheme.typography.titleMedium.copy(
+            style = MaterialTheme.typography.bodyLarge.copy(
                 fontWeight = FontWeight.Bold
             ),
-            color = MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.onBackground,
             textAlign = if (alignment == Alignment.Start)
                 TextAlign.Start else TextAlign.End
         )
@@ -216,7 +238,7 @@ fun PlayerCard(
         Text(
             text = player.country,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
             textAlign = if (alignment == Alignment.Start)
                 TextAlign.Start else TextAlign.End
         )
@@ -255,12 +277,12 @@ fun FormatTab(
 ) {
     Box(
         modifier = modifier
-            .height(40.dp)
+            .height(44.dp)
             .background(
                 color = if (isSelected)
-                    MaterialTheme.colorScheme.primary
+                    SelectedTabColor // Figma color E3D8D8
                 else
-                    MaterialTheme.colorScheme.surfaceVariant,
+                    MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(8.dp)
             )
             .clickable(onClick = onClick),
@@ -272,9 +294,9 @@ fun FormatTab(
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
             ),
             color = if (isSelected)
-                MaterialTheme.colorScheme.onPrimary
+                Color.Black
             else
-                MaterialTheme.colorScheme.onSurfaceVariant
+                MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -293,35 +315,36 @@ fun ComparisonStatBar(
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontWeight = FontWeight.Medium
             ),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 8.dp),
             textAlign = TextAlign.Center
         )
 
-        // Comparison Bars
+        // Comparison Bars - Red vs Blue
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Player 1 Value (Right-aligned)
             Text(
                 text = stat.playerOneValue,
                 style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = com.example.commentarybox.presentation.ui.theme.Chillax
                 ),
-                color = MaterialTheme.colorScheme.error,  // Theme color!
-                modifier = Modifier.width(50.dp),
+                color = PlayerOneRed,
+                modifier = Modifier.width(60.dp),
                 textAlign = TextAlign.End
             )
 
-            // Player 1 Bar (Growing from right to left)
+            // Player 1 Bar (Red - Growing from right to left)
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(24.dp)
+                    .height(28.dp)
             ) {
                 Box(
                     modifier = Modifier
@@ -329,20 +352,25 @@ fun ComparisonStatBar(
                         .fillMaxWidth(stat.playerOneProgress)
                         .align(Alignment.CenterEnd)
                         .background(
-                            color = MaterialTheme.colorScheme.error,  // Theme color!
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(
+                                    PlayerOneRedDark,
+                                    PlayerOneRed
+                                )
+                            ),
                             shape = RoundedCornerShape(
-                                topStart = 12.dp,
-                                bottomStart = 12.dp
+                                topStart = 14.dp,
+                                bottomStart = 14.dp
                             )
                         )
                 )
             }
 
-            // Player 2 Bar (Growing from left to right)
+            // Player 2 Bar (Blue - Growing from left to right)
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(24.dp)
+                    .height(28.dp)
             ) {
                 Box(
                     modifier = Modifier
@@ -350,10 +378,15 @@ fun ComparisonStatBar(
                         .fillMaxWidth(stat.playerTwoProgress)
                         .align(Alignment.CenterStart)
                         .background(
-                            color = MaterialTheme.colorScheme.tertiary,  // Theme color!
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(
+                                    PlayerTwoBlue,
+                                    PlayerTwoBlueDark
+                                )
+                            ),
                             shape = RoundedCornerShape(
-                                topEnd = 12.dp,
-                                bottomEnd = 12.dp
+                                topEnd = 14.dp,
+                                bottomEnd = 14.dp
                             )
                         )
                 )
@@ -363,10 +396,11 @@ fun ComparisonStatBar(
             Text(
                 text = stat.playerTwoValue,
                 style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = com.example.commentarybox.presentation.ui.theme.Chillax
                 ),
-                color = MaterialTheme.colorScheme.tertiary,  // Theme color!
-                modifier = Modifier.width(50.dp),
+                color = PlayerTwoBlue,
+                modifier = Modifier.width(60.dp),
                 textAlign = TextAlign.Start
             )
         }
