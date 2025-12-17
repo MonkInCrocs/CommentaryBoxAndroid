@@ -12,3 +12,7 @@ val OnLight = Color(0xFF121212)
 
 val Gold = Color(0xFFFFD700)
 val AccentGreen = Color(0xFF00C853)
+
+
+
+
