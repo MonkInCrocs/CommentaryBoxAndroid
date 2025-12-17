@@ -7,7 +7,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -24,11 +23,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.commentarybox.domain.models.Match
 import com.example.commentarybox.domain.models.Player
 import com.example.commentarybox.presentation.navigation.FavouriteTeamScreen
+import com.example.commentarybox.presentation.ui.components.cards.UpcomingMatchCard
+import com.example.commentarybox.presentation.ui.components.cards.PreviousMatchCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,6 +38,7 @@ fun FavoriteTeamScreen(
     onSeeAllPlayers: (String) -> Unit,
     onPlayerClick: (String) -> Unit
 ) {
+    // Collect UI state from ViewModel
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -64,7 +65,7 @@ fun FavoriteTeamScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = {  }) {
+                    IconButton(onClick = onBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
@@ -81,124 +82,145 @@ fun FavoriteTeamScreen(
     ) { padding ->
         when {
             uiState.isLoading -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = Color(0xFF64B5F6))
-                }
+                LoadingState()
             }
             uiState.error != null -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(16.dp)
-                    ) {
-                        Text(
-                            text = uiState.error ?: "Error loading team data",
-                            color = Color(0xFFEF5350),
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(
-                            onClick = { viewModel.retry() },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF1E3A5F)
-                            )
-                        ) {
-                            Text("Retry", color = Color.White)
-                        }
-                    }
-                }
+                ErrorState(
+                    error = uiState.error!!,
+                    onRetry = { viewModel.retry() }
+                )
             }
             uiState.team != null -> {
-                val team = uiState.team!!
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Team Players Section
-                    if (team.players.isNotEmpty()) {
-                        TeamPlayersSection(
-                            players = team.players.take(4),
-                            onSeeAllClick = {
-                                onSeeAllPlayers(team.id)
-                            },
-                            onPlayerClick = onPlayerClick
-                        )
-                        Spacer(modifier = Modifier.height(24.dp))
-                    }
-
-                    // Upcoming Matches Section
-                    if (team.upcomingMatches.isNotEmpty()) {
-                        UpcomingMatchesSection(
-                            matches = team.upcomingMatches
-                        )
-                        Spacer(modifier = Modifier.height(24.dp))
-                    }
-
-                    // Previous Matches Section
-                    if (team.previousMatches.isNotEmpty()) {
-                        PreviousMatchesSection(
-                            matches = team.previousMatches
-                        )
-                        Spacer(modifier = Modifier.height(80.dp))
-                    }
-                }
+                TeamContent(
+                    team = uiState.team!!,
+                    padding = padding,
+                    onSeeAllPlayers = onSeeAllPlayers,
+                    onPlayerClick = onPlayerClick
+                )
             }
         }
     }
 }
 
+// ============== STATE COMPONENTS ==============
+
+@Composable
+private fun LoadingState() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator(color = Color(0xFF64B5F6))
+    }
+}
+
+@Composable
+private fun ErrorState(
+    error: String,
+    onRetry: () -> Unit
+) {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(16.dp)
+        ) {
+            Text(
+                text = error,
+                color = Color(0xFFEF5350),
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Button(
+                onClick = onRetry,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF1E3A5F)
+                )
+            ) {
+                Text("Retry", color = Color.White)
+            }
+        }
+    }
+}
+
+// ============== MAIN CONTENT ==============
+
+@Composable
+private fun TeamContent(
+    team: com.example.commentarybox.domain.models.Team,
+    padding: PaddingValues,
+    onSeeAllPlayers: (String) -> Unit,
+    onPlayerClick: (String) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .verticalScroll(rememberScrollState())
+    ) {
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Team Players Section
+        if (team.players.isNotEmpty()) {
+            TeamPlayersSection(
+                players = team.players.take(4),
+                onSeeAllClick = { onSeeAllPlayers(team.id) },
+                onPlayerClick = onPlayerClick
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+
+        // Upcoming Matches Section
+        if (team.upcomingMatches.isNotEmpty()) {
+            MatchesSection(
+                title = "Upcoming Matches",
+                matches = team.upcomingMatches,
+                isUpcoming = true
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+
+        // Previous Matches Section
+        if (team.previousMatches.isNotEmpty()) {
+            MatchesSection(
+                title = "Previous Matches",
+                matches = team.previousMatches,
+                isUpcoming = false
+            )
+            Spacer(modifier = Modifier.height(80.dp))
+        }
+    }
+}
+
+// ============== SECTION COMPONENTS ==============
+
+/**
+ Team Players Section
+ Shows horizontal scrolling player cards
+ */
 @Composable
 private fun TeamPlayersSection(
     players: List<Player>,
     onSeeAllClick: () -> Unit,
     onPlayerClick: (String) -> Unit
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        // Section Header
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Team Players",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-                fontSize = 20.sp
-            )
-            TextButton(onClick = onSeeAllClick) {
-                Text(
-                    text = "See All",
-                    color = Color(0xFF64B5F6),
-                    fontSize = 14.sp
-                )
-            }
-        }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SectionHeader(
+            title = "Team Players",
+            onActionClick = onSeeAllClick,
+            actionText = "See All"
+        )
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Players Horizontal Scroll
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             items(players) { player ->
+                // PlayerMiniCard - defined below as private function
                 PlayerMiniCard(
                     player = player,
                     onClick = { onPlayerClick(player.id) }
@@ -215,37 +237,38 @@ private fun PlayerMiniCard(
 ) {
     Column(
         modifier = Modifier
-            .width(85.dp)
-            .clickable(onClick = onClick),
+            .width(85.dp)  // Fixed width for horizontal scroll
+            .clickable(onClick = onClick),  // Entire card clickable
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Player Image with Coil
+        // Player Photo - Circular
         AsyncImage(
-            model = player.photoUrl,
+            model = player.photoUrl,  // Image URL from API
             contentDescription = player.name,
             modifier = Modifier
-                .size(70.dp)
+                .size(70.dp)  // 70dp circular image
                 .clip(CircleShape)
-                .background(Color(0xFF1E3A5F)),
-            contentScale = ContentScale.Crop
+                .background(Color(0xFF1E3A5F)),  // Background while loading
+            contentScale = ContentScale.Crop  // Fills circle, crops excess
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Player Name (First name only)
+        // Player First Name Only
         Text(
             text = player.name.split(" ").firstOrNull() ?: player.name,
+            // Splits "Virat Kohli" → shows "Virat"
             style = MaterialTheme.typography.bodySmall,
             color = Color.White,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = TextOverflow.Ellipsis,  // "..." if too long
             fontSize = 12.sp
         )
 
         // Player Role
         Text(
-            text = player.role,
+            text = player.role,  // "Batsman", "Bowler", "All-rounder"
             style = MaterialTheme.typography.labelSmall,
             color = Color.Gray,
             maxLines = 1,
@@ -255,247 +278,71 @@ private fun PlayerMiniCard(
     }
 }
 
+
+/**
+ * Matches Section
+ * Shows list of matches (upcoming or previous)
+ * Uses UpcomingMatchCard and PreviousMatchCard from separate files
+ */
 @Composable
-private fun UpcomingMatchesSection(
-    matches: List<Match>
+private fun MatchesSection(
+    title: String,
+    matches: List<Match>,
+    isUpcoming: Boolean
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
     ) {
-        Text(
-            text = "Upcoming Matches",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = Color.White,
-            fontSize = 20.sp,
-            modifier = Modifier.padding(bottom = 12.dp)
-        )
+        SectionHeader(title = title)
 
         matches.forEach { match ->
-            UpcomingMatchCard(match = match)
+            // Conditional card rendering
+            // These cards come from separate files:
+            // - com.example.commentarybox.presentation.ui.components.cards.UpcomingMatchCard
+            // - com.example.commentarybox.presentation.ui.components.cards.PreviousMatchCard
+            if (isUpcoming) {
+                //UpcomingMatchCard(match = match )
+            } else {
+                PreviousMatchCard(match = match)
+            }
             Spacer(modifier = Modifier.height(12.dp))
         }
     }
 }
 
+/**
+ * Section Header
+ * Reusable header with optional action button
+ */
 @Composable
-private fun UpcomingMatchCard(
-    match: Match
+private fun SectionHeader(
+    title: String,
+    actionText: String? = null,
+    onActionClick: (() -> Unit)? = null
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color(0xFF1E3A5F)
-        ),
-        elevation = CardDefaults.cardElevation(4.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // Teams Row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Team A
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    AsyncImage(
-                        model = match.teamALogo,
-                        contentDescription = match.teamA,
-                        modifier = Modifier
-                            .size(60.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF2C5F8D)),
-                        contentScale = ContentScale.Fit
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = match.teamAShort,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        fontSize = 16.sp
-                    )
-                }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+            fontSize = 20.sp
+        )
 
-                // VS Text
+        if (actionText != null && onActionClick != null) {
+            TextButton(onClick = onActionClick) {
                 Text(
-                    text = "VS",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF90A4AE),
-                    modifier = Modifier.padding(horizontal = 20.dp)
-                )
-
-                // Team B
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    AsyncImage(
-                        model = match.teamBLogo,
-                        contentDescription = match.teamB,
-                        modifier = Modifier
-                            .size(60.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF2C5F8D)),
-                        contentScale = ContentScale.Fit
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = match.teamBShort,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        fontSize = 16.sp
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Divider
-            Divider(
-                color = Color(0xFF37474F),
-                thickness = 1.dp,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Match Details
-            Text(
-                text = "${match.date}, ${match.startTime}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White,
-                fontSize = 14.sp
-            )
-            Text(
-                text = match.venue,
-                style = MaterialTheme.typography.bodySmall,
-                color = Color(0xFFB0BEC5),
-                fontSize = 12.sp
-            )
-        }
-    }
-}
-
-@Composable
-private fun PreviousMatchesSection(
-    matches: List<Match>
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-    ) {
-        Text(
-            text = "Previous Matches",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = Color.White,
-            fontSize = 20.sp,
-            modifier = Modifier.padding(bottom = 12.dp)
-        )
-
-        matches.forEach { match ->
-            PreviousMatchCard(match = match)
-            Spacer(modifier = Modifier.height(12.dp))
-        }
-    }
-}
-
-@Composable
-private fun PreviousMatchCard(
-    match: Match
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color(0xFF1E3A5F)
-        ),
-        elevation = CardDefaults.cardElevation(2.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Team A
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
-            ) {
-                AsyncImage(
-                    model = match.teamALogo,
-                    contentDescription = match.teamA,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFF2C5F8D)),
-                    contentScale = ContentScale.Fit
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = match.teamAShort,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        fontSize = 14.sp
-                    )
-                    Text(
-                        text = match.scoreA ?: "",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFFB0BEC5),
-                        fontSize = 12.sp
-                    )
-                }
-            }
-
-            // Team B
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.End,
-                modifier = Modifier.weight(1f)
-            ) {
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = match.scoreB ?: "",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFFB0BEC5),
-                        fontSize = 12.sp
-                    )
-                    Text(
-                        text = match.teamBShort,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        fontSize = 14.sp
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                AsyncImage(
-                    model = match.teamBLogo,
-                    contentDescription = match.teamB,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFF2C5F8D)),
-                    contentScale = ContentScale.Fit
+                    text = actionText,
+                    color = Color(0xFF64B5F6),
+                    fontSize = 14.sp
                 )
             }
         }
