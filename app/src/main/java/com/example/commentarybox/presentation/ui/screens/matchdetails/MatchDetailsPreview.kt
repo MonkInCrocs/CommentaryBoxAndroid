@@ -58,6 +58,64 @@ fun MatchDetailsFullPreview() {
         shortName = "AUS",
         logoKey = "AUS"
     )
+    val firstInnings = InningsScorecardUi(
+        team = india,
+        inningsLabel = "1st Innings",
+        batting = BattingInningsUi(
+            team = india,
+            batsmen = listOf(
+                BatsmanUi("Rohit Sharma", 54, 43, 6, 1, "125.6", true),
+                BatsmanUi("Virat Kohli", 78, 65, 7, 2, "120.0", true),
+                BatsmanUi("KL Rahul", 32, 28, 3, 1, "114.2", false)
+            ),
+            extras = "12 (wd 5, nb 2, lb 3, b 2)",
+            total = "276/7 (50)"
+        ),
+        bowling = BowlingInningsUi(
+            bowlers = listOf(
+                BowlerUi("Mitchell Starc", "10", 56, 2, "5.60"),
+                BowlerUi("Pat Cummins", "10", 48, 1, "4.80"),
+                BowlerUi("Adam Zampa", "10", 52, 3, "5.20")
+            )
+        ),
+        partnerships = listOf(
+            PartnershipUi("Rohit & Kohli", "96 (88)"),
+            PartnershipUi("Kohli & Rahul", "54 (42)")
+        ),
+        fallOfWickets = listOf(
+            FallOfWicketUi("112/1", "Rohit Sharma"),
+            FallOfWicketUi("198/3", "KL Rahul")
+        )
+    )
+    val secondInnings = InningsScorecardUi(
+        team = australia,
+        inningsLabel = "2nd Innings",
+        batting = BattingInningsUi(
+            team = australia,
+            batsmen = listOf(
+                BatsmanUi("David Warner", 44, 38, 5, 1, "115.7", true),
+                BatsmanUi("Steve Smith", 61, 52, 4, 2, "117.3", true),
+                BatsmanUi("Glenn Maxwell", 29, 18, 2, 2, "161.1", false)
+            ),
+            extras = "10 (wd 6, nb 1, lb 2, b 1)",
+            total = "266/8 (48.3)"
+        ),
+        bowling = BowlingInningsUi(
+            bowlers = listOf(
+                BowlerUi("Jasprit Bumrah", "10", 46, 3, "4.60"),
+                BowlerUi("Kuldeep Yadav", "10", 42, 2, "4.20"),
+                BowlerUi("Hardik Pandya", "8.3", 38, 1, "4.47")
+            )
+        ),
+        partnerships = listOf(
+            PartnershipUi("Warner & Smith", "72 (68)"),
+            PartnershipUi("Smith & Maxwell", "48 (31)")
+        ),
+        fallOfWickets = listOf(
+            FallOfWicketUi("89/2", "Warner"),
+            FallOfWicketUi("178/5", "Maxwell")
+        )
+    )
     var previewState by remember {
         mutableStateOf(
             MatchDetailsUiState(
@@ -80,7 +138,7 @@ fun MatchDetailsFullPreview() {
                     MatchTab.SCORECARD,
                     MatchTab.COMMENTARY
                 ),
-                selectedTab = MatchTab.LIVE,
+                selectedTab = MatchTab.SCORECARD,
                 info = MatchInfoUi(
                     venue = "Wankhede Stadium, Mumbai",
                     dateTime = "12 April 2025 • 7:30 PM IST",
@@ -93,13 +151,16 @@ fun MatchDetailsFullPreview() {
                         TeamSquadUi(
                             team = india,
                             players = listOf(
-                                "Rohit Sharma",
+                                "Rohit Sharma(C)",
                                 "Shubman Gill",
                                 "Virat Kohli",
-                                "KL Rahul",
+                                "Shreyas Iyer",
+                                "KL Rahul(WK)",
                                 "Hardik Pandya",
                                 "Ravindra Jadeja",
                                 "Kuldeep Yadav",
+                                "Mohammed Shami",
+                                "Mohammed Siraj",
                                 "Jasprit Bumrah"
                             )
                         ),
@@ -108,72 +169,16 @@ fun MatchDetailsFullPreview() {
                             players = listOf(
                                 "David Warner",
                                 "Travis Head",
+                                "Mitchell Marsh",
                                 "Steve Smith",
                                 "Marnus Labuschagne",
                                 "Glenn Maxwell",
+                                "Josh Inglis(WK)",
                                 "Mitchell Starc",
-                                "Pat Cummins",
+                                "Pat Cummins(C)",
+                                "Josh Hazlewood",
                                 "Adam Zampa"
                             )
-                        )
-                    )
-                ),
-                scorecard = ScorecardUi(
-                    batting = BattingInningsUi(
-                        team = india,
-                        batsmen = listOf(
-                            BatsmanUi(
-                                name = "Virat Kohli",
-                                runs = 82,
-                                balls = 74,
-                                fours = 6,
-                                sixes = 2,
-                                strikeRate = "110.8",
-                                isOut = false
-                            ),
-                            BatsmanUi(
-                                name = "KL Rahul",
-                                runs = 45,
-                                balls = 38,
-                                fours = 3,
-                                sixes = 1,
-                                strikeRate = "118.4",
-                                isOut = true
-                            )
-                        )
-                    ),
-                    bowling = BowlingInningsUi(
-                        bowlers = listOf(
-                            BowlerUi(
-                                name = "Mitchell Starc",
-                                overs = "9.0",
-                                runs = 54,
-                                wickets = 2,
-                                economy = "6.00"
-                            ),
-                            BowlerUi(
-                                name = "Pat Cummins",
-                                overs = "8.0",
-                                runs = 46,
-                                wickets = 1,
-                                economy = "5.75"
-                            )
-                        )
-                    ),
-                    partnerships = listOf(
-                        PartnershipUi(
-                            players = "Kohli & Rahul",
-                            runs = "78 (64)"
-                        )
-                    ),
-                    fallOfWickets = listOf(
-                        FallOfWicketUi(
-                            score = "124/3",
-                            batsman = "Shubman Gill"
-                        ),
-                        FallOfWicketUi(
-                            score = "201/4",
-                            batsman = "KL Rahul"
                         )
                     )
                 ),
@@ -181,31 +186,44 @@ fun MatchDetailsFullPreview() {
                     CommentaryBallUi(
                         over = "45.1",
                         text = "FOUR! Kohli drives through covers.",
-                        type = CommentaryType.FOUR
+                        type = CommentaryType.FOUR,
+                        summary = "4",
+                        timestamp = "2 min ago"
                     ),
                     CommentaryBallUi(
                         over = "45.2",
                         text = "Wide ball down the leg side.",
-                        type = CommentaryType.WIDE
+                        type = CommentaryType.WIDE,
+                        summary = "Wd",
+                        timestamp = "2 min ago"
                     ),
                     CommentaryBallUi(
                         over = "45.3",
                         text = "SIX! Massive hit over long-on.",
-                        type = CommentaryType.SIX
+                        type = CommentaryType.SIX,
+                        summary = "6",
+                        timestamp = "3 min ago"
                     ),
                     CommentaryBallUi(
                         over = "45.4",
                         text = "WICKET! Rahul edges behind.",
-                        type = CommentaryType.WICKET
+                        type = CommentaryType.WICKET,
+                        summary = "W",
+                        timestamp = "3 min ago"
                     ),
                     CommentaryBallUi(
                         over = "45.5",
                         text = "FIFTY for Virat Kohli!",
-                        type = CommentaryType.FIFTY
+                        type = CommentaryType.FIFTY,
+                        summary = "F",
+                        timestamp = "4 min ago"
                     )
                 ),
                 isLoading = false,
-                live = previewLiveUi
+                live = previewLiveUi,
+                scorecard = ScorecardUi(
+                    innings = listOf(firstInnings, secondInnings)
+                )
             )
         )
     }

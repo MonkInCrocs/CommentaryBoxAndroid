@@ -6,15 +6,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -58,35 +62,19 @@ fun MatchDetailsScreen(
             onTabSelected = onTabSelected
         )
         /* ---------- Content ---------- */
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 24.dp)
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .background(Color.Black)
         ) {
             when (ui.selectedTab) {
-                MatchTab.INFO -> {
-                    item { MatchInfoTab(ui.info) }
-                }
-                MatchTab.SCORECARD -> {
-                    ui.scorecard?.let {
-                        item { ScorecardTab(it) }
-                    }
-                }
-                MatchTab.LIVE -> {
-                    item {
-                        MatchLiveTab(
-                            live = ui.live,
-                            isLoading = ui.isLoading
-                        )
-                    }
-                }
-                MatchTab.COMMENTARY -> {
-                    item {
-                        CommentaryTab(balls = ui.commentary)
-                    }
-                }
+                MatchTab.INFO -> { MatchInfoTab(ui.info) }
+                MatchTab.SCORECARD -> { ui.scorecard?.let { ScorecardTab(it) } }
+                MatchTab.LIVE -> { ui.live?.let { MatchLiveTab(live = it, isLoading = ui.isLoading) } }
+                MatchTab.COMMENTARY -> { CommentaryTab(commentary = ui.commentary) }
             }
         }
-
     }
 }
 
@@ -176,7 +164,7 @@ private fun ScoreHeroCard(hero: ScoreHeroUi) {
             hero.statusText.takeIf { it.isNotBlank() }?.let {
                 Text(
                     text = it,
-                    color = Color(0xFF4CAF50),
+                    color = Color(0xFF7C7A7A),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -217,27 +205,47 @@ private fun StatItem(label: String, value: String) {
 /* ---------- Tabs ---------- */
 
 @Composable
-private fun MatchTabs(
+fun MatchTabs(
     tabs: List<MatchTab>,
     selectedTab: MatchTab,
     onTabSelected: (MatchTab) -> Unit
 ) {
-    SecondaryTabRow(
-        selectedTabIndex = tabs.indexOf(selectedTab),
-        containerColor = Color.Black,
-        contentColor = Color.White
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .background(
+                color = Color(0xFF1A1A1A),
+                shape = RoundedCornerShape(28.dp)
+            )
+            .padding(6.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
         tabs.forEach { tab ->
-            Tab(
-                selected = tab == selectedTab,
-                onClick = { onTabSelected(tab) },
-                text = {
-                    Text(
-                        text = tab.name,
-                        color = if (tab == selectedTab) Color.White else Color.Gray
+            val isSelected = tab == selectedTab
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(
+                        if (isSelected) Color(0xFFECECEC)
+                        else Color.Transparent
                     )
-                }
-            )
+                    .clickable { onTabSelected(tab) }
+                    .padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = tab.name,
+                    maxLines = 1,
+                    softWrap = false,
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontSize = TextUnit.Unspecified
+                    ),
+                    color = if (isSelected) Color.Black else Color(0xFFB0B0B0)
+                )
+            }
         }
     }
 }
+

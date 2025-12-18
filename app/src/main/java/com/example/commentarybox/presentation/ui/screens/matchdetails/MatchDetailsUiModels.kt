@@ -98,16 +98,24 @@ data class TeamSquadUi(
 
 /* ---------- Scorecard ---------- */
 
-data class ScorecardUi(
+data class InningsScorecardUi(
+    val team: TeamUi,
+    val inningsLabel: String,
     val batting: BattingInningsUi,
     val bowling: BowlingInningsUi,
     val partnerships: List<PartnershipUi>,
     val fallOfWickets: List<FallOfWicketUi>
 )
 
+data class ScorecardUi(
+    val innings: List<InningsScorecardUi>
+)
+
 data class BattingInningsUi(
     val team: TeamUi,
-    val batsmen: List<BatsmanUi>
+    val batsmen: List<BatsmanUi>,
+    val extras: String,
+    val total: String
 )
 
 data class BowlingInningsUi(
@@ -155,18 +163,17 @@ data class FallOfWicketUi(
 /* ---------- Commentary ---------- */
 
 data class CommentaryBallUi(
-    val over: String,     // "45.4"
+    val over: String,
     val text: String,
-    val type: CommentaryType
+    val summary: String,
+    val type: CommentaryType,
+    val timestamp: String
 )
 
 enum class CommentaryType {
-    NORMAL, FOUR, SIX, WICKET,
-
+    DOT, ONE, TWO, THREE, FOUR, SIX, WICKET,
     /* Extras */
     WIDE, NO_BALL, BYE, LEG_BYE,
-
     /* Milestones */
     FIFTY, CENTURY
 }
-
