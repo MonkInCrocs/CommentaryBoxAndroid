@@ -49,7 +49,7 @@ val AppTypography = Typography(
     // Card titles, match titles
     titleLarge = TextStyle(
         fontFamily = Tanker,
-        fontSize = 18.sp
+        fontSize = 30.sp
     ),
 
     // Normal body text
