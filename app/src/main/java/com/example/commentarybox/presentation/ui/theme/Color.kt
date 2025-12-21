@@ -19,6 +19,7 @@ val PlayerOneRedDark = Color(0xFFB01419)
 val PlayerTwoBlue = Color(0xFF0057E7)     // Exact blue
 val PlayerTwoBlueDark = Color(0xFF003BA5)
 val SelectedTabColor = Color(0xFFE3D8D8)  // ODI button color
+val SelectionPurple = Color(0xFF341687)
 
 
 
