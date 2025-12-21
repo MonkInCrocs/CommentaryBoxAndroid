@@ -34,6 +34,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 import com.example.commentarybox.R
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.unit.sp
 import com.example.commentarybox.presentation.ui.theme.SelectedTabColor
 
 
@@ -156,11 +158,11 @@ fun PlayerComparisonHeader(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(vertical = 16.dp, horizontal = 16.dp)
+                .padding(vertical = 24.dp, horizontal = 48.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Player 1 - Red Side
@@ -216,9 +218,7 @@ fun PlayerCard(
             // Placeholder for player initials (replace with AsyncImage when API ready)
             Text(
                 text = player.name.split(" ").mapNotNull { it.firstOrNull() }.take(2).joinToString(""),
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    fontWeight = FontWeight.Bold
-                ),
+                style = MaterialTheme.typography.displayLarge,
                 color = Color.White
             )
         }
@@ -227,9 +227,7 @@ fun PlayerCard(
 
         Text(
             text = player.name,
-            style = MaterialTheme.typography.bodyLarge.copy(
-                fontWeight = FontWeight.Bold
-            ),
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = if (alignment == Alignment.Start)
                 TextAlign.Start else TextAlign.End
@@ -290,7 +288,7 @@ fun FormatTab(
     ) {
         Text(
             text = format.name,
-            style = MaterialTheme.typography.labelLarge.copy(
+            style = MaterialTheme.typography.titleLarge.copy(
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
             ),
             color = if (isSelected)
@@ -333,7 +331,8 @@ fun ComparisonStatBar(
                 text = stat.playerOneValue,
                 style = MaterialTheme.typography.labelMedium.copy(
                     fontWeight = FontWeight.Bold,
-                    fontFamily = com.example.commentarybox.presentation.ui.theme.Chillax
+                    fontFamily = com.example.commentarybox.presentation.ui.theme.Chillax,
+                    fontSize = 18.sp
                 ),
                 color = PlayerOneRed,
                 modifier = Modifier.width(60.dp),
@@ -344,7 +343,7 @@ fun ComparisonStatBar(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(28.dp)
+                    .height(16.dp)
             ) {
                 Box(
                     modifier = Modifier
@@ -370,7 +369,7 @@ fun ComparisonStatBar(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(28.dp)
+                    .height(16.dp)
             ) {
                 Box(
                     modifier = Modifier
@@ -397,7 +396,9 @@ fun ComparisonStatBar(
                 text = stat.playerTwoValue,
                 style = MaterialTheme.typography.labelMedium.copy(
                     fontWeight = FontWeight.Bold,
-                    fontFamily = com.example.commentarybox.presentation.ui.theme.Chillax
+                    fontFamily = com.example.commentarybox.presentation.ui.theme.Chillax,
+                    fontSize = 18.sp
+
                 ),
                 color = PlayerTwoBlue,
                 modifier = Modifier.width(60.dp),
