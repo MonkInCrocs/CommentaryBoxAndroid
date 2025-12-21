@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -26,9 +27,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.commentarybox.domain.models.Match
 import com.example.commentarybox.domain.models.Player
-import com.example.commentarybox.presentation.navigation.FavouriteTeamScreen
-import com.example.commentarybox.presentation.ui.components.cards.UpcomingMatchCard
+import com.example.commentarybox.domain.models.Team
 import com.example.commentarybox.presentation.ui.components.cards.PreviousMatchCard
+import com.example.commentarybox.presentation.ui.components.cards.UpcomingMatchCard
+import com.example.commentarybox.presentation.ui.components.navigation.CustomBottomNavBar
+import com.example.commentarybox.presentation.ui.screens.home.UpcomingMatchUi
+import com.example.commentarybox.presentation.ui.screens.home.toUpcomingMatchUi
+import com.example.commentarybox.presentation.ui.theme.CommentaryBoxTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,7 +83,7 @@ fun FavoriteTeamScreen(
                 )
             )
         },
-        containerColor = Color(0xFF0D1B2A)
+        containerColor = Color(0xFF000000)
     ) { padding ->
         when {
             uiState.isLoading -> {
@@ -189,7 +194,7 @@ private fun TeamContent(
                 matches = team.previousMatches,
                 isUpcoming = false
             )
-            Spacer(modifier = Modifier.height(80.dp))
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
@@ -303,7 +308,9 @@ private fun MatchesSection(
             // - com.example.commentarybox.presentation.ui.components.cards.UpcomingMatchCard
             // - com.example.commentarybox.presentation.ui.components.cards.PreviousMatchCard
             if (isUpcoming) {
-                //UpcomingMatchCard(match = match )
+                UpcomingMatchCard(
+                    match = match.toUpcomingMatchUi(),
+                    modifier = Modifier.heightIn(max = 340.dp))
             } else {
                 PreviousMatchCard(match = match)
             }
@@ -344,6 +351,152 @@ private fun SectionHeader(
                     color = Color(0xFF64B5F6),
                     fontSize = 14.sp
                 )
+            }
+        }
+    }
+}
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview(showBackground = true, backgroundColor = 0xFF000000, widthDp = 400)
+@Composable
+fun FavoriteTeamScreenFullPreview() {
+    val mockTeam = Team(
+        id = "csk",
+        name = "Chennai Super Kings",
+        shortName = "CSK",
+        logoUrl = "https://example.com/csk_logo.png",
+        players = listOf(
+            Player("p1", "MS Dhoni", "Wicket-Keeper", "https://example.com/dhoni.png", "csk"),
+            Player("p2", "Ravindra Jadeja", "All-rounder", "https://example.com/jadeja.png", "csk"),
+            Player("p3", "Ruturaj Gaikwad", "Batsman", "https://example.com/ruturaj.png", "csk"),
+            Player("p4", "Deepak Chahar", "Bowler", "https://example.com/chahar.png", "csk")
+        ),
+        upcomingMatches = listOf(
+            Match(
+                id = "upcoming_1",
+                teamA = "Chennai Super Kings",
+                teamAShort = "CSK",
+                teamALogo = "https://example.com/csk_logo.png",
+                teamB = "Mumbai Indians",
+                teamBShort = "MI",
+                teamBLogo = "https://example.com/mi_logo.png",
+                date = "Dec 20, 2025",
+                startTime = "7:30 PM",
+                venue = "M. A. Chidambaram Stadium",
+                isUpcoming = true,
+                isLive = false,
+                oversA = "",
+                oversB = "",
+                scoreA = "",
+                scoreB = ""
+            )
+        ),
+        previousMatches = listOf(
+            Match(
+                id = "prev_1",
+                teamA = "Chennai Super Kings",
+                teamAShort = "CSK",
+                teamALogo = "https://example.com/csk_logo.png",
+                teamB = "Royal Challengers Bangalore",
+                teamBShort = "RCB",
+                teamBLogo = "https://example.com/rcb_logo.png",
+                date = "Dec 15, 2025",
+                startTime = "7:30 PM",
+                venue = "M. A. Chidambaram Stadium",
+                scoreA = "180/4",
+                scoreB = "175/7",
+                oversA = "20.0",
+                oversB = "20.0",
+                isUpcoming = false,
+                isLive = false
+            ),
+            Match(
+                id = "prev_2",
+                teamA = "Chennai Super Kings",
+                teamAShort = "CSK",
+                teamALogo = "https://example.com/csk_logo.png",
+                teamB = "Kolkata Knight Riders",
+                teamBShort = "KKR",
+                teamBLogo = "https://example.com/kkr_logo.png",
+                date = "Dec 10, 2025",
+                startTime = "7:30 PM",
+                venue = "M. A. Chidambaram Stadium",
+                scoreA = "200/6",
+                scoreB = "198/9",
+                oversA = "20.0",
+                oversB = "20.0",
+                isUpcoming = false,
+                isLive = false
+            )
+        )
+    )
+
+    CommentaryBoxTheme {
+        Scaffold(
+            bottomBar = {
+                CustomBottomNavBar(
+                    currentRoute = "favorite",
+                    onItemSelected = {}
+                )
+            },
+            containerColor = Color.Black
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                // Team Header
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Favourite Team", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                        Text(mockTeam.name, style = MaterialTheme.typography.titleLarge, color = Color.White)
+                    }
+                }
+                
+                Text(text= "See All", color = Color.White)
+
+                // Player Row
+                LazyRow(
+                    modifier = Modifier.padding(vertical = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(mockTeam.players) { player ->
+                        PlayerMiniCard(player = player, onClick = {})
+                    }
+                }
+
+                // Upcoming Match
+                mockTeam.upcomingMatches.firstOrNull()?.let {
+                        match ->
+                    // Convert Match -> UpcomingMatchUi
+                    val upcomingMatchUi = UpcomingMatchUi(
+                        teamAName = match.teamA,
+                        teamAShortName = match.teamAShort,
+                        teamALogoKey = match.teamAShort, // Or a proper logo key
+                        teamBName = match.teamB,
+                        teamBShortName = match.teamBShort,
+                        teamBLogoKey = match.teamBShort, // Or a proper logo key
+                        matchDate = match.date ?: "",
+                        matchTime = match.startTime ?: "",
+                        venue = match.venue
+                    )
+
+                    UpcomingMatchCard(match = upcomingMatchUi)
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                // Previous Matches
+                mockTeam.previousMatches.forEach { match ->
+                    PreviousMatchCard(match = match)
+                    Spacer(Modifier.height(12.dp))
+                }
             }
         }
     }
