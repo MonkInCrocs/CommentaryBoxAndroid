@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -18,7 +17,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -205,47 +203,46 @@ private fun StatItem(label: String, value: String) {
 /* ---------- Tabs ---------- */
 
 @Composable
-fun MatchTabs(
+private fun MatchTabs(
     tabs: List<MatchTab>,
     selectedTab: MatchTab,
     onTabSelected: (MatchTab) -> Unit
 ) {
-    Row(
+    val selectedIndex = tabs.indexOf(selectedTab)
+
+    Box(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .background(
-                color = Color(0xFF1A1A1A),
-                shape = RoundedCornerShape(28.dp)
-            )
-            .padding(6.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+            .padding(12.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(Color(0xFF1C1C1E))
     ) {
-        tabs.forEach { tab ->
-            val isSelected = tab == selectedTab
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(
-                        if (isSelected) Color(0xFFECECEC)
-                        else Color.Transparent
+        Row(modifier = Modifier.fillMaxWidth()) {
+
+            tabs.forEachIndexed { index, tab ->
+                val isSelected = index == selectedIndex
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f) // 🔑 equal width tabs
+                        .height(44.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(
+                            if (isSelected) Color.White else Color.Transparent
+                        )
+                        .clickable { onTabSelected(tab) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = tab.displayName, // see step 2
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Clip,
+                        fontSize = if (tab.displayName.length > 9) 12.sp else 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (isSelected) Color.Black else Color.Gray
                     )
-                    .clickable { onTabSelected(tab) }
-                    .padding(vertical = 10.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = tab.name,
-                    maxLines = 1,
-                    softWrap = false,
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        fontSize = TextUnit.Unspecified
-                    ),
-                    color = if (isSelected) Color.Black else Color(0xFFB0B0B0)
-                )
+                }
             }
         }
     }
 }
-

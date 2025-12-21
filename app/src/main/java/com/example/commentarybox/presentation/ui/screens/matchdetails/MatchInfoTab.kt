@@ -1,10 +1,17 @@
 package com.example.commentarybox.presentation.ui.screens.matchdetails
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -14,30 +21,35 @@ fun MatchInfoTab(info: MatchInfoUi) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+
+        /* ---------- MATCH SUMMARY CARD ---------- */
         item {
-            InfoSection(title = "Match Info") {
+            InfoCard(title = "Match Details") {
                 InfoRow("Venue", info.venue)
                 InfoRow("Date & Time", info.dateTime)
-                info.toss?.let {
-                    InfoRow("Toss", it)
+                info.toss?.let { InfoRow("Toss", it) }
+            }
+        }
+
+        /* ---------- OFFICIALS ---------- */
+        if (info.umpires.isNotEmpty()) {
+            item {
+                InfoCard(title = "Match Officials") {
+                    info.umpires.forEach {
+                        BulletText(it)
+                    }
                 }
             }
         }
+
+        /* ---------- SQUADS ---------- */
         item {
-            Spacer(Modifier.height(16.dp))
-            InfoSection(title = "Umpires") {
-                info.umpires.forEach {
-                    InfoRow(label = "", value = it)
-                }
-            }
-        }
-        item {
-            Spacer(Modifier.height(16.dp))
-            InfoSection(title = "Squads") {
+            InfoCard(title = "Playing Squads") {
                 info.squads.forEach { squad ->
-                    TeamSquadSection(squad)
+                    TeamSquadExpandable(squad)
                     Spacer(Modifier.height(12.dp))
                 }
             }
@@ -45,65 +57,95 @@ fun MatchInfoTab(info: MatchInfoUi) {
     }
 }
 
+
 @Composable
-private fun InfoSection(
+private fun InfoCard(
     title: String,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Column {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                color = Color(0xFF121212),
+                shape = MaterialTheme.shapes.large
+            )
+            .padding(16.dp)
+    ) {
         Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = Color.White
+            text = title.uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            color = Color.Gray
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(12.dp))
         content()
     }
 }
 
+
 @Composable
-private fun InfoRow(
-    label: String,
-    value: String
-) {
+private fun InfoRow(label: String, value: String) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top
     ) {
-        if (label.isNotEmpty()) {
-            Text(
-                text = "$label:",
-                modifier = Modifier.width(100.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.7f)
-            )
-        }
+        Text(
+            text = label,
+            modifier = Modifier.width(110.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.White.copy(alpha = 0.6f)
+        )
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White
         )
     }
+    Spacer(Modifier.height(6.dp))
 }
 
 @Composable
-private fun TeamSquadSection(squad: TeamSquadUi) {
+private fun BulletText(text: String) {
+    Text(
+        text = "• $text",
+        style = MaterialTheme.typography.bodyMedium,
+        color = Color.White.copy(alpha = 0.9f)
+    )
+    Spacer(Modifier.height(4.dp))
+}
+
+@Composable
+private fun TeamSquadExpandable(squad: TeamSquadUi) {
+    var expanded by remember { mutableStateOf(false) }
     Column {
-        Text(
-            text = squad.team.name,
-            style = MaterialTheme.typography.labelLarge,
-            color = Color.White
-        )
-
-        Spacer(Modifier.height(6.dp))
-
-        squad.players.forEach { player ->
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { expanded = !expanded },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text(
-                text = "• $player",
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.85f)
+                text = squad.team.name,
+                style = MaterialTheme.typography.titleSmall,
+                color = Color.White,
+                modifier = Modifier.weight(1f)
             )
+            Text(
+                text = if (expanded) "Hide" else "Show",
+                style = MaterialTheme.typography.labelSmall,
+                color = Color(0xFF4CAF50)
+            )
+        }
+        if (expanded) {
+            Spacer(Modifier.height(8.dp))
+            squad.players.forEach { player ->
+                Text(
+                    text = "• $player",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.85f)
+                )
+            }
         }
     }
 }
+

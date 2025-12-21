@@ -64,9 +64,9 @@ fun MatchDetailsFullPreview() {
         batting = BattingInningsUi(
             team = india,
             batsmen = listOf(
-                BatsmanUi("Rohit Sharma", 54, 43, 6, 1, "125.6", true),
-                BatsmanUi("Virat Kohli", 78, 65, 7, 2, "120.0", true),
-                BatsmanUi("KL Rahul", 32, 28, 3, 1, "114.2", false)
+                BatsmanUi("Rohit Sharma", 54, 43, 6, 1, "125.6", true, dismissalText = "b Starc"),
+                BatsmanUi("Virat Kohli", 78, 65, 7, 2, "120.0", true, dismissalText = "c Starc b Hazlewood"),
+                BatsmanUi("KL Rahul", 32, 28, 3, 1, "114.2", false, dismissalText = "Not Out")
             ),
             extras = "12 (wd 5, nb 2, lb 3, b 2)",
             total = "276/7 (50)"
@@ -93,9 +93,9 @@ fun MatchDetailsFullPreview() {
         batting = BattingInningsUi(
             team = australia,
             batsmen = listOf(
-                BatsmanUi("David Warner", 44, 38, 5, 1, "115.7", true),
-                BatsmanUi("Steve Smith", 61, 52, 4, 2, "117.3", true),
-                BatsmanUi("Glenn Maxwell", 29, 18, 2, 2, "161.1", false)
+                BatsmanUi("David Warner", 44, 38, 5, 1, "115.7", true, dismissalText = "b Bumrah"),
+                BatsmanUi("Steve Smith", 61, 52, 4, 2, "117.3", true, dismissalText = "c Rohit b Bumrah"),
+                BatsmanUi("Glenn Maxwell", 29, 18, 2, 2, "161.1", false, dismissalText = "Not Out")
             ),
             extras = "10 (wd 6, nb 1, lb 2, b 1)",
             total = "266/8 (48.3)"
@@ -115,6 +115,19 @@ fun MatchDetailsFullPreview() {
             FallOfWicketUi("89/2", "Warner"),
             FallOfWicketUi("178/5", "Maxwell")
         )
+    )
+    val over46Summary = OverSummaryUi(
+        over = "46th Over",
+        ballsSummary = listOf("1", "4", "2", "0", "1", "0"),
+        runsInOver = 8,
+        teamShortName = "IND",
+        score = "266/4",
+        striker = "Virat Kohli",
+        strikerScore = "85(89)",
+        nonStriker = "Hardik Pandya",
+        nonStrikerScore = "37(41)",
+        bowler = "Josh Hazlewood",
+        bowlerFigures = "8-2-45-1"
     )
     var previewState by remember {
         mutableStateOf(
@@ -184,39 +197,79 @@ fun MatchDetailsFullPreview() {
                 ),
                 commentary = listOf(
                     CommentaryBallUi(
-                        over = "45.1",
-                        text = "FOUR! Kohli drives through covers.",
-                        type = CommentaryType.FOUR,
-                        summary = "4",
-                        timestamp = "2 min ago"
-                    ),
-                    CommentaryBallUi(
-                        over = "45.2",
-                        text = "Wide ball down the leg side.",
-                        type = CommentaryType.WIDE,
-                        summary = "Wd",
-                        timestamp = "2 min ago"
-                    ),
-                    CommentaryBallUi(
-                        over = "45.3",
-                        text = "SIX! Massive hit over long-on.",
-                        type = CommentaryType.SIX,
-                        summary = "6",
-                        timestamp = "3 min ago"
-                    ),
-                    CommentaryBallUi(
-                        over = "45.4",
-                        text = "WICKET! Rahul edges behind.",
-                        type = CommentaryType.WICKET,
-                        summary = "W",
-                        timestamp = "3 min ago"
+                        over = "45.6",
+                        bowler = "Josh Hazlewood",
+                        striker = "Hardik Pandya",
+                        nonStriker = "Virat Kohli",
+                        strikerScore = "37(41)",
+                        nonStrikerScore = "85(89)",
+                        summary = "0",
+                        text = "DOT! Eight off the over, and India remain comfortably on course.",
+                        type = CommentaryType.DOT,
+                        timeAgo = "1 min ago",
+                        overSummary = over46Summary
                     ),
                     CommentaryBallUi(
                         over = "45.5",
-                        text = "FIFTY for Virat Kohli!",
-                        type = CommentaryType.FIFTY,
-                        summary = "F",
-                        timestamp = "4 min ago"
+                        bowler = "Josh Hazlewood",
+                        striker = "Virat Kohli",
+                        nonStriker = "Hardik Pandya",
+                        strikerScore = "85(89)",
+                        nonStrikerScore = "37(40)",
+                        summary = "1",
+                        text = "ONE! India know they can’t afford a collapse from here.",
+                        type = CommentaryType.ONE,
+                        timeAgo = "2 min ago"
+                    )
+                    ,
+                    CommentaryBallUi(
+                        over = "45.4",
+                        bowler = "Josh Hazlewood",
+                        striker = "Virat Kohli",
+                        nonStriker = "Hardik Pandya",
+                        strikerScore = "84(88)",
+                        nonStrikerScore = "37(40)",
+                        summary = "0",
+                        text = "DOT! Well bowled, keeps it tight and denies the big shot.",
+                        type = CommentaryType.DOT,
+                        timeAgo = "2 min ago"
+                    )
+                    ,
+                    CommentaryBallUi(
+                        over = "45.3",
+                        bowler = "Josh Hazlewood",
+                        striker = "Virat Kohli",
+                        nonStriker = "Hardik Pandya",
+                        strikerScore = "84 (87)",
+                        nonStrikerScore = "37 (40)",
+                        summary = "2",
+                        text = "TWO! This partnership is turning the tide firmly in India’s favour.",
+                        type = CommentaryType.TWO,
+                        timeAgo = "3 min ago"
+                    ),
+                    CommentaryBallUi(
+                        over = "45.2",
+                        bowler = "Josh Hazlewood",
+                        striker = "Virat Kohli",
+                        nonStriker = "Hardik Pandya",
+                        strikerScore = "82 (86)",
+                        nonStrikerScore = "37 (40)",
+                        summary = "4",
+                        text = "FOUR! That was right off the middle — Kohli finds the gap with precision.",
+                        type = CommentaryType.FOUR,
+                        timeAgo = "4 min ago"
+                    ),
+                    CommentaryBallUi(
+                        over = "45.1",
+                        bowler = "Josh Hazlewood",
+                        striker = "Hardik Pandya",
+                        nonStriker = "Virat Kohli",
+                        strikerScore = "37 (40)",
+                        nonStrikerScore = "78 (85)",
+                        summary = "1",
+                        text = "ONE! Good cricket all around — sensible placement and sharp running",
+                        type = CommentaryType.ONE,
+                        timeAgo = "5 min ago"
                     )
                 ),
                 isLoading = false,

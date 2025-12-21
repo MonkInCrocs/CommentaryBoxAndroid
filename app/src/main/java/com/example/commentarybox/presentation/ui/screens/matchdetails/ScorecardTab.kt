@@ -1,6 +1,7 @@
 package com.example.commentarybox.presentation.ui.screens.matchdetails
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -11,10 +12,15 @@ import androidx.compose.material3.Divider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -43,30 +49,56 @@ fun InningsScorecardSection(
     title: String,
     innings: InningsScorecardUi
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            color = Color.White
-        )
-        Spacer(Modifier.height(12.dp))
-        ScorecardSection(title = "Batting") {
-            BattingTable(innings.batting.batsmen)
+    var expanded by remember { mutableStateOf(true) }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.Black)
+    ) {
+        /* ---------- Innings Header (Clickable) ---------- */
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { expanded = !expanded }
+                .padding(vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = Color.White,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = if (expanded) "HIDE" else "SHOW",
+                style = MaterialTheme.typography.labelMedium,
+                color = Color(0xFF4CAF50)
+            )
         }
-        Spacer(Modifier.height(24.dp))
-        ScorecardSection(title = "Bowling") {
-            BowlingTable(innings.bowling.bowlers)
-        }
-        if (innings.partnerships.isNotEmpty()) {
+        Divider(color = Color.White.copy(alpha = 0.15f))
+        /* ---------- Collapsible Content ---------- */
+        if (expanded) {
+            Spacer(Modifier.height(12.dp))
+
+            ScorecardSection(title = "Batting") {
+                BattingTable(innings.batting.batsmen)
+            }
             Spacer(Modifier.height(24.dp))
-            PartnershipsSection(innings.partnerships)
-        }
-        if (innings.fallOfWickets.isNotEmpty()) {
-            Spacer(Modifier.height(24.dp))
-            FallOfWicketsSection(innings.fallOfWickets)
+            ScorecardSection(title = "Bowling") {
+                BowlingTable(innings.bowling.bowlers)
+            }
+            if (innings.partnerships.isNotEmpty()) {
+                Spacer(Modifier.height(24.dp))
+                PartnershipsSection(innings.partnerships)
+            }
+            if (innings.fallOfWickets.isNotEmpty()) {
+                Spacer(Modifier.height(24.dp))
+                FallOfWicketsSection(innings.fallOfWickets)
+            }
         }
     }
 }
+
 
 @Composable
 private fun ScorecardSection(
@@ -95,21 +127,80 @@ private fun BattingTable(batsmen: List<BatsmanUi>) {
     Column {
         TableHeader(
             listOf("Batsman", "R", "B", "4s", "6s", "SR"),
-            highlightIndex = 1 // Runs column
+            highlightIndex = 1,
         )
-        batsmen.forEach {
-            TableRow(
-                cells = listOf(
-                    if (it.isOut) it.name else "${it.name}*",
-                    it.runs.toString(),
-                    it.balls.toString(),
-                    it.fours.toString(),
-                    it.sixes.toString(),
-                    it.strikeRate
-                ),
-                highlightIndex = 1
+        batsmen.forEach { batsman ->
+            BattingRow(batsman = batsman)
+            Divider(
+                modifier = Modifier.padding(top = 8.dp),
+                color = Color.White.copy(alpha = 0.08f),
+                thickness = 1.dp
             )
         }
+    }
+}
+
+@Composable
+fun BattingRow(batsman: BatsmanUi) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        /* ---------- Batter Name + Dismissal ---------- */
+        Column(
+            modifier = Modifier.weight(1.6f)
+        ) {
+            Text(
+                text = batsman.name,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White
+            )
+            val dismissalColor =
+                if (batsman.dismissalText.equals("not out", ignoreCase = true))
+                    Color(0xFF4CAF50) // green
+                else
+                    Color.Gray
+            Text(
+                text = batsman.dismissalText,
+                style = MaterialTheme.typography.bodySmall,
+                color = dismissalColor
+            )
+
+        }
+        /* ---------- Runs ---------- */
+        Text(
+            text = batsman.runs.toString(),
+            modifier = Modifier.weight(0.6f),
+            color = Color.White,
+            textAlign = TextAlign.End,
+            fontWeight = FontWeight.SemiBold
+        )
+        Text(
+            text = batsman.balls.toString(),
+            modifier = Modifier.weight(0.6f),
+            color = Color.White.copy(alpha = 0.75f),
+            textAlign = TextAlign.End
+        )
+        Text(
+            text = batsman.fours.toString(),
+            modifier = Modifier.weight(0.6f),
+            color = Color.White.copy(alpha = 0.75f),
+            textAlign = TextAlign.End
+        )
+        Text(
+            text = batsman.sixes.toString(),
+            modifier = Modifier.weight(0.6f),
+            color = Color.White.copy(alpha = 0.75f),
+            textAlign = TextAlign.End
+        )
+        Text(
+            text = batsman.strikeRate,
+            modifier = Modifier.weight(0.8f),
+            color = Color.White.copy(alpha = 0.75f),
+            textAlign = TextAlign.End
+        )
     }
 }
 
@@ -257,7 +348,7 @@ private fun TableHeader(
         headers.forEachIndexed { index, text ->
             Text(
                 text = text,
-                modifier = Modifier.weight(if (index == 0) 2f else 1f),
+                modifier = Modifier.weight(if (index == 0) 3.5f else 1f),
                 style = MaterialTheme.typography.labelMedium,
                 color = Color.White.copy(
                     alpha = if (index == highlightIndex) 1f else 0.6f

@@ -2,6 +2,14 @@ package com.example.commentarybox.presentation.ui.screens.matchdetails
 
 import androidx.compose.ui.graphics.Color
 
+enum class MatchTab(val displayName: String) {
+    INFO("INFO"),
+    LIVE("LIVE"),
+    SCORECARD("SCORECARD"),
+    COMMENTARY("COMMENTARY")
+}
+
+
 /* ---------- Screen State ---------- */
 
 data class MatchDetailsUiState(
@@ -20,7 +28,7 @@ data class MatchDetailsUiState(
 /* ---------- Header ---------- */
 
 data class MatchHeaderUi(
-    val title: String, // "IND vs AUS"
+    val title: String,
     val isLive: Boolean
 )
 
@@ -28,12 +36,12 @@ data class MatchHeaderUi(
 
 data class ScoreHeroUi(
     val battingTeam: TeamUi,
-    val score: String?,       // "266/4"
-    val overs: String?,       // "(45.0/50)"
-    val runRate: String?,     // "5.91"
-    val requiredRate: String?,// "9.00"
-    val statusText: String,   // "India need 45 runs in 30 balls"
-    val heroColor: Color,     // Based on batting team
+    val score: String?,
+    val overs: String?,
+    val runRate: String?,
+    val requiredRate: String?,
+    val statusText: String,
+    val heroColor: Color,
     val inningsText: String? = null,
     val isLive: Boolean = false
 )
@@ -45,15 +53,6 @@ data class TeamUi(
     val shortName: String,
     val logoKey: String
 )
-
-/* ---------- Tabs ---------- */
-
-enum class MatchTab {
-    INFO,
-    LIVE,
-    SCORECARD,
-    COMMENTARY
-}
 
 /* ---------- Live Tab ---------- */
 data class LiveMatchUi(
@@ -129,7 +128,8 @@ data class BatsmanUi(
     val fours: Int,
     val sixes: Int,
     val strikeRate: String,
-    val isOut: Boolean
+    val isOut: Boolean,
+    val dismissalText: String
 )
 
 data class LiveBatsmanUi(
@@ -165,9 +165,29 @@ data class FallOfWicketUi(
 data class CommentaryBallUi(
     val over: String,
     val text: String,
-    val summary: String,
+    val bowler: String,
+    val striker: String,
+    val nonStriker: String,
+    val strikerScore: String,
+    val nonStrikerScore: String,
     val type: CommentaryType,
-    val timestamp: String
+    val summary: String = "",
+    val timeAgo: String? = null,
+    val overSummary: OverSummaryUi? = null
+)
+
+data class OverSummaryUi(
+    val over: String,
+    val ballsSummary: List<String>,
+    val runsInOver: Int,
+    val teamShortName: String,
+    val score: String,
+    val striker: String,
+    val strikerScore: String,
+    val nonStriker: String,
+    val nonStrikerScore: String,
+    val bowler: String,
+    val bowlerFigures: String
 )
 
 enum class CommentaryType {

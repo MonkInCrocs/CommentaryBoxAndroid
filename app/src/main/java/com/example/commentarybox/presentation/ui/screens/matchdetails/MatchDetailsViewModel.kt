@@ -14,36 +14,27 @@ class MatchDetailsViewModel(
     private val matchType: MatchType,
     private val repository: MatchDetailsRepository
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow<MatchDetailsUiState?>(null)
     val uiState: StateFlow<MatchDetailsUiState?> = _uiState
-
     init {
         loadMatchDetails()
     }
-
     private fun loadMatchDetails() {
         viewModelScope.launch {
-
             val uiState = when (matchType) {
-
                 MatchType.LIVE ->
                     repository.getLiveMatch(matchId)
                         ?.toMatchDetailsUi()
-
                 MatchType.PAST ->
                     repository.getPastMatch(matchId)
                         ?.toMatchDetailsUi()
-
                 MatchType.UPCOMING ->
                     repository.getUpcomingMatch(matchId)
                         ?.toMatchDetailsUi()
             }
-
             _uiState.value = uiState
         }
     }
-
     fun onTabSelected(tab: MatchTab) {
         _uiState.update { current ->
             current?.copy(selectedTab = tab)

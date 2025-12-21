@@ -32,20 +32,16 @@ fun MatchLiveTab(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         ThisOverPill(live.thisOver)
         BattingCard(
             striker = live.striker,
             nonStriker = live.nonStriker
         )
-        BowlingCard(
-            bowler = live.bowler
-        )
-        WinProbabilityCard(
-            probability = live.winProbability
-        )
+        BowlingCard(live.bowler)
+        WinProbabilityCard(live.winProbability)
     }
 }
 
@@ -58,52 +54,69 @@ private fun BattingCard(
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E)),
-        shape = MaterialTheme.shapes.large
+        shape = MaterialTheme.shapes.extraLarge,
+        elevation = CardDefaults.cardElevation(4.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-
             Text(
-                text = "Batsmen",
+                text = "Batting",
                 style = MaterialTheme.typography.labelLarge,
                 color = Color.Gray
             )
             Spacer(Modifier.height(12.dp))
-            BatterRow(striker)
+            BatterRow(striker, "STRIKER")
             Spacer(Modifier.height(8.dp))
-            BatterRow(nonStriker)
+            BatterRow(nonStriker, "NON-STRIKER")
         }
     }
 }
 
 @Composable
-private fun BatterRow(batter: BatterUi) {
+private fun BatterRow(
+    batter: BatterUi,
+    role: String
+) {
+    val highlightAlpha by animateFloatAsState(
+        targetValue = if (batter.isOnStrike) 0.12f else 0f,
+        label = "strikeHighlight"
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                if (batter.isOnStrike)
-                    Color.White.copy(alpha = 0.08f)
-                else Color.Transparent,
-                shape = MaterialTheme.shapes.small
+                Color.White.copy(alpha = highlightAlpha),
+                shape = MaterialTheme.shapes.medium
             )
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = batter.name,
-            color = Color.White,
-            fontWeight = if (batter.isOnStrike)
-                FontWeight.SemiBold
-            else FontWeight.Normal
-        )
-
+        if (batter.isOnStrike) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .background(Color(0xFFFFC107), CircleShape)
+            )
+            Spacer(Modifier.width(6.dp))
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = batter.name,
+                color = Color.White,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = role,
+                color = Color.Gray,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
         Text(
             text = "${batter.runs} (${batter.balls})",
-            color = Color.White
+            color = Color.White,
+            fontWeight = FontWeight.Medium
         )
     }
 }
-
 
 /* -------------------- BOWLING -------------------- */
 
@@ -113,18 +126,16 @@ private fun BowlingCard(
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E)),
-        shape = MaterialTheme.shapes.large
+        shape = MaterialTheme.shapes.extraLarge,
+        elevation = CardDefaults.cardElevation(4.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-
             Text(
-                text = "Bowler",
+                text = "Current Bowler",
                 style = MaterialTheme.typography.labelLarge,
                 color = Color.Gray
             )
-
             Spacer(Modifier.height(12.dp))
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -134,15 +145,12 @@ private fun BowlingCard(
                     color = Color.White,
                     fontWeight = FontWeight.SemiBold
                 )
-
                 Text(
-                    text = "${bowler.overs}  ${bowler.runs}/${bowler.wickets}",
+                    text = "${bowler.overs} • ${bowler.runs}/${bowler.wickets}",
                     color = Color.White
                 )
             }
-
             Spacer(Modifier.height(6.dp))
-
             Text(
                 text = "Economy ${bowler.economy}",
                 color = Color.Gray,
@@ -151,6 +159,7 @@ private fun BowlingCard(
         }
     }
 }
+
 
 /* -------------------- WIN PROBABILITY -------------------- */
 
@@ -168,36 +177,44 @@ private fun WinProbabilityCard(
     )
     Card(
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E)),
-        shape = MaterialTheme.shapes.large
+        shape = MaterialTheme.shapes.extraLarge
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = "Live Win Probability",
+                text = "Win Probability",
                 color = Color.White,
                 style = MaterialTheme.typography.labelLarge
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(12.dp)
+                    .height(14.dp)
                     .background(
                         brush = Brush.horizontalGradient(
                             0f to Color(0xFFFFC107),
                             teamAAnim to Color(0xFFFFC107),
-
                             teamAAnim to Color(0xFF9E9E9E),
                             (teamAAnim + drawAnim) to Color(0xFF9E9E9E),
-
                             (teamAAnim + drawAnim) to Color(0xFF2962FF),
                             1f to Color(0xFF2962FF)
                         ),
                         shape = MaterialTheme.shapes.small
                     )
             )
+            Spacer(Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                ProbabilityLabel("Team A", probability.teamA, Color(0xFFFFC107))
+                ProbabilityLabel("Draw", probability.draw, Color.Gray)
+                ProbabilityLabel("Team B", probability.teamB, Color(0xFF2962FF))
+            }
         }
     }
 }
+
 
 @Composable
 fun ThisOverPill(over: ThisOverUi) {
