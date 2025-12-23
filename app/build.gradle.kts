@@ -42,7 +42,7 @@ android {
 }
 
 dependencies {
-    implementation(platform(libs.bom))
+    implementation(platform(libs.supabase.bom))
     implementation(libs.supabase.kt)
     implementation(libs.postgrest.kt)
     implementation(libs.auth.kt)
