@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.commentarybox.presentation.ui.theme.CommentaryBoxTheme
 import com.example.commentarybox.presentation.ui.theme.SelectionPurple
 
+
 @Composable
 fun PlayerSelectionScreen(
     viewModel: PlayerSelectionViewModel = hiltViewModel(),
@@ -91,8 +92,12 @@ fun PlayerSelectionScreenContent(
                     .fillMaxWidth()
                     .padding(16.dp),
                 placeholder = {
-                    Text("Search for players")
+                   Text(
+                       "Search for players",
+                       style = MaterialTheme.typography.bodyMedium
+                   )
                 },
+                textStyle = MaterialTheme.typography.bodyLarge,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = SelectionPurple,
                     focusedLabelColor = SelectionPurple,
@@ -127,7 +132,7 @@ fun PlayerSelectionScreenContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp)
-                    .height(48.dp),
+                    .height(52.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = SelectionPurple
                 ),
@@ -136,7 +141,7 @@ fun PlayerSelectionScreenContent(
             ) {
                 Text(
                     "Done",
-                    style = MaterialTheme.typography.labelLarge.copy(
+                    style = MaterialTheme.typography.bodyLarge.copy(
                         fontWeight = FontWeight.Bold
                     )
                 )

@@ -141,7 +141,7 @@ fun PlayerAttributesScreenContent(
                 ) {
                     Text(
                         "COMPARE STATS",
-                        style = MaterialTheme.typography.labelLarge.copy(
+                        style = MaterialTheme.typography.bodyLarge.copy(
                             fontWeight = FontWeight.Bold
                         )
                     )
@@ -165,7 +165,7 @@ fun PlayerAttributesScreenContent(
                 ) {
                     Text(
                         "COMPARE MORE PLAYERS",
-                        style = MaterialTheme.typography.labelLarge.copy(
+                        style = MaterialTheme.typography.bodyLarge.copy(
                             fontWeight = FontWeight.Bold
                         )
                     )
@@ -205,7 +205,7 @@ fun AttributeRow(
             // Player 1 Value
             Text(
                 text = playerOneValue,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Start
@@ -214,7 +214,7 @@ fun AttributeRow(
             // Label (Center)
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge.copy(
+                style = MaterialTheme.typography.titleLarge.copy(
                     fontWeight = FontWeight.Bold
                 ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -225,7 +225,7 @@ fun AttributeRow(
             // Player 2 Value
             Text(
                 text = playerTwoValue,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.End
@@ -328,7 +328,7 @@ fun PlayerHeaderCard(
 
         Text(
             text = player.name,
-            style = MaterialTheme.typography.titleMedium.copy(
+            style = MaterialTheme.typography.titleLarge.copy(
                 fontWeight = FontWeight.Bold
             ),
             color = MaterialTheme.colorScheme.onSurface,
@@ -337,7 +337,7 @@ fun PlayerHeaderCard(
 
         Text(
             text = player.country,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = if (alignment == Alignment.Start) TextAlign.Start else TextAlign.End
         )
