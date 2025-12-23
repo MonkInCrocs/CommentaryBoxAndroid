@@ -1,6 +1,6 @@
 package com.example.commentarybox.domain.models
 
-data class Match(
+data class   Match(
     val id: String,
     val teamA: String,
     val teamB: String,
