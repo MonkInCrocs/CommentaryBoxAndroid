@@ -2,7 +2,7 @@ package com.example.commentarybox.presentation.ui.screens.home
 
 import com.example.commentarybox.domain.models.Match
 
-fun Match.toUi(): MatchSummary {
+fun Match.toUiModel(): MatchSummary {
     return MatchSummary(
         id = id,
         teamA = TeamMini(

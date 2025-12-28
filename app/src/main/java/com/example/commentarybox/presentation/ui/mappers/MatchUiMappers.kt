@@ -4,6 +4,7 @@ import com.example.commentarybox.domain.models.Match
 import com.example.commentarybox.presentation.ui.screens.home.LiveMatchUi
 import com.example.commentarybox.presentation.ui.screens.home.TeamMini
 import com.example.commentarybox.presentation.ui.screens.home.UpcomingMatchUi
+import com.example.commentarybox.presentation.ui.theme.TeamThemeProvider
 
 fun Match.toLiveMatchUi(): LiveMatchUi {
     return LiveMatchUi(
@@ -11,9 +12,11 @@ fun Match.toLiveMatchUi(): LiveMatchUi {
         teamA = TeamMini(teamA, teamA.take(3)),
         teamAName = teamA,
         teamALogoKey = teamA.take(3),
+        teamAColor = TeamThemeProvider.teamColor(teamA),
         teamB = TeamMini(teamB, teamB.take(3)),
         teamBName = teamB,
         teamBLogoKey = teamB.take(3),
+        teamBColor = TeamThemeProvider.teamColor(teamB),
         scoreA = scoreA,
         oversA = oversA,
         scoreB = scoreB,
@@ -32,9 +35,11 @@ fun Match.toUpcomingMatchUi(): UpcomingMatchUi {
         teamAName = teamA,
         teamAShortName = teamA.take(3),
         teamALogoKey = teamA.take(3),
+        teamAColor = TeamThemeProvider.teamColor(teamA),
         teamBName = teamB,
         teamBShortName = teamB.take(3),
         teamBLogoKey = teamB.take(3),
+        teamBColor = TeamThemeProvider.teamColor(teamB),
         matchDate = startTime,
         matchTime = startTime,
         venue = venue

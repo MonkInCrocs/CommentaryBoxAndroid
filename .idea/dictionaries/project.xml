@@ -33,6 +33,9 @@
       <w>maheesh</w>
       <w>markram</w>
       <w>marnus</w>
+      <w>matchdetails</w>
+      <w>matchid</w>
+      <w>matchtype</w>
       <w>mehidy</w>
       <w>mendis</w>
       <w>menon</w>
@@ -43,6 +46,8 @@
       <w>omarzai</w>
       <w>pandya</w>
       <w>pathum</w>
+      <w>playerofmatchid</w>
+      <w>postg</w>
       <w>rabada</w>
       <w>ranade</w>
       <w>ravichandran</w>
@@ -62,11 +67,16 @@
       <w>tector</w>
       <w>temba</w>
       <w>theekshana</w>
+      <w>tossdecision</w>
+      <w>tosswinnerteamid</w>
+      <w>tournamentid</w>
+      <w>venueid</w>
       <w>verma</w>
       <w>virat</w>
       <w>wanindu</w>
       <w>wankhede</w>
       <w>wiaan</w>
+      <w>winnerteamid</w>
       <w>yadav</w>
       <w>yashasvi</w>
       <w>zadran</w>

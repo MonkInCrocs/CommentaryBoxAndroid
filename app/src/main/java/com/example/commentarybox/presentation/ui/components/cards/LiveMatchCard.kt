@@ -27,12 +27,9 @@ fun LiveMatchCard(match: LiveMatchUi) {
             .fillMaxWidth()
             .padding(16.dp)
             .background(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color(0xFF0B1C3D),
-                        Color(0xFF0A0F1F),
-                        Color.Black
-                    )
+                brush = matchCardGradient(
+                    leftColor = match.teamAColor,
+                    rightColor = match.teamBColor
                 ),
                 shape = RoundedCornerShape(24.dp)
             )
@@ -139,3 +136,14 @@ fun TeamLiveBadge(shortName: String) {
         )
     }
 }
+
+fun matchCardGradient(
+    leftColor: Color,
+    rightColor: Color
+): Brush = Brush.horizontalGradient(
+    colors = listOf(
+        leftColor.copy(alpha = 0.85f),
+        Color.Transparent,
+        rightColor.copy(alpha = 0.85f)
+    )
+)

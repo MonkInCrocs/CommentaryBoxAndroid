@@ -23,6 +23,7 @@ import com.example.commentarybox.presentation.ui.components.cards.LiveMatchCard
 import com.example.commentarybox.presentation.ui.components.cards.UpcomingMatchCard
 import com.example.commentarybox.presentation.ui.components.navigation.CustomBottomNavBar
 import com.example.commentarybox.presentation.ui.theme.CommentaryBoxTheme
+import com.example.commentarybox.presentation.ui.theme.TeamColors
 
 @Composable
 fun HomeScreen(
@@ -47,9 +48,11 @@ fun HomeScreenContent(
         item { PremiumButton(onNavigate) }
         item { CommentaryBanner() }
         ui.liveMatch?.let {
+            item { SectionLabel("Live Match", Modifier.padding(bottom = 4.dp)) }
             item { LiveMatchCard(it) }
         }
         if (ui.upcomingMatches.isNotEmpty()) {
+            item { SectionLabel("Upcoming Match") }
             item { UpcomingMatchCard(match = ui.upcomingMatches.first()) }
         }
         item { FeatureGrid(ui.featureCards, onNavigate) }
@@ -76,6 +79,20 @@ fun PremiumButton(onNavigate: (String) -> Unit) {
             style = MaterialTheme.typography.labelLarge
         )
     }
+}
+
+@Composable
+fun SectionLabel(
+    text: String,
+    modifier: Modifier = Modifier
+) {
+    Text(
+        text = text.uppercase(),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+        modifier = modifier
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    )
 }
 
 @Composable
@@ -159,9 +176,11 @@ fun HomeScreenPreview() {
             teamA = TeamMini("India", "IND"),
             teamAName = "India",
             teamALogoKey = "IND",
+            teamAColor = TeamColors.get("IND"),
             teamB = TeamMini("Australia", "AUS"),
             teamBName = "Australia",
             teamBLogoKey = "AUS",
+            teamBColor = TeamColors.get("AUS"),
             scoreA = "152/3",
             oversA = "18.2",
             scoreB = "148/6",
@@ -178,9 +197,11 @@ fun HomeScreenPreview() {
                 teamAName = "Royal Challengers Bengaluru",
                 teamAShortName = "RCB",
                 teamALogoKey = "RCB",
+                teamAColor = TeamColors.get("RCB"),
                 teamBName = "Mumbai Indians",
                 teamBShortName = "MI",
                 teamBLogoKey = "MI",
+                teamBColor = TeamColors.get("MI"),
                 matchDate = "Tomorrow",
                 matchTime = "7:30 PM",
                 venue = "M. Chinnaswamy Stadium, Bengaluru"
