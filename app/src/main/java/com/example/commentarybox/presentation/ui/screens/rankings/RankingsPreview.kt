@@ -16,7 +16,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.commentarybox.presentation.ui.components.navigation.CustomBottomNavBar
 import com.example.commentarybox.presentation.ui.theme.CommentaryBoxTheme
 
-
 @Preview(
     name = "Rankings – Interactive",
     showBackground = true,

@@ -32,12 +32,9 @@ fun UpcomingMatchCard(
             .fillMaxWidth()
             .padding(16.dp)
             .background(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        Color(0xFF0A3D91),
-                        Color(0xFF020B1A)
-                    ),
-                    radius = 900f
+                brush = matchCardGradient(
+                    leftColor = match.teamAColor,
+                    rightColor = match.teamBColor
                 ),
                 shape = RoundedCornerShape(24.dp)
             )
@@ -47,17 +44,13 @@ fun UpcomingMatchCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
-                text = "UPCOMING MATCH",
-                style = MaterialTheme.typography.titleSmall,
-                color = Color.White.copy(alpha = 0.9f)
-            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TeamBadge(
+                    modifier = Modifier.weight(1f),
                     shortName = match.teamALogoKey,
                     fullName = match.teamAName
                 )
@@ -67,6 +60,7 @@ fun UpcomingMatchCard(
                     color = Color.White
                 )
                 TeamBadge(
+                    modifier = Modifier.weight(1f),
                     shortName = match.teamBLogoKey,
                     fullName = match.teamBName
                 )
@@ -112,10 +106,14 @@ fun UpcomingMatchCard(
 
 @Composable
 fun TeamBadge(
+    modifier: Modifier = Modifier,
     shortName: String,
     fullName: String
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         Box(
             modifier = Modifier
                 .size(90.dp)
@@ -132,15 +130,21 @@ fun TeamBadge(
             )
         }
         Spacer(Modifier.height(6.dp))
-        Text(
-            text = fullName,
-            style = MaterialTheme.typography.labelMedium,
-            color = Color.White.copy(alpha = 0.8f),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(max = 120.dp)
-        )
+        Box(modifier = Modifier
+            .height(40.dp)
+            .padding(horizontal = 8.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = fullName,
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White.copy(alpha = 0.8f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(max = 120.dp)
+            )
+        }
     }
 }
 

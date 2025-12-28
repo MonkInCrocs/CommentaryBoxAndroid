@@ -5,6 +5,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.commentarybox.presentation.ui.components.cards.LiveMatchCard
 import com.example.commentarybox.presentation.ui.screens.home.LiveMatchUi
 import com.example.commentarybox.presentation.ui.screens.home.TeamMini
+import com.example.commentarybox.presentation.ui.theme.TeamThemeProvider
 
 @Preview(showBackground = true)
 @Composable
@@ -15,9 +16,11 @@ fun LiveMatchPreview() {
             teamA = TeamMini("India", "IND"),
             teamAName = "India",
             teamALogoKey = "IND",
+            teamAColor = TeamThemeProvider.teamColor("IND"),
             teamB = TeamMini("Australia", "AUS"),
             teamBName = "Australia",
             teamBLogoKey = "AUS",
+            teamBColor = TeamThemeProvider.teamColor("AUS"),
             scoreA = "152/3",
             oversA = "18.2",
             scoreB = "148/6",

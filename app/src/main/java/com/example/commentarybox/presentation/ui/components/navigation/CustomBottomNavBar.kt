@@ -1,5 +1,7 @@
 package com.example.commentarybox.presentation.ui.components.navigation
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.example.commentarybox.presentation.ui.modifiers.glassBackground
+import com.example.commentarybox.presentation.ui.modifiers.glassmorphism
 import com.example.commentarybox.presentation.ui.navigation.BottomNavDestination
 
 @Composable
@@ -114,7 +118,7 @@ private fun NavItem(
     onClick: (String) -> Unit
 ) {
     val selected = currentRoute == destination.route
-    val tint = if (selected) Color(0xFF2F80FF) else Color.White.copy(alpha = 0.7f)
+    val tint = if (selected) Color(0xFF2F80FF) else Color.White.copy(alpha = 0.85f)
 
     Column(
         modifier = Modifier
@@ -136,4 +140,3 @@ private fun NavItem(
         )
     }
 }
-

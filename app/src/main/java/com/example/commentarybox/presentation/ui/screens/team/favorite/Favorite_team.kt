@@ -479,9 +479,11 @@ fun FavoriteTeamScreenFullPreview() {
                         teamAName = match.teamA,
                         teamAShortName = match.teamAShort,
                         teamALogoKey = match.teamAShort, // Or a proper logo key
+                        teamAColor = Color(0xFF1A4ED8),
                         teamBName = match.teamB,
                         teamBShortName = match.teamBShort,
                         teamBLogoKey = match.teamBShort, // Or a proper logo key
+                        teamBColor = Color(0xFFD32F2F),
                         matchDate = match.date ?: "",
                         matchTime = match.startTime ?: "",
                         venue = match.venue

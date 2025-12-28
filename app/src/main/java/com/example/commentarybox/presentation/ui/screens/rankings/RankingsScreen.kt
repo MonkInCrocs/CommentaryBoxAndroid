@@ -1,7 +1,5 @@
 package com.example.commentarybox.presentation.ui.screens.rankings
 
-import android.R.attr.scaleX
-import android.R.attr.scaleY
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -304,6 +302,7 @@ private fun PlayerHeroCard(player: PlayerRankingUi) {
         }
         Box(
             modifier = Modifier
+                .align(Alignment.TopEnd)
                 .size(96.dp)
                 .clip(CircleShape)
                 .background(Color.White.copy(alpha = 0.15f)),
