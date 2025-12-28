@@ -1,6 +1,6 @@
 package com.example.commentarybox.domain.models
 
-data class Team(
+data class    Team(
     val id: String,
     val name: String,
     val shortName: String,
