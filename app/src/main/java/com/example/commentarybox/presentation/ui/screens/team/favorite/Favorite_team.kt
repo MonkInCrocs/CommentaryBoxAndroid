@@ -447,19 +447,29 @@ fun FavoriteTeamScreenFullPreview() {
                     .verticalScroll(rememberScrollState())
             ) {
                 // Team Header
-                Box(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
-                    contentAlignment = Alignment.Center
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("Favourite Team", style = MaterialTheme.typography.titleMedium, color = Color.White)
                         Text(mockTeam.name, style = MaterialTheme.typography.titleLarge, color = Color.White)
                     }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Row( modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End) {
+                        Text(
+                            text= "See All",
+                            color = Color.White,
+                            modifier = Modifier
+                                .clickable { /* TODO: handle click */ }
+                        )
+                    }
                 }
-                
-                Text(text= "See All", color = Color.White)
 
                 // Player Row
                 LazyRow(
