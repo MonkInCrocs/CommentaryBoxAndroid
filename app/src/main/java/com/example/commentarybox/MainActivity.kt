@@ -7,6 +7,7 @@ import com.example.commentarybox.presentation.navigation.AppNavGraph
 import com.example.commentarybox.presentation.ui.theme.CommentaryBoxTheme
 import dagger.hilt.android.AndroidEntryPoint
 
+
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -14,6 +15,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             CommentaryBoxTheme {
                 AppNavGraph()
+
             }
         }
     }

@@ -1,0 +1,475 @@
+package com.example.commentarybox.presentation.ui.screens.challenges.quiz
+
+import android.content.res.Configuration
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.commentarybox.presentation.ui.theme.CommentaryBoxTheme
+import com.example.commentarybox.presentation.ui.theme.SelectionPurple
+
+@Composable
+fun QuizScreen(
+    viewModel: QuizViewModel = hiltViewModel(),
+    onNavigateBack: () -> Unit
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    QuizScreenContent(
+        uiState = uiState,
+        onNavigateBack = onNavigateBack,
+        onSelectAnswer = viewModel::selectAnswer,
+        onSubmit = viewModel::submitAnswer,
+        onNext = viewModel::nextQuestion,
+        onRetry = viewModel::retryQuiz
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun QuizScreenContent(
+    uiState: QuizUiState,
+    onNavigateBack: () -> Unit,
+    onSelectAnswer: (Int) -> Unit,
+    onSubmit: () -> Unit,
+    onNext: () -> Unit,
+    onRetry: () -> Unit
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        uiState.challengeName.uppercase(),
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold
+                        )
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground
+                )
+            )
+        }
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(paddingValues)
+        ) {
+            when {
+                uiState.showResult -> {
+                    ResultScreen(
+                        result = uiState.result!!,
+                        onRetry = onRetry,
+                        onBack = onNavigateBack
+                    )
+                }
+                else -> {
+                    QuizQuestionScreen(
+                        uiState = uiState,
+                        onSelectAnswer = onSelectAnswer,
+                        onSubmit = onSubmit,
+                        onNext = onNext
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun QuizQuestionScreen(
+    uiState: QuizUiState,
+    onSelectAnswer: (Int) -> Unit,
+    onSubmit: () -> Unit,
+    onNext: () -> Unit
+) {
+    val currentQuestion = uiState.currentQuestion ?: return
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        Text(
+            text = uiState.progressText,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        LinearProgressIndicator(
+            progress = { uiState.progress },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(RoundedCornerShape(4.dp)),
+            color = SelectionPurple,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant
+            ),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "🏏",
+                    style = MaterialTheme.typography.displayLarge,
+                    fontSize = MaterialTheme.typography.displayLarge.fontSize * 2
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = currentQuestion.questionText,
+            style = MaterialTheme.typography.headlineSmall.copy(
+                fontWeight = FontWeight.Bold
+            ),
+            color = MaterialTheme.colorScheme.onBackground
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        currentQuestion.options.forEachIndexed { index, option ->
+            AnswerOptionButton(
+                text = option,
+                isSelected = uiState.selectedAnswerIndex == index,
+                isCorrect = if (uiState.isSubmitted) index == currentQuestion.correctAnswerIndex else null,
+                isWrong = if (uiState.isSubmitted)
+                    uiState.selectedAnswerIndex == index && index != currentQuestion.correctAnswerIndex
+                else false,
+                onClick = { if (!uiState.isSubmitted) onSelectAnswer(index) },
+                modifier = Modifier.padding(vertical = 6.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        Button(
+            onClick = {
+                if (uiState.isSubmitted) {
+                    onNext()
+                } else {
+                    onSubmit()
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            enabled = uiState.canSubmit,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = SelectionPurple,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
+            ),
+            shape = RoundedCornerShape(8.dp)
+        ) {
+            Text(
+                text = if (uiState.isSubmitted) {
+                    if (uiState.isLastQuestion) "VIEW RESULTS" else "NEXT"
+                } else {
+                    "SUBMIT"
+                },
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontWeight = FontWeight.Bold
+                )
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+@Composable
+fun AnswerOptionButton(
+    text: String,
+    isSelected: Boolean,
+    isCorrect: Boolean?,
+    isWrong: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val backgroundColor = when {
+        isCorrect == true -> Color(0xFF4CAF50).copy(alpha = 0.2f)
+        isWrong -> Color(0xFFF44336).copy(alpha = 0.2f)
+        isSelected -> SelectionPurple.copy(alpha = 0.15f)
+        else -> MaterialTheme.colorScheme.surface
+    }
+
+    val borderColor = when {
+        isCorrect == true -> Color(0xFF4CAF50)
+        isWrong -> Color(0xFFF44336)
+        isSelected -> SelectionPurple
+        else -> Color.Transparent
+    }
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .then(
+                if (borderColor != Color.Transparent) {
+                    Modifier.border(2.dp, borderColor, RoundedCornerShape(12.dp))
+                } else Modifier
+            ),
+        color = backgroundColor,
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            when {
+                isCorrect == true -> {
+                    Text(
+                        text = "✓",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color(0xFF4CAF50),
+                        modifier = Modifier.padding(end = 12.dp)
+                    )
+                }
+                isWrong -> {
+                    Text(
+                        text = "✗",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color(0xFFF44336),
+                        modifier = Modifier.padding(end = 12.dp)
+                    )
+                }
+            }
+
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
+
+@Composable
+fun ResultScreen(
+    result: QuizResultDisplay,
+    onRetry: () -> Unit,
+    onBack: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = if (result.passed) "🎉" else "😔",
+            style = MaterialTheme.typography.displayLarge,
+            fontSize = MaterialTheme.typography.displayLarge.fontSize * 3
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = if (result.passed) "Congratulations!" else "Good Try!",
+            style = MaterialTheme.typography.headlineLarge.copy(
+                fontWeight = FontWeight.Bold
+            ),
+            color = MaterialTheme.colorScheme.onBackground
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "${result.scorePercentage}%",
+            style = MaterialTheme.typography.displayLarge.copy(
+                fontWeight = FontWeight.Bold
+            ),
+            color = SelectionPurple
+        )
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp)
+            ) {
+                StatRow("Total Questions", result.totalQuestions.toString())
+                Spacer(modifier = Modifier.height(16.dp))
+                StatRow("Correct Answers", result.correctAnswers.toString(), Color(0xFF4CAF50))
+                Spacer(modifier = Modifier.height(16.dp))
+                StatRow("Wrong Answers", result.wrongAnswers.toString(), Color(0xFFF44336))
+            }
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Button(
+            onClick = onRetry,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = SelectionPurple
+            ),
+            shape = RoundedCornerShape(8.dp)
+        ) {
+            Text(
+                "TRY AGAIN",
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontWeight = FontWeight.Bold
+                )
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        OutlinedButton(
+            onClick = onBack,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = SelectionPurple
+            ),
+            border = ButtonDefaults.outlinedButtonBorder.copy(
+                brush = androidx.compose.ui.graphics.SolidColor(SelectionPurple)
+            ),
+            shape = RoundedCornerShape(8.dp)
+        ) {
+            Text(
+                "BACK TO CHALLENGES",
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontWeight = FontWeight.Bold
+                )
+            )
+        }
+    }
+}
+
+@Composable
+fun StatRow(
+    label: String,
+    value: String,
+    valueColor: Color = MaterialTheme.colorScheme.onSurface
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontWeight = FontWeight.Bold
+            ),
+            color = valueColor
+        )
+    }
+}
+
+@Preview(
+    name = "Quiz Screen – Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
+@Composable
+fun QuizScreenPreview() {
+    val previewState = QuizUiState(
+        challengeName = "Famous Records",
+        questions = QuizDummyData.famousRecordsQuestions,
+        currentQuestionIndex = 0,
+        selectedAnswerIndex = null
+    )
+
+    CommentaryBoxTheme {
+        QuizScreenContent(
+            uiState = previewState,
+            onNavigateBack = {},
+            onSelectAnswer = {},
+            onSubmit = {},
+            onNext = {},
+            onRetry = {}
+        )
+    }
+}
+
+@Preview(
+    name = "Result Screen – Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
+@Composable
+fun ResultScreenPreview() {
+    val previewResult = QuizResultDisplay(
+        totalQuestions = 10,
+        correctAnswers = 8,
+        wrongAnswers = 2,
+        scorePercentage = 80
+    )
+
+    CommentaryBoxTheme {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            ResultScreen(
+                result = previewResult,
+                onRetry = {},
+                onBack = {}
+            )
+        }
+    }
+}

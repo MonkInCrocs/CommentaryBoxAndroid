@@ -5,7 +5,7 @@ data class CricketFactDisplay(
     val question: String,
     val answer: String,
     val imageUrl: String? = null,
-    val category: String = "General"  // Records, Players, History, Rules
+    val category: String = ""  // Records, Players, History, Rules
 )
 
 // Dummy data
