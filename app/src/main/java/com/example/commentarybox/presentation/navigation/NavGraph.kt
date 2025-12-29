@@ -2,7 +2,6 @@ package com.example.commentarybox.presentation.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
@@ -33,7 +32,6 @@ fun AppNavGraph() {
 
     Scaffold(
         bottomBar = {
-            // Bottom navigation bar dikhao sirf main screens pe
             if (shouldShowBottomBar(currentRoute)) {
                 CustomBottomNavBar(
                     currentRoute = currentRoute,
@@ -119,7 +117,6 @@ fun AppNavGraph() {
                 TeamListScreenPlaceholder(
                     onBack = { navController.popBackStack() },
                     onTeamClick = { teamId ->
-                        // Internal navigation baad me
                         navController.navigate(Screen.PlayerList.createRoute(teamId))
                     }
                 )
@@ -203,10 +200,6 @@ fun AppNavGraph() {
     }
 }
 
-/**
- * Bottom bar kab dikhana hai?
- * Sirf main screens pe, detail screens pe nahi
- */
 private fun shouldShowBottomBar(currentRoute: String?): Boolean {
     return when (currentRoute) {
         Screen.Home.route,
@@ -219,7 +212,7 @@ private fun shouldShowBottomBar(currentRoute: String?): Boolean {
 }
 
 // ==========================================
-// PLACEHOLDER SCREENS (Abhi ke liye)
+// PLACEHOLDER SCREENS
 // ==========================================
 
 @Composable
@@ -292,11 +285,11 @@ fun PlayerListScreenPlaceholder(teamId: String, onBack: () -> Unit) {
     PlaceholderScreenWithBack("Players of: $teamId", onBack)
 }
 
-// Helper composables
+// Helper Composables
 @Composable
 private fun PlaceholderScreen(title: String) {
     androidx.compose.foundation.layout.Box(
-        modifier = androidx.compose.ui.Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         contentAlignment = androidx.compose.ui.Alignment.Center
     ) {
         androidx.compose.material3.Text(
@@ -310,7 +303,7 @@ private fun PlaceholderScreen(title: String) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PlaceholderScreenWithBack(title: String, onBack: () -> Unit) {
-    androidx.compose.material3.Scaffold(
+    Scaffold(
         topBar = {
             androidx.compose.material3.TopAppBar(
                 title = { androidx.compose.material3.Text(title) },
@@ -332,7 +325,7 @@ private fun PlaceholderScreenWithBack(title: String, onBack: () -> Unit) {
         containerColor = androidx.compose.ui.graphics.Color.Black
     ) { padding ->
         androidx.compose.foundation.layout.Box(
-            modifier = androidx.compose.ui.Modifier
+            modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
             contentAlignment = androidx.compose.ui.Alignment.Center

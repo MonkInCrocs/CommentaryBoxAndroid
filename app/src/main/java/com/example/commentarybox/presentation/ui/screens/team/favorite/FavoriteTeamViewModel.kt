@@ -7,7 +7,7 @@ import com.example.commentarybox.domain.models.Team
 import com.example.commentarybox.domain.usecases.match.GetPreviousMatchesUseCase
 import com.example.commentarybox.domain.usecases.team.GetTeamDetailsUseCase
 import com.example.commentarybox.domain.usecases.team.GetTeamPlayersUseCase
-import com.example.commentarybox.domain.usecases.team.GetUpcomingMatchesUseCase
+import com.example.commentarybox.domain.usecases.match.GetUpcomingMatchesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

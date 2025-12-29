@@ -2,8 +2,8 @@ package com.example.commentarybox.presentation.ui.screens.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.commentarybox.domain.usecases.match.GetLiveMatchUseCase
-import com.example.commentarybox.domain.usecases.team.GetUpcomingMatchesUseCase
+import com.example.commentarybox.domain.usecases.match.GetLiveMatchesUseCase
+import com.example.commentarybox.domain.usecases.match.GetUpcomingMatchesUseCase
 import com.example.commentarybox.presentation.ui.mappers.toLiveMatchUi
 import com.example.commentarybox.presentation.ui.mappers.toUpcomingMatchUi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val getLiveMatchUseCase: GetLiveMatchUseCase,
+    private val getLiveMatchesUseCase: GetLiveMatchesUseCase,
     private val getUpcomingMatchesUseCase: GetUpcomingMatchesUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState(isLoading = true))
@@ -25,11 +25,10 @@ class HomeViewModel @Inject constructor(
     }
     private fun loadHomeData() {
         viewModelScope.launch {
-            val liveMatch = getLiveMatchUseCase()
+            val liveMatches = getLiveMatchesUseCase()
             val upcomingMatches = getUpcomingMatchesUseCase()
-
             _uiState.value = HomeUiState(
-                liveMatch = liveMatch?.toLiveMatchUi(),
+                liveMatches = liveMatches.map{ it.toLiveMatchUi() },
                 upcomingMatches = upcomingMatches.map { it.toUpcomingMatchUi() },
                 featureCards = defaultFeatures(),
                 isLoading = false

@@ -1,4 +1,4 @@
-package com.example.commentarybox.domain.usecases.team
+package com.example.commentarybox.domain.usecases.match
 
 import com.example.commentarybox.domain.models.Match
 import com.example.commentarybox.domain.repository.MatchRepository

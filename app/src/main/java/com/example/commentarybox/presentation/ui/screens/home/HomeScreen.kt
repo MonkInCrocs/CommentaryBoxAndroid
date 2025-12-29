@@ -67,12 +67,12 @@ fun HomeScreenContent(
     ) {
         item { PremiumButton(onNavigate = {}) }
         item { CommentaryBanner() }
-        ui.liveMatch?.let {
-            item { SectionLabel("Live Match", Modifier.padding(bottom = 4.dp)) }
-            item { LiveMatchCard(it) }
+        if (ui.liveMatches.isNotEmpty()) {
+            item { SectionLabel("Live Matches", Modifier.padding(bottom = 4.dp)) }
+            item { LiveMatchCard(ui.liveMatches.first()) }
         }
         if (ui.upcomingMatches.isNotEmpty()) {
-            item { SectionLabel("Upcoming Match") }
+            item { SectionLabel("Upcoming Matches") }
             item { UpcomingMatchCard(match = ui.upcomingMatches.first()) }
         }
         item { FeatureGrid(
@@ -213,7 +213,8 @@ fun FeatureGrid(
 @Composable
 fun HomeScreenPreview() {
     val previewState = HomeUiState(
-        liveMatch = LiveMatchUi(
+        liveMatches = listOf(
+            LiveMatchUi(
             id = "1",
             teamA = TeamMini("India", "IND"),
             teamAName = "India",
@@ -233,7 +234,7 @@ fun HomeScreenPreview() {
             startTime = "Today",
             venue = "Mumbai",
             isLive = true
-        ),
+        )),
         upcomingMatches = listOf(
             UpcomingMatchUi(
                 teamAName = "Royal Challengers Bengaluru",
