@@ -28,16 +28,36 @@ import com.example.commentarybox.presentation.ui.theme.TeamColors
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
-    onNavigate: (String) -> Unit
+    onNavigateToTeams: () -> Unit = {},
+    onNavigateToFavorites: () -> Unit = {},
+    onNavigateToComparison: () -> Unit = {},
+    onNavigateToPerformers: () -> Unit = {},
+    onNavigateToRankings: () -> Unit = {},
+    onNavigateToInsights: () -> Unit = {},
+    onNavigateToMatchDetails: () -> Unit = {}
 ) {
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeScreenContent(ui = ui, onNavigate = onNavigate)
+    HomeScreenContent(
+        ui = ui,
+        onNavigateToTeams = onNavigateToTeams,
+        onNavigateToFavorites = onNavigateToFavorites,
+        onNavigateToComparison = onNavigateToComparison,
+        onNavigateToPerformers = onNavigateToPerformers,
+        onNavigateToRankings = onNavigateToRankings,
+        onNavigateToInsights = onNavigateToInsights,
+        onNavigateToMatchDetails = onNavigateToMatchDetails    )
 }
 
 @Composable
 fun HomeScreenContent(
     ui: HomeUiState,
-    onNavigate: (String) -> Unit,
+    onNavigateToTeams: () -> Unit,
+    onNavigateToFavorites: () -> Unit,
+    onNavigateToComparison: () -> Unit,
+    onNavigateToPerformers: () -> Unit,
+    onNavigateToRankings: () -> Unit,
+    onNavigateToInsights: () -> Unit,
+    onNavigateToMatchDetails: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -45,7 +65,7 @@ fun HomeScreenContent(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        item { PremiumButton(onNavigate) }
+        item { PremiumButton(onNavigate = {}) }
         item { CommentaryBanner() }
         ui.liveMatch?.let {
             item { SectionLabel("Live Match", Modifier.padding(bottom = 4.dp)) }
@@ -55,7 +75,15 @@ fun HomeScreenContent(
             item { SectionLabel("Upcoming Match") }
             item { UpcomingMatchCard(match = ui.upcomingMatches.first()) }
         }
-        item { FeatureGrid(ui.featureCards, onNavigate) }
+        item { FeatureGrid(
+            features = ui.featureCards,
+            onNavigateToTeams = onNavigateToTeams,
+            onNavigateToFavorites = onNavigateToFavorites,
+            onNavigateToComparison = onNavigateToComparison,
+            onNavigateToPerformers = onNavigateToPerformers,
+            onNavigateToRankings = onNavigateToRankings,
+            onNavigateToInsights = onNavigateToInsights
+        ) }
         item { Spacer(Modifier.height(80.dp)) }
     }
 }
@@ -128,7 +156,12 @@ fun CommentaryBanner() {
 @Composable
 fun FeatureGrid(
     features: List<HomeFeature>,
-    onNavigate: (String) -> Unit
+    onNavigateToTeams: () -> Unit,
+    onNavigateToFavorites: () -> Unit,
+    onNavigateToComparison: () -> Unit,
+    onNavigateToPerformers: () -> Unit,
+    onNavigateToRankings: () -> Unit,
+    onNavigateToInsights: () -> Unit
 ) {
     Column(
         modifier = Modifier.padding(16.dp),
@@ -148,7 +181,16 @@ fun FeatureGrid(
                                 Color.DarkGray,
                                 RoundedCornerShape(16.dp)
                             )
-                            .clickable { onNavigate(feature.route) },
+                            .clickable {
+                                when (feature.route) {
+                                    "teams" -> onNavigateToTeams()
+                                    "favorites" -> onNavigateToFavorites()
+                                    "comparison" -> onNavigateToComparison()
+                                    "performers" -> onNavigateToPerformers()
+                                    "rankings" -> onNavigateToRankings()
+                                    "insights" -> onNavigateToInsights()
+                                }
+                            },
                         contentAlignment = Alignment.Center
                     ) {
                         Text(feature.title, color = MaterialTheme.colorScheme.onSurface)
@@ -226,7 +268,13 @@ fun HomeScreenPreview() {
         ) { padding ->
             HomeScreenContent(
                 ui = previewState,
-                onNavigate = {},
+                onNavigateToTeams = {},
+                onNavigateToFavorites = {},
+                onNavigateToComparison = {},
+                onNavigateToPerformers = {},
+                onNavigateToRankings = {},
+                onNavigateToInsights = {},
+                onNavigateToMatchDetails = {},
                 modifier = Modifier.padding(padding)
             )
         }
