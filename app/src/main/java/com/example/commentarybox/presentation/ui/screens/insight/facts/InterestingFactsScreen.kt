@@ -184,21 +184,7 @@ fun FactCard(
                     .padding(24.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                // Category badge (top)
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = SelectionPurple.copy(alpha = 0.3f),
-                    modifier = Modifier.align(Alignment.Start)
-                ) {
-                    Text(
-                        text = fact.category,
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = SelectionPurple,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                    )
-                }
+
 
                 Spacer(modifier = Modifier.weight(1f))
 
