@@ -17,7 +17,7 @@ object NetworkModule {
     @Singleton
     fun provideRetrofit(): Retrofit {
         return Retrofit.Builder()
-            .baseUrl("https://api.example.com/")
+            .baseUrl("https://cricket.sportmonks.com/api/v2.0/")
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }
@@ -25,10 +25,8 @@ object NetworkModule {
     @Singleton
     fun provideTeamApi(retrofit: Retrofit): TeamApi =
         retrofit.create(TeamApi::class.java)
-
     @Provides
     @Singleton
     fun provideMatchApi(retrofit: Retrofit): MatchApi =
         retrofit.create(MatchApi::class.java)
-
 }

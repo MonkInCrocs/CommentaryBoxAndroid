@@ -104,7 +104,8 @@ data class WinProbabilityUi(
 /* ---------- Info Tab ---------- */
 
 data class MatchInfoUi(
-    val venue: String,
+    val venueName: String?,
+    val venueCity: String?,
     val dateTime: String,
     val umpires: List<String>,
     val squads: List<TeamSquadUi>,

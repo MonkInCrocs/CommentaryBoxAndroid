@@ -3,6 +3,7 @@ package com.example.commentarybox.presentation.ui.preview
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.commentarybox.domain.models.Venue
 import com.example.commentarybox.presentation.ui.common.LocalTeamLogoResolver
 import com.example.commentarybox.presentation.ui.components.cards.UpcomingMatchCard
 import com.example.commentarybox.presentation.ui.screens.home.UpcomingMatchUi
@@ -26,7 +27,8 @@ fun UpcomingMatchPreview() {
                 teamBColor = TeamThemeProvider.teamColor("MI"),
                 matchDate = "12th April",
                 matchTime = "7:30 PM",
-                venue = "M. Chinnaswamy Stadium, Bengaluru"
+                venueName = "M. Chinnaswamy Stadium",
+                venueCity = "Bengaluru, India"
             )
         )
     }

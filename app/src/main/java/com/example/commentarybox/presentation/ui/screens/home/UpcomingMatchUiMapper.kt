@@ -6,18 +6,19 @@ import com.example.commentarybox.presentation.ui.theme.TeamThemeProvider
 
 fun Match.toUpcomingMatchUi(): UpcomingMatchUi {
     return UpcomingMatchUi(
-        teamAName = teamA,
-        teamAShortName = teamA.take(3),
-        teamALogoKey = teamA.take(3),
-        teamAColor = TeamThemeProvider.teamColor(teamA),
+        teamAName = teamAShort,
+        teamAShortName = teamAShort,
+        teamALogoKey = teamALogo,
+        teamAColor = TeamThemeProvider.teamColor(teamAShort),
 
-        teamBName = teamB,
-        teamBShortName = teamB.take(3),
-        teamBLogoKey = teamB.take(3),
-        teamBColor = TeamThemeProvider.teamColor(teamB),
+        teamBName = teamBShort,
+        teamBShortName = teamBShort,
+        teamBLogoKey = teamBLogo,
+        teamBColor = TeamThemeProvider.teamColor(teamBShort),
 
         matchDate = startTime ?: "",
         matchTime = startTime ?: "",
-        venue = venue ?: ""
+        venueName = venueName,
+        venueCity = venueCity
     )
 }

@@ -15,6 +15,7 @@ data class UpcomingMatchUi(
 
     val matchDate: String?,
     val matchTime: String?,
-    val venue: String?
+    val venueName: String?,
+    val venueCity: String?
 )
 

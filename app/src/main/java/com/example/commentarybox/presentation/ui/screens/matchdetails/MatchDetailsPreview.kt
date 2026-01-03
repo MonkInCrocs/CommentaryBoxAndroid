@@ -153,7 +153,8 @@ fun MatchDetailsFullPreview() {
                 ),
                 selectedTab = MatchTab.SCORECARD,
                 info = MatchInfoUi(
-                    venue = "Wankhede Stadium, Mumbai",
+                    venueName = "Wankhede Stadium",
+                    venueCity = "Mumbai, India",
                     dateTime = "12 April 2025 • 7:30 PM IST",
                     umpires = listOf(
                         "Nitin Menon",

@@ -164,16 +164,16 @@ fun TeamCard(
 class TeamsPreviewProvider : PreviewParameterProvider<List<Team>> {
     override val values = sequenceOf(
         listOf(
-            Team("csk", "Chennai Super Kings", "CSK", "", emptyList()),
-            Team("dc", "Delhi Capitals", "DC", "", emptyList()),
-            Team("gt", "Gujarat Titans", "GT", "", emptyList()),
-            Team("kkr", "Kolkata Knight Riders", "KKR", "", emptyList()),
-            Team("lsg", "Lucknow Super Giants", "LSG", "", emptyList()),
-            Team("mi", "Mumbai Indians", "MI", "", emptyList()),
-            Team("pkbs", "Punjab Kings", "PBKS", "", emptyList()),
-            Team("rr", "Rajasthan Royals", "RR", "", emptyList()),
-            Team("rcb", "Royal Challengers Bangalore", "RCB", "", emptyList()),
-            Team("srh", "Sunrisers Hyderabad", "SRH", "", emptyList())
+            Team(1001, "Chennai Super Kings", "CSK", "", false, 0),
+            Team(1002, "Delhi Capitals", "DC", "", false,0),
+            Team(1003, "Gujarat Titans", "GT", "", false,0),
+            Team(1004, "Kolkata Knight Riders", "KKR", "", false,0),
+            Team(1005, "Lucknow Super Giants", "LSG", "", false,0),
+            Team(1006, "Mumbai Indians", "MI", "", false,0),
+            Team(1007, "Punjab Kings", "PBKS", "", false,0),
+            Team(1008, "Rajasthan Royals", "RR", "", false,0),
+            Team(1009, "Royal Challengers Bangalore", "RCB", "", false,0),
+            Team(1010, "Sunrisers Hyderabad", "SRH", "", false,0)
         )
     )
 }

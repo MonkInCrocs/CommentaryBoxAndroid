@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.commentarybox.domain.models.Team
 import com.example.commentarybox.domain.usecases.match.GetPreviousMatchesUseCase
-import com.example.commentarybox.domain.usecases.team.GetTeamDetailsUseCase
+import com.example.commentarybox.domain.usecases.team.GetTeamUseCase
 import com.example.commentarybox.domain.usecases.team.GetTeamPlayersUseCase
 import com.example.commentarybox.domain.usecases.match.GetUpcomingMatchesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,7 +24,7 @@ data class FavoriteTeamUiState(
 
 @HiltViewModel
 class FavoriteTeamViewModel @Inject constructor(
-    private val getTeamDetailsUseCase: GetTeamDetailsUseCase,
+    private val getTeamUseCase: GetTeamUseCase,
     private val getTeamPlayersUseCase: GetTeamPlayersUseCase,
     private val getUpcomingMatchesUseCase: GetUpcomingMatchesUseCase,
     private val getPreviousMatchesUseCase: GetPreviousMatchesUseCase
@@ -36,14 +36,13 @@ class FavoriteTeamViewModel @Inject constructor(
     init {
         loadFavoriteTeam()
     }
-
-    fun loadFavoriteTeam(teamId: String = "csk") {
+    fun loadFavoriteTeam(teamId: Int = 1001) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
 
             try {
                 //  Use all Use Cases
-                val team = getTeamDetailsUseCase(teamId)
+                val team = getTeamUseCase(teamId)
                 val players = getTeamPlayersUseCase(teamId)
                 val upcomingMatches = getUpcomingMatchesUseCase()
                 val previousMatches = getPreviousMatchesUseCase()
@@ -51,9 +50,9 @@ class FavoriteTeamViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         team = team.copy(
-                            players = players,
-                            upcomingMatches = upcomingMatches,
-                            previousMatches = previousMatches
+//                            players = players,
+//                            upcomingMatches = upcomingMatches,
+//                            previousMatches = previousMatches
                         ),
                         isLoading = false
                     )

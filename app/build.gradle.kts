@@ -10,9 +10,7 @@ plugins {
 
 android {
     namespace = "com.example.commentarybox"
-    compileSdk {
-        version = release(36)
-    }
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.commentarybox"
@@ -20,8 +18,12 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField(
+            "String",
+            "SPORTSMONKS_API_KEY",
+            "\"${project.properties["SPORTSMONKS_API_KEY"]}\""
+        )
     }
 
     buildTypes {
@@ -42,6 +44,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -97,6 +100,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     implementation(libs.androidx.navigation.compose)
+    implementation("androidx.compose.foundation:foundation:1.6.0")
     // Coil for image loading
     implementation(libs.coil.compose.v250)
 }

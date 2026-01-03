@@ -34,7 +34,7 @@ fun MatchInfoTab(info: MatchInfoUi) {
         /* ---------- MATCH SUMMARY CARD ---------- */
         item {
             InfoCard(title = "Match Details") {
-                InfoRow("Venue", info.venue)
+                InfoRow("Venue", "${info.venueName}, ${info.venueCity}")
                 InfoRow("Date & Time", info.dateTime)
                 info.toss?.let { InfoRow("Toss", it) }
             }
@@ -90,7 +90,7 @@ private fun InfoCard(
 
 
 @Composable
-private fun InfoRow(label: String, value: String) {
+private fun InfoRow(label: String, value: String?) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top
@@ -102,7 +102,7 @@ private fun InfoRow(label: String, value: String) {
             color = Color.White.copy(alpha = 0.6f)
         )
         Text(
-            text = value,
+            text = value?:"Unknown Location",
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White
         )

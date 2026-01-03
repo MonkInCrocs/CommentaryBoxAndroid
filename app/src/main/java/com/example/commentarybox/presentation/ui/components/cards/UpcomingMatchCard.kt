@@ -2,6 +2,7 @@ package com.example.commentarybox.presentation.ui.components.cards
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
@@ -14,11 +15,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.commentarybox.presentation.ui.screens.home.UpcomingMatchUi
 
 
@@ -30,7 +34,6 @@ fun UpcomingMatchCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp)
             .background(
                 brush = matchCardGradient(
                     leftColor = match.teamAColor,
@@ -51,17 +54,17 @@ fun UpcomingMatchCard(
             ) {
                 TeamBadge(
                     modifier = Modifier.weight(1f),
-                    shortName = match.teamALogoKey,
+                    url = match.teamALogoKey,
                     fullName = match.teamAName
                 )
                 Text(
                     text = "VS",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     color = Color.White
                 )
                 TeamBadge(
                     modifier = Modifier.weight(1f),
-                    shortName = match.teamBLogoKey,
+                    url = match.teamBLogoKey,
                     fullName = match.teamBName
                 )
             }
@@ -89,13 +92,11 @@ fun UpcomingMatchCard(
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(Modifier.width(6.dp))
-                match.venue?.let {
                     Text(
-                        text = it,
+                        text = "${match.venueName}, ${match.venueCity}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White.copy(alpha = 0.85f)
                     )
-                }
             }
             Spacer(Modifier.height(8.dp))
             LiveActivityToggle()
@@ -107,7 +108,7 @@ fun UpcomingMatchCard(
 @Composable
 fun TeamBadge(
     modifier: Modifier = Modifier,
-    shortName: String,
+    url: String,
     fullName: String
 ) {
     Column(
@@ -123,10 +124,14 @@ fun TeamBadge(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = shortName,
-                style = MaterialTheme.typography.titleLarge,
-                color = Color.White
+            AsyncImage(
+                model = url,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .size(75.dp)
+                    .clip(CircleShape)
+                    .background(Color.Transparent)
             )
         }
         Spacer(Modifier.height(6.dp))

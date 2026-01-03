@@ -4,14 +4,14 @@ import com.example.commentarybox.domain.models.Match
 
 fun Match.toUiModel(): MatchSummary {
     return MatchSummary(
-        id = id,
+        id = matchId.toString(),
         teamA = TeamMini(
-            name = teamA,
-            shortName = teamA.take(3)
+            name = teamAShort,
+            shortName = teamAShort
         ),
         teamB = TeamMini(
-            name = teamB,
-            shortName = teamB.take(3)
+            name = teamBShort,
+            shortName = teamBShort
         ),
         scoreA = scoreA,
         oversA = oversA,
@@ -21,7 +21,8 @@ fun Match.toUiModel(): MatchSummary {
         striker = null,
         bowler = null,
         startTime = startTime,
-        venue = venue,
+        venueName = venueName,
+        venueCity = venueCity,
         isLive = isLive
     )
 }

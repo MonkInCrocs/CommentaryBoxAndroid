@@ -13,12 +13,12 @@ fun LiveMatchPreview() {
     LiveMatchCard(
         match = LiveMatchUi(
             id = "1",
-            teamA = TeamMini("India", "IND"),
             teamAName = "India",
+            teamAShort = "IND",
             teamALogoKey = "IND",
             teamAColor = TeamThemeProvider.teamColor("IND"),
-            teamB = TeamMini("Australia", "AUS"),
             teamBName = "Australia",
+            teamBShort = "AUS",
             teamBLogoKey = "AUS",
             teamBColor = TeamThemeProvider.teamColor("AUS"),
             scoreA = "152/3",
@@ -29,7 +29,8 @@ fun LiveMatchPreview() {
             striker = "Kohli",
             bowler = "Starc",
             startTime = "Today, 7:30 PM",
-            venue = "Mumbai",
+            venueName = "Wankhede Stadium",
+            venueCity = "Mumbai",
             isLive = true
         )
     )

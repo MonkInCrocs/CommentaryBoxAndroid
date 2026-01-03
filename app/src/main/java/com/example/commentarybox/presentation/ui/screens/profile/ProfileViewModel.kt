@@ -10,8 +10,8 @@ class ProfileViewModel: ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState(
         settingsOptions = listOf(
-            ProfileOption("Edit Profile", Icons.Default.Edit) { /* handle click */ },
-            ProfileOption("Account", Icons.Default.Person) { /* handle click */ },
+            ProfileOption("Edit Profile", Icons.Default.Edit) { },
+            ProfileOption("Account", Icons.Default.Person) { },
             ProfileOption("Notifications", Icons.Default.Notifications) { },
             ProfileOption("Subscription") { }
         ),
