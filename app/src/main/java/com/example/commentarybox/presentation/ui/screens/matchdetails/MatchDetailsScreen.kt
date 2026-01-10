@@ -19,9 +19,32 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun MatchDetailsScreen(
+    matchId: Int,
+    onBack: () -> Unit,
+    viewModel: MatchDetailsViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(matchId) {
+        viewModel.loadMatch(matchId)
+    }
+
+    uiState?.let { ui ->
+        MatchDetailsContent(
+            ui = ui,
+            onBack = onBack,
+            onTabSelected = viewModel::onTabSelected
+        )
+    }
+}
+
+@Composable
+fun MatchDetailsContent(
     ui: MatchDetailsUiState,
     onBack: () -> Unit,
     onTabSelected: (MatchTab) -> Unit
@@ -31,6 +54,7 @@ fun MatchDetailsScreen(
             .fillMaxSize()
             .background(Color.Black)
     ) {
+
         /* ---------- Top Bar ---------- */
         Row(
             modifier = Modifier
@@ -51,26 +75,30 @@ fun MatchDetailsScreen(
                 color = Color.White
             )
         }
-        /* ---------- Hero Score Card ---------- */
+
+        /* ---------- Hero ---------- */
         ScoreHeroCard(ui.hero)
+
         /* ---------- Tabs ---------- */
         MatchTabs(
             tabs = ui.tabs,
             selectedTab = ui.selectedTab,
             onTabSelected = onTabSelected
         )
+
         /* ---------- Content ---------- */
         Box(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .background(Color.Black)
         ) {
             when (ui.selectedTab) {
-                MatchTab.INFO -> { MatchInfoTab(ui.info) }
-                MatchTab.SCORECARD -> { ui.scorecard?.let { ScorecardTab(it) } }
-                MatchTab.LIVE -> { ui.live?.let { MatchLiveTab(live = it, isLoading = ui.isLoading) } }
-                MatchTab.COMMENTARY -> { CommentaryTab(commentary = ui.commentary) }
+                MatchTab.INFO -> MatchInfoTab(ui.info)
+                MatchTab.SCORECARD -> ui.scorecard?.let { ScorecardTab(it) }
+                MatchTab.LIVE -> ui.live?.let {
+                    MatchLiveTab(live = it, isLoading = ui.isLoading)
+                }
+                MatchTab.COMMENTARY -> CommentaryTab(ui.commentary)
             }
         }
     }

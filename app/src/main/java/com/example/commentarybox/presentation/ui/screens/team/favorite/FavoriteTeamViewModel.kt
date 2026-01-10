@@ -3,11 +3,11 @@ package com.example.commentarybox.presentation.ui.screens.team.favorite
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.commentarybox.domain.models.Team
 import com.example.commentarybox.domain.usecases.match.GetPreviousMatchesUseCase
 import com.example.commentarybox.domain.usecases.team.GetTeamUseCase
 import com.example.commentarybox.domain.usecases.team.GetTeamPlayersUseCase
 import com.example.commentarybox.domain.usecases.match.GetUpcomingMatchesUseCase
+import com.example.commentarybox.presentation.ui.screens.team.favorite.toTeamUi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,12 +15,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
-data class FavoriteTeamUiState(
-    val team: Team? = null,
-    val isLoading: Boolean = false,
-    val error: String? = null
-)
 
 @HiltViewModel
 class FavoriteTeamViewModel @Inject constructor(
@@ -47,13 +41,18 @@ class FavoriteTeamViewModel @Inject constructor(
                 val upcomingMatches = getUpcomingMatchesUseCase()
                 val previousMatches = getPreviousMatchesUseCase()
 
+                val teamUi = team.toTeamUi(
+//                    players = players,
+//                    upcomingMatches = upcomingMatches.filter {
+//                        it.teamAId == teamId || it.teamBId == teamId
+//                    },
+//                    previousMatches = previousMatches.filter {
+//                        it.teamAId == teamId || it.teamBId == teamId
+//                    }
+                )
                 _uiState.update {
                     it.copy(
-                        team = team.copy(
-//                            players = players,
-//                            upcomingMatches = upcomingMatches,
-//                            previousMatches = previousMatches
-                        ),
+                        team = teamUi,
                         isLoading = false
                     )
                 }

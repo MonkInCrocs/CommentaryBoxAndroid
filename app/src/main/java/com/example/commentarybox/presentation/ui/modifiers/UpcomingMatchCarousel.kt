@@ -18,6 +18,7 @@ import com.example.commentarybox.presentation.ui.screens.home.UpcomingMatchUi
 @Composable
 fun UpcomingMatchCarousel(
     matches: List<UpcomingMatchUi>,
+    onMatchClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val pagerState = rememberPagerState(
@@ -31,7 +32,8 @@ fun UpcomingMatchCarousel(
     ) { page ->
         UpcomingMatchCard(
             match = matches[page],
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { onMatchClick(matches[page].matchId) }
         )
     }
     Box(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), contentAlignment = Alignment.Center)

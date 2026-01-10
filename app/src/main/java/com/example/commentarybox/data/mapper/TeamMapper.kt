@@ -8,7 +8,7 @@ fun TeamDto.toDomain(): Team {
         id = id,
         name = name ?: "Unknown Team",
         shortCode = code ?: "",
-        logoUrl = image_path ?: "",
+        logoUrl = imagePath ?: "",
         isNational = national_team ?: false,
         countryCode = country_id ?: 0
     )

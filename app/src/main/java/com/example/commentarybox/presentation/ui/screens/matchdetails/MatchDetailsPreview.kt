@@ -132,7 +132,7 @@ fun MatchDetailsFullPreview() {
     var previewState by remember {
         mutableStateOf(
             MatchDetailsUiState(
-                matchId = "IND_AUS_01",
+                matchId = 101,
                 header = MatchHeaderUi(title = "IND vs AUS", isLive = true),
                 hero = ScoreHeroUi(
                     battingTeam = india,
@@ -283,9 +283,8 @@ fun MatchDetailsFullPreview() {
     }
     CommentaryBoxTheme {
         MatchDetailsScreen(
-            ui = previewState,
-            onBack = {},
-            onTabSelected = { tab -> previewState = previewState.copy(selectedTab = tab) }
+            matchId = 101,
+            onBack = {}
         )
     }
 }

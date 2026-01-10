@@ -1,6 +1,7 @@
 package com.example.commentarybox.presentation.ui.components.cards
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.example.commentarybox.presentation.ui.screens.home.LiveMatchUi
 
 @Composable
-fun LiveMatchCard(match: LiveMatchUi, modifier: Modifier = Modifier) {
+fun LiveMatchCard(match: LiveMatchUi, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -33,6 +34,7 @@ fun LiveMatchCard(match: LiveMatchUi, modifier: Modifier = Modifier) {
                 shape = RoundedCornerShape(24.dp)
             )
             .padding(20.dp)
+            .clickable{ onClick() }
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

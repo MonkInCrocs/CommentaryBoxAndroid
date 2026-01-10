@@ -6,6 +6,7 @@ import com.example.commentarybox.presentation.ui.theme.TeamThemeProvider
 
 fun Match.toUpcomingMatchUi(): UpcomingMatchUi {
     return UpcomingMatchUi(
+        matchId = matchId,
         teamAName = teamAShort,
         teamAShortName = teamAShort,
         teamALogoKey = teamALogo,

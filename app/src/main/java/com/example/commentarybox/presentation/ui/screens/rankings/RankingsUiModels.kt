@@ -5,7 +5,10 @@ data class TeamRankingUi(
     val teamName: String,
     val shortName: String,
     val rating: Int,
-    val accentColor: androidx.compose.ui.graphics.Color
+    val points: Int,
+    val matches: Int,
+    val teamColor: androidx.compose.ui.graphics.Color,
+    val teamLogoKey: String? = null
 )
 
 data class PlayerRankingUi(
@@ -15,13 +18,15 @@ data class PlayerRankingUi(
     val points: Int,
     val role: PlayerRole,
     val format: RankingFormat,
-    val accentColor: androidx.compose.ui.graphics.Color,
+    val teamColor: androidx.compose.ui.graphics.Color,
     val imageUrl: String? = null,
     val trend: Int = 0
 )
 
-
-enum class RankingFormat { TEST, ODI, T20I }
+enum class RankingFormat(val apiValue: String) {
+    TEST("test"),
+    ODI("odi"),
+    T20I("t20i") }
 
 enum class RankingsType { Teams, Players }
 

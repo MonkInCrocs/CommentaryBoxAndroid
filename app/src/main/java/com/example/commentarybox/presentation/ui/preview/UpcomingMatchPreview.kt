@@ -17,6 +17,7 @@ fun UpcomingMatchPreview() {
     ) {
         UpcomingMatchCard(
             match = UpcomingMatchUi(
+                matchId = 1,
                 teamAName = "Royal Challengers Bengaluru",
                 teamAShortName = "RCB",
                 teamALogoKey = "team_rcb",
@@ -29,7 +30,8 @@ fun UpcomingMatchPreview() {
                 matchTime = "7:30 PM",
                 venueName = "M. Chinnaswamy Stadium",
                 venueCity = "Bengaluru, India"
-            )
+            ),
+            onClick = {}
         )
     }
 }

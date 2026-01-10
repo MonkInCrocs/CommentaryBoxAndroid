@@ -41,8 +41,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 
 @Composable
 fun RankingsScreen(
@@ -61,8 +63,8 @@ fun RankingsScreen(
         Spacer(Modifier.height(16.dp))
         Text(
             text = "ICC RANKINGS",
-            style = MaterialTheme.typography.headlineSmall,
             color = Color.White,
+            fontSize = 20.sp,
             modifier = Modifier.align(Alignment.CenterHorizontally),
             fontWeight = FontWeight.Bold
         )
@@ -73,7 +75,7 @@ fun RankingsScreen(
         Spacer(Modifier.height(16.dp))
         if (selectedType == RankingsType.Teams) {
             // ===== TEAM RANKINGS =====
-            HeroTeamCard(teams.first())
+            HeroTeamCard(teams.firstOrNull())
             Spacer(Modifier.height(16.dp))
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -95,7 +97,7 @@ fun RankingsScreen(
                 it.format == selectedFormat && it.role == selectedRole
             }
             if (filteredPlayers.isNotEmpty()) {
-                PlayerHeroCard(filteredPlayers.first())
+                PlayerHeroCard(filteredPlayers.firstOrNull())
                 Spacer(Modifier.height(16.dp))
                 PlayerRankingList(filteredPlayers)
             }
@@ -247,10 +249,10 @@ private fun AnimatedSegment(
 }
 
 @Composable
-private fun PlayerHeroCard(player: PlayerRankingUi) {
-    val nameParts = player.name.trim().split(" ")
-    val firstName = nameParts.first()
-    val lastName = nameParts.drop(1).joinToString(" ")
+private fun PlayerHeroCard(player: PlayerRankingUi?) {
+    val nameParts = player?.name?.trim()?.split(" ")
+    val firstName = nameParts?.firstOrNull()
+    val lastName = nameParts?.drop(1)?.joinToString(" ")
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -258,7 +260,7 @@ private fun PlayerHeroCard(player: PlayerRankingUi) {
             .clip(RoundedCornerShape(20.dp))
             .background(
                 Brush.linearGradient(
-                    listOf(player.accentColor, Color.Black)
+                    listOf(player?.teamColor ?: Color.White, Color.Black)
                 )
             )
             .padding(20.dp)
@@ -267,21 +269,21 @@ private fun PlayerHeroCard(player: PlayerRankingUi) {
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "#${player.rank}",
+                text = "#${player?.rank}",
                 color = Color.White.copy(alpha = 0.8f),
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = firstName.uppercase(),
+                text = firstName?.uppercase() ?: "",
                 color = Color.White,
                 fontSize = 26.sp,
                 fontWeight = FontWeight.ExtraBold,
                 lineHeight = 28.sp
             )
-            if (lastName.isNotEmpty()) {
+            if (lastName!!.isNotEmpty()) {
                 Text(
-                    text = lastName.uppercase(),
+                    text = lastName?.uppercase() ?: "",
                     color = Color.White,
                     fontSize = 26.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -320,7 +322,7 @@ private fun PlayerHeroCard(player: PlayerRankingUi) {
 
 
 @Composable
-private fun HeroTeamCard(team: TeamRankingUi) {
+private fun HeroTeamCard(team: TeamRankingUi?) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -328,7 +330,7 @@ private fun HeroTeamCard(team: TeamRankingUi) {
             .clip(RoundedCornerShape(24.dp))
             .background(
                 Brush.horizontalGradient(
-                    listOf(team.accentColor, Color.Black)
+                    listOf(team?.teamColor ?: Color.White, Color.Black)
                 )
             )
             .padding(20.dp)
@@ -345,7 +347,7 @@ private fun HeroTeamCard(team: TeamRankingUi) {
                     fontWeight = FontWeight.Black
                 )
                 Text(
-                    text = team.teamName.uppercase(),
+                    text = team?.teamName?.uppercase() ?: "",
                     color = Color.White,
                     fontWeight = FontWeight.Bold,
                     fontSize = 30.sp,
@@ -353,7 +355,7 @@ private fun HeroTeamCard(team: TeamRankingUi) {
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Rating: ${team.rating}",
+                    text = "Rating: ${team?.rating}",
                     color = Color.White.copy(alpha = 0.9f),
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -362,8 +364,15 @@ private fun HeroTeamCard(team: TeamRankingUi) {
             Box(
                 modifier = Modifier
                     .size(120.dp)
-                    .background(Color.Black.copy(alpha = 0.2f), RoundedCornerShape(16.dp))
-            )
+                    .background(Color.Black.copy(alpha = 0.2f), RoundedCornerShape(16.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                AsyncImage(
+                    model = team?.teamLogoKey,
+                    contentDescription = null,
+                    modifier = Modifier.size(100.dp)
+                )
+            }
         }
     }
 }
@@ -395,7 +404,7 @@ private fun PlayerRankRow(player: PlayerRankingUi) {
                 )
                 Text(
                     text = player.team,
-                    color = player.accentColor,
+                    color = player.teamColor,
                     fontSize = 12.sp
                 )
             }
@@ -444,21 +453,29 @@ private fun TeamRankingRow(team: TeamRankingUi) {
             fontSize = 24.sp,
             modifier = Modifier.width(48.dp)
         )
-        Text(
-            text = team.teamName.uppercase(),
-            color = team.accentColor,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 24.sp,
-            modifier = Modifier.weight(1f)
-        )
+        Column(modifier = Modifier.weight(1f))
+        {
+            Text(
+                text = team.teamName.uppercase(),
+                color = team.teamColor,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 20.sp
+            )
+            Text(
+                text = "Matches:${team.matches} • Points:${team.points}",
+                color = Color.White.copy(alpha = 0.8f),
+                fontSize = 12.sp
+            )
+        }
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 text = team.rating.toString(),
                 color = Color.White,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
             )
             Text(
-                text = "PTS",
+                text = "RATING",
                 color = Color.White.copy(alpha = 0.6f),
                 fontSize = MaterialTheme.typography.labelSmall.fontSize
             )

@@ -21,6 +21,7 @@ import kotlin.math.absoluteValue
 @Composable
 fun LiveMatchCarousel(
     matches: List<LiveMatchUi>,
+    onMatchClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val pagerState = rememberPagerState(
@@ -42,7 +43,8 @@ fun LiveMatchCarousel(
                             pagerState.currentPageOffsetFraction).absoluteValue
                     scaleX = lerp(0.92f, 1f, 1f - pageOffset.coerceIn(0f, 1f))
                     scaleY = lerp(0.92f, 1f, 1f - pageOffset.coerceIn(0f, 1f))
-                }
+                },
+            onClick = { onMatchClick(match.matchId) }
         )
     }
     Box(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), contentAlignment = Alignment.Center)

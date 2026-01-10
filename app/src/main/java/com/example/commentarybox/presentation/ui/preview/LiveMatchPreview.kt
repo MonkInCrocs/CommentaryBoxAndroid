@@ -12,7 +12,7 @@ import com.example.commentarybox.presentation.ui.theme.TeamThemeProvider
 fun LiveMatchPreview() {
     LiveMatchCard(
         match = LiveMatchUi(
-            id = "1",
+            matchId = 1,
             teamAName = "India",
             teamAShort = "IND",
             teamALogoKey = "IND",
@@ -32,6 +32,7 @@ fun LiveMatchPreview() {
             venueName = "Wankhede Stadium",
             venueCity = "Mumbai",
             isLive = true
-        )
+        ),
+        onClick = {}
     )
 }

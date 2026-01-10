@@ -7,7 +7,7 @@ import com.example.commentarybox.presentation.ui.theme.TeamThemeProvider
 
 fun Match.toLiveMatchUi(): LiveMatchUi {
     return LiveMatchUi(
-        id = matchId.toString(),
+        matchId = matchId,
         teamAName = teamA?.name ?: "",
         teamAShort = teamAShort,
         teamALogoKey = teamALogo,
@@ -32,6 +32,7 @@ fun Match.toLiveMatchUi(): LiveMatchUi {
 
 fun Match.toUpcomingMatchUi(): UpcomingMatchUi {
     return UpcomingMatchUi(
+        matchId = matchId,
         teamAName = teamA?.name ?: "",
         teamAShortName = teamAShort,
         teamALogoKey = teamALogo,

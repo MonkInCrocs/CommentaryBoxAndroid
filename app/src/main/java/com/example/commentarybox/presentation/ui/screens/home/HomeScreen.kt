@@ -41,7 +41,7 @@ fun HomeScreen(
     onNavigateToPerformers: () -> Unit = {},
     onNavigateToRankings: () -> Unit = {},
     onNavigateToInsights: () -> Unit = {},
-    onNavigateToMatchDetails: () -> Unit = {}
+    onNavigateToMatchDetails: (Int) -> Unit = {}
 ) {
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     HomeScreenContent(
@@ -64,7 +64,7 @@ fun HomeScreenContent(
     onNavigateToPerformers: () -> Unit,
     onNavigateToRankings: () -> Unit,
     onNavigateToInsights: () -> Unit,
-    onNavigateToMatchDetails: () -> Unit,
+    onNavigateToMatchDetails: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -75,11 +75,11 @@ fun HomeScreenContent(
         item { HomeHeroBanner(onPremiumClick = {}) }
         if (ui.liveMatches.isNotEmpty()) {
             item { SectionLabel("Live Matches", Modifier.padding(bottom = 4.dp)) }
-            item { LiveMatchCarousel(ui.liveMatches) }
+            item { LiveMatchCarousel(ui.liveMatches, { matchId -> onNavigateToMatchDetails(matchId) }) }
         }
         if (ui.upcomingMatches.isNotEmpty()) {
             item { SectionLabel("Upcoming Matches") }
-            item { UpcomingMatchCarousel(ui.upcomingMatches) }
+            item { UpcomingMatchCarousel(ui.upcomingMatches, { matchId -> onNavigateToMatchDetails(matchId) }) }
         }
         item { FeatureGrid(
             features = ui.featureCards,
@@ -242,7 +242,7 @@ fun HomeScreenPreview() {
     val previewState = HomeUiState(
         liveMatches = listOf(
             LiveMatchUi(
-            id = "1",
+            matchId = 101,
             teamAName = "India", teamAShort = "IND",
             teamALogoKey = "IND",
             teamAColor = TeamColors.get("IND"),
@@ -263,6 +263,7 @@ fun HomeScreenPreview() {
         ),
         upcomingMatches = listOf(
             UpcomingMatchUi(
+                matchId = 102,
                 teamAName = "Royal Challengers Bengaluru",
                 teamAShortName = "RCB",
                 teamALogoKey = "RCB",

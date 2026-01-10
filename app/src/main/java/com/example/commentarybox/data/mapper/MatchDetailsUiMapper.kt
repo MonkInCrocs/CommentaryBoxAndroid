@@ -7,7 +7,7 @@ import com.example.commentarybox.presentation.ui.screens.matchdetails.*
 fun Match.toMatchDetailsUi(): MatchDetailsUiState {
     val isLiveMatch = isLive
     return MatchDetailsUiState(
-        matchId = matchId.toString(),
+        matchId = matchId,
         header = MatchHeaderUi(
             title = "${teamAShort} vs ${teamBShort}",
             isLive = isLiveMatch

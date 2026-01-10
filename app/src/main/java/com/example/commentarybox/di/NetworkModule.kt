@@ -1,6 +1,7 @@
 package com.example.commentarybox.di
 
 import com.example.commentarybox.data.remote.MatchApi
+import com.example.commentarybox.data.remote.RankingsApi
 import com.example.commentarybox.data.remote.TeamApi
 import dagger.Module
 import dagger.Provides
@@ -29,4 +30,8 @@ object NetworkModule {
     @Singleton
     fun provideMatchApi(retrofit: Retrofit): MatchApi =
         retrofit.create(MatchApi::class.java)
+    @Provides
+    @Singleton
+    fun provideRankingsApi(retrofit: Retrofit): RankingsApi
+    { return retrofit.create(RankingsApi::class.java) }
 }
