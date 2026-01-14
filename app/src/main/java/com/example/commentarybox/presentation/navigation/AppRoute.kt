@@ -15,7 +15,7 @@ sealed class AppRoute(val route: String) {
 
     // Match Flow
     data object MatchDetails : AppRoute("match/{matchId}") {
-        fun create(matchId: String) = "match/$matchId"
+        fun create(matchId: Int) = "match/$matchId"
     }
 
     // Insight

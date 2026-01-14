@@ -7,16 +7,16 @@ import com.example.commentarybox.presentation.ui.screens.matchdetails.*
 fun Match.toMatchDetailsUi(): MatchDetailsUiState {
     val isLiveMatch = isLive
     return MatchDetailsUiState(
-        matchId = id,
+        matchId = matchId,
         header = MatchHeaderUi(
-            title = "${teamA} vs ${teamB}",
+            title = "${teamAShort} vs ${teamBShort}",
             isLive = isLiveMatch
         ),
         hero = ScoreHeroUi(
             battingTeam = TeamUi(
-                name = teamA,
-                shortName = teamA.take(3),
-                logoKey = teamA.take(3)
+                name = teamAShort,
+                shortName = teamAShort,
+                logoKey = teamALogo
             ),
             score = scoreA,
             overs = oversA,
@@ -39,7 +39,8 @@ fun Match.toMatchDetailsUi(): MatchDetailsUiState {
         },
         selectedTab = if (isLiveMatch) MatchTab.LIVE else MatchTab.SCORECARD,
         info = MatchInfoUi(
-            venue = venue,
+            venueName = venueName,
+            venueCity = venueCity,
             dateTime = startTime,
             umpires = emptyList(),
             squads = emptyList(),

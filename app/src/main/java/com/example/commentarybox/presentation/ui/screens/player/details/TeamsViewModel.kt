@@ -3,94 +3,109 @@ package com.example.commentarybox.presentation.ui.screens.player.details
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.commentarybox.domain.models.Team
-import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class TeamsViewModel @Inject constructor(
-    // TODO: Inject your DAO or API service here
-    // private val teamsDao: TeamsDao
-    // OR
-    // private val apiService: ApiService
-) : ViewModel() {
+class TeamsViewModel : ViewModel() {
 
     private val _uiState = MutableStateFlow(TeamsUiState(isLoading = true))
     val uiState: StateFlow<TeamsUiState> = _uiState
 
-    init {
-        loadTeams(MatchFormat.IPL)
-    }
-
-    fun loadTeams(format: MatchFormat) {
+    fun loadTeams() {
         viewModelScope.launch {
-            _uiState.value = TeamsUiState(isLoading = true)
 
-            try {
-                // TODO: Replace with actual database or API call
-                // Example with DAO:
-                // val teams = when (format) {
-                //     MatchFormat.IPL -> teamsDao.getIplTeams()
-                //     MatchFormat.TEST -> teamsDao.getTestTeams()
-                //     MatchFormat.ODI -> teamsDao.getOdiTeams()
-                //     MatchFormat.T20 -> teamsDao.getT20Teams()
-                // }
+            // TODO: Fetch from API later
+            delay(500) // fake loading
 
-                // Example with API:
-                // val teams = apiService.getTeams(format.name)
-
-                // For now, using mock data
-                val teams = getMockTeamsForFormat(format)
-
-                _uiState.value = TeamsUiState(
-                    isLoading = false,
-                    teams = teams
-                )
-            } catch (e: Exception) {
-                _uiState.value = TeamsUiState(
-                    isLoading = false,
-                    error = e.message ?: "Failed to load teams"
-                )
-            }
-        }
-    }
-
-    // Temporary - remove when you have actual data source
-    private fun getMockTeamsForFormat(format: MatchFormat): List<Team> {
-        return when (format) {
-            MatchFormat.IPL -> iplTeams
-            MatchFormat.TEST -> internationalTeams
-            MatchFormat.ODI -> internationalTeams
-            MatchFormat.T20 -> internationalTeams
+            _uiState.value = TeamsUiState(
+                isLoading = false,
+                teams = mockTeams // this we will create in a second
+            )
         }
     }
 }
 
-// Temporary mock data
-private val iplTeams = listOf(
-    Team("csk", "Chennai Super Kings", "CSK", "", emptyList()),
-    Team("dc", "Delhi Capitals", "DC", "", emptyList()),
-    Team("gt", "Gujarat Titans", "GT", "", emptyList()),
-    Team("kkr", "Kolkata Knight Riders", "KKR", "", emptyList()),
-    Team("lsg", "Lucknow Super Giants", "LSG", "", emptyList()),
-    Team("mi", "Mumbai Indians", "MI", "", emptyList()),
-    Team("pkbs", "Punjab Kings", "PBKS", "", emptyList()),
-    Team("rr", "Rajasthan Royals", "RR", "", emptyList()),
-    Team("rcb", "Royal Challengers Bangalore", "RCB", "", emptyList()),
-    Team("srh", "Sunrisers Hyderabad", "SRH", "", emptyList())
-)
-
-private val internationalTeams = listOf(
-    Team("ind", "India", "IND", "", emptyList()),
-    Team("aus", "Australia", "AUS", "", emptyList()),
-    Team("eng", "England", "ENG", "", emptyList()),
-    Team("pak", "Pakistan", "PAK", "", emptyList()),
-    Team("sa", "South Africa", "SA", "", emptyList()),
-    Team("nz", "New Zealand", "NZ", "", emptyList()),
-    Team("wi", "West Indies", "WI", "", emptyList()),
-    Team("sl", "Sri Lanka", "SL", "", emptyList()),
-    Team("ban", "Bangladesh", "BAN", "", emptyList()),
-    Team("afg", "Afghanistan", "AFG", "", emptyList())
+private val mockTeams = listOf(
+    Team(
+        id = 1001,
+        name = "Chennai Super Kings",
+        shortCode = "CSK",
+        logoUrl = "",
+        isNational = false,
+        countryCode = 0
+    ),
+    Team(
+        id = 1002,
+        name = "Delhi Capitals",
+        shortCode = "DC",
+        logoUrl = "",
+        isNational = false,
+        countryCode = 0
+    ),
+    Team(
+        id = 1003,
+        name = "Gujarat Titans",
+        shortCode = "GT",
+        logoUrl = "",
+        isNational = false,
+        countryCode = 0
+    ),
+    Team(
+        id = 1004,
+        name = "Kolkata Knight Riders",
+        shortCode = "KKR",
+        logoUrl = "",
+        isNational = false,
+        countryCode = 0
+    ),
+    Team(
+        id = 1005,
+        name = "Lucknow Super Giants",
+        shortCode = "LSG",
+        logoUrl = "",
+        isNational = false,
+        countryCode = 0
+    ),
+    Team(
+        id = 1006,
+        name = "Mumbai Indians",
+        shortCode = "MI",
+        logoUrl = "",
+        isNational = false,
+        countryCode = 0
+    ),
+    Team(
+        id = 1007,
+        name = "Punjab Kings",
+        shortCode = "PBKS",
+        logoUrl = "",
+        isNational = false,
+        countryCode = 0
+    ),
+    Team(
+        id = 1008,
+        name = "Rajasthan Royals",
+        shortCode = "RR",
+        logoUrl = "",
+        isNational = false,
+        countryCode = 0
+    ),
+    Team(
+        id = 1009,
+        name = "Royal Challengers Bangalore",
+        shortCode = "RCB",
+        logoUrl = "",
+        isNational = false,
+        countryCode = 0
+    ),
+    Team(
+        id = 1010,
+        name = "Sunrisers Hyderabad",
+        shortCode = "SRH",
+        logoUrl = "",
+        isNational = false,
+        countryCode = 0
+    )
 )

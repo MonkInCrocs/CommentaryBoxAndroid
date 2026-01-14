@@ -18,7 +18,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -40,12 +39,11 @@ import com.example.commentarybox.presentation.ui.theme.CommentaryBoxTheme
 fun FavoriteTeamScreen(
     viewModel: FavoriteTeamViewModel,
     onBack: () -> Unit,
-    onSeeAllPlayers: (String) -> Unit,
+    onSeeAllPlayers: (Int) -> Unit,
     onPlayerClick: (String) -> Unit
 ) {
     // Collect UI state from ViewModel
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -97,8 +95,8 @@ fun FavoriteTeamScreen(
             }
             uiState.team != null -> {
                 TeamContent(
-                    team = uiState.team!!,
                     padding = padding,
+                    team = uiState.team!!,
                     onSeeAllPlayers = onSeeAllPlayers,
                     onPlayerClick = onPlayerClick
                 )
@@ -154,9 +152,9 @@ private fun ErrorState(
 
 @Composable
 private fun TeamContent(
-    team: com.example.commentarybox.domain.models.Team,
+    team: TeamUi,
     padding: PaddingValues,
-    onSeeAllPlayers: (String) -> Unit,
+    onSeeAllPlayers: (Int) -> Unit,
     onPlayerClick: (String) -> Unit
 ) {
     Column(
@@ -310,7 +308,9 @@ private fun MatchesSection(
             if (isUpcoming) {
                 UpcomingMatchCard(
                     match = match.toUpcomingMatchUi(),
-                    modifier = Modifier.heightIn(max = 340.dp))
+                    modifier = Modifier.heightIn(max = 340.dp),
+                    onClick = {}
+                )
             } else {
                 PreviousMatchCard(match = match)
             }
@@ -359,10 +359,10 @@ private fun SectionHeader(
 @Preview(showBackground = true, backgroundColor = 0xFF000000, widthDp = 400)
 @Composable
 fun FavoriteTeamScreenFullPreview() {
-    val mockTeam = Team(
-        id = "csk",
+    val mockTeam = TeamUi(
+        id = 1001,
         name = "Chennai Super Kings",
-        shortName = "CSK",
+        shortCode = "CSK",
         logoUrl = "https://example.com/csk_logo.png",
         players = listOf(
             Player(1, "MS Dhoni", "Wicket-Keeper", "https://example.com/dhoni.png", "csk"),
@@ -372,16 +372,19 @@ fun FavoriteTeamScreenFullPreview() {
         ),
         upcomingMatches = listOf(
             Match(
-                id = "upcoming_1",
-                teamA = "Chennai Super Kings",
+                matchId = 2001,
+                teamAId = 1001,
+                teamA = Team(1001, "Chennai Super Kings", "CSK", "https://example.com/csk_logo.png", false,100),
                 teamAShort = "CSK",
                 teamALogo = "https://example.com/csk_logo.png",
-                teamB = "Mumbai Indians",
+                teamBId = 1002,
+                teamB = Team(1002, "Mumbai Indians", "MI", "https://example.com/mi_logo.png", false,100),
                 teamBShort = "MI",
                 teamBLogo = "https://example.com/mi_logo.png",
                 date = "Dec 20, 2025",
                 startTime = "7:30 PM",
-                venue = "M. A. Chidambaram Stadium",
+                venueName = "M. A. Chidambaram Stadium",
+                venueCity = "Chennai",
                 isUpcoming = true,
                 isLive = false,
                 oversA = "",
@@ -392,16 +395,19 @@ fun FavoriteTeamScreenFullPreview() {
         ),
         previousMatches = listOf(
             Match(
-                id = "prev_1",
-                teamA = "Chennai Super Kings",
+                matchId = 2002,
+                teamAId = 1001,
+                teamA = Team(1001, "Chennai Super Kings", "CSK", "https://example.com/csk_logo.png", false,100),
                 teamAShort = "CSK",
                 teamALogo = "https://example.com/csk_logo.png",
-                teamB = "Royal Challengers Bangalore",
+                teamBId = 1004,
+                teamB = Team(1004, "Royal Challengers Bangalore", "RCB", "https://example.com/rcb_logo.png", false,100),
                 teamBShort = "RCB",
                 teamBLogo = "https://example.com/rcb_logo.png",
                 date = "Dec 15, 2025",
                 startTime = "7:30 PM",
-                venue = "M. A. Chidambaram Stadium",
+                venueName = "M. A. Chidambaram Stadium",
+                venueCity = "Chennai",
                 scoreA = "180/4",
                 scoreB = "175/7",
                 oversA = "20.0",
@@ -410,16 +416,19 @@ fun FavoriteTeamScreenFullPreview() {
                 isLive = false
             ),
             Match(
-                id = "prev_2",
-                teamA = "Chennai Super Kings",
+                matchId = 2003,
+                teamAId = 1001,
+                teamA = Team(1001, "Chennai Super Kings", "CSK", "https://example.com/csk_logo.png", false,100),
                 teamAShort = "CSK",
                 teamALogo = "https://example.com/csk_logo.png",
-                teamB = "Kolkata Knight Riders",
+                teamBId = 1005,
+                teamB = Team(1005,"Kolkata Knight Riders", "KKR", "https://example.com/kkr_logo.png", false,100),
                 teamBShort = "KKR",
                 teamBLogo = "https://example.com/kkr_logo.png",
                 date = "Dec 10, 2025",
                 startTime = "7:30 PM",
-                venue = "M. A. Chidambaram Stadium",
+                venueName = "M. A. Chidambaram Stadium",
+                venueCity = "Chennai",
                 scoreA = "200/6",
                 scoreB = "198/9",
                 oversA = "20.0",
@@ -486,20 +495,22 @@ fun FavoriteTeamScreenFullPreview() {
                         match ->
                     // Convert Match -> UpcomingMatchUi
                     val upcomingMatchUi = UpcomingMatchUi(
-                        teamAName = match.teamA,
+                        matchId = match.matchId,
+                        teamAName = match.teamA?.name ?: "",
                         teamAShortName = match.teamAShort,
                         teamALogoKey = match.teamAShort, // Or a proper logo key
                         teamAColor = Color(0xFF1A4ED8),
-                        teamBName = match.teamB,
+                        teamBName = match.teamB?.name ?: "",
                         teamBShortName = match.teamBShort,
                         teamBLogoKey = match.teamBShort, // Or a proper logo key
                         teamBColor = Color(0xFFD32F2F),
                         matchDate = match.date ?: "",
-                        matchTime = match.startTime ?: "",
-                        venue = match.venue
+                        matchTime = match.startTime,
+                        venueName = match.venueName ?: "",
+                        venueCity = match.venueCity ?: ""
                     )
 
-                    UpcomingMatchCard(match = upcomingMatchUi)
+                    UpcomingMatchCard(match = upcomingMatchUi, onClick = {})
                 }
 
                 Spacer(Modifier.height(16.dp))

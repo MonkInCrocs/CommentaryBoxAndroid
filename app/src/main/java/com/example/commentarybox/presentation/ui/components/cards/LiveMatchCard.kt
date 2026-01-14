@@ -1,6 +1,7 @@
 package com.example.commentarybox.presentation.ui.components.cards
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,11 +22,10 @@ import androidx.compose.ui.unit.dp
 import com.example.commentarybox.presentation.ui.screens.home.LiveMatchUi
 
 @Composable
-fun LiveMatchCard(match: LiveMatchUi) {
+fun LiveMatchCard(match: LiveMatchUi, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp)
             .background(
                 brush = matchCardGradient(
                     leftColor = match.teamAColor,
@@ -34,6 +34,7 @@ fun LiveMatchCard(match: LiveMatchUi) {
                 shape = RoundedCornerShape(24.dp)
             )
             .padding(20.dp)
+            .clickable{ onClick() }
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -50,7 +51,7 @@ fun LiveMatchCard(match: LiveMatchUi) {
                 }
                 Spacer(Modifier.width(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    TeamLiveBadge(match.teamA.shortName)
+                    TeamLiveBadge(match.teamAShort)
                     Spacer(Modifier.width(6.dp))
                     Text(
                         "VS",
@@ -58,7 +59,7 @@ fun LiveMatchCard(match: LiveMatchUi) {
                         color = Color.White.copy(alpha = 0.7f)
                     )
                     Spacer(Modifier.width(6.dp))
-                    TeamLiveBadge(match.teamB.shortName)
+                    TeamLiveBadge(match.teamBShort)
                 }
 
             }
@@ -67,12 +68,12 @@ fun LiveMatchCard(match: LiveMatchUi) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 TeamScoreBlock(
-                    team = match.teamA.name,
+                    team = match.teamAName,
                     score = match.scoreA,
                     overs = match.oversA
                 )
                 TeamScoreBlock(
-                    team = match.teamB.name,
+                    team = match.teamBName,
                     score = match.scoreB,
                     overs = match.oversB,
                     alignEnd = true
@@ -86,7 +87,6 @@ fun LiveMatchCard(match: LiveMatchUi) {
                 color = Color(0xFF4CAF50),
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )
-
             /* Footer */
             Text(
                 "Striker: ${match.striker}  •  Bowler: ${match.bowler}",

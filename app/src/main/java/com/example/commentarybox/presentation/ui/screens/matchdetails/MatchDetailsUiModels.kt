@@ -34,7 +34,7 @@ enum class MatchTab(val displayName: String) {
 /* ---------- Screen State ---------- */
 
 data class MatchDetailsUiState(
-    val matchId: String,
+    val matchId: Int,
     val header: MatchHeaderUi,
     val hero: ScoreHeroUi,
     val tabs: List<MatchTab>,
@@ -104,7 +104,8 @@ data class WinProbabilityUi(
 /* ---------- Info Tab ---------- */
 
 data class MatchInfoUi(
-    val venue: String,
+    val venueName: String?,
+    val venueCity: String?,
     val dateTime: String,
     val umpires: List<String>,
     val squads: List<TeamSquadUi>,

@@ -2,13 +2,19 @@ package com.example.commentarybox.presentation.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -17,6 +23,15 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.commentarybox.presentation.ui.components.navigation.CustomBottomNavBar
 import com.example.commentarybox.presentation.ui.screens.home.HomeScreen
+import com.example.commentarybox.presentation.ui.screens.matchdetails.MatchDetailsScreen
+import com.example.commentarybox.presentation.ui.screens.matchdetails.MatchDetailsUiState
+import com.example.commentarybox.presentation.ui.screens.matchdetails.MatchDetailsViewModel
+import com.example.commentarybox.presentation.ui.screens.matchdetails.MatchTab
+import com.example.commentarybox.presentation.ui.screens.rankings.RankingFormat
+import com.example.commentarybox.presentation.ui.screens.rankings.RankingsScreen
+import com.example.commentarybox.presentation.ui.screens.rankings.RankingsViewModel
+import com.example.commentarybox.presentation.ui.screens.tournaments.TournamentCategory
+import com.example.commentarybox.presentation.ui.screens.tournaments.TournamentsScreen
 
 /**
  * COMPLETE APP NAVIGATION GRAPH
@@ -33,7 +48,6 @@ fun AppNavGraph() {
 
     Scaffold(
         bottomBar = {
-            // Bottom navigation bar dikhao sirf main screens pe
             if (shouldShowBottomBar(currentRoute)) {
                 CustomBottomNavBar(
                     currentRoute = currentRoute,
@@ -82,20 +96,36 @@ fun AppNavGraph() {
                     onNavigateToInsights = {
                         navController.navigate(Screen.InsightCentre.route)
                     },
-                    onNavigateToMatchDetails = {
-                        // TODO: Pass actual match ID
-                        // navController.navigate(Screen.MatchDetails.createRoute(matchId))
+                    onNavigateToMatchDetails = { matchId ->
+                        navController.navigate(Screen.MatchDetails.createRoute(matchId))
                     }
                 )
             }
 
             composable(Screen.Tournaments.route) {
-                TournamentsScreenPlaceholder()
+                var selectedCategory by rememberSaveable {
+                    mutableStateOf(TournamentCategory.ALL)
+                }
+                TournamentsScreen(
+                    sections = listOf(),
+                    selectedCategory = selectedCategory,
+                    onCategorySelected = {newCategory ->
+                        selectedCategory = newCategory
+                    }
+                )
             }
 
             composable(Screen.Rankings.route) {
-                RankingsScreenPlaceholder(
-                    onBack = { navController.popBackStack() }
+                val viewModel: RankingsViewModel = hiltViewModel()
+                val ui by viewModel.uiState.collectAsState()
+                LaunchedEffect(Unit) { viewModel.loadRankings(RankingFormat.TEST) }
+                RankingsScreen(
+                    teams = ui.teams,
+                    players = ui.players,
+                    selectedFormat = ui.selectedFormat,
+                    onFormatChange = {format ->
+                        viewModel.loadRankings(format)
+                    }
                 )
             }
 
@@ -119,7 +149,6 @@ fun AppNavGraph() {
                 TeamListScreenPlaceholder(
                     onBack = { navController.popBackStack() },
                     onTeamClick = { teamId ->
-                        // Internal navigation baad me
                         navController.navigate(Screen.PlayerList.createRoute(teamId))
                     }
                 )
@@ -169,11 +198,13 @@ fun AppNavGraph() {
 
             composable(
                 route = Screen.MatchDetails.route,
-                arguments = listOf(navArgument("matchId") { type = NavType.StringType })
+                arguments = listOf(navArgument("matchId") { type = NavType.IntType })
             ) { backStackEntry ->
-                val matchId = backStackEntry.arguments?.getString("matchId") ?: ""
-                MatchDetailsScreenPlaceholder(
+                val matchId = backStackEntry.arguments?.getInt("matchId") ?: 0
+                val viewModel: MatchDetailsViewModel = hiltViewModel()
+                MatchDetailsScreen(
                     matchId = matchId,
+                    viewModel = viewModel,
                     onBack = { navController.popBackStack() }
                 )
             }
@@ -203,10 +234,6 @@ fun AppNavGraph() {
     }
 }
 
-/**
- * Bottom bar kab dikhana hai?
- * Sirf main screens pe, detail screens pe nahi
- */
 private fun shouldShowBottomBar(currentRoute: String?): Boolean {
     return when (currentRoute) {
         Screen.Home.route,
@@ -219,13 +246,8 @@ private fun shouldShowBottomBar(currentRoute: String?): Boolean {
 }
 
 // ==========================================
-// PLACEHOLDER SCREENS (Abhi ke liye)
+// PLACEHOLDER SCREENS
 // ==========================================
-
-@Composable
-fun TournamentsScreenPlaceholder() {
-    PlaceholderScreen("Tournaments Screen")
-}
 
 @Composable
 fun RankingsScreenPlaceholder(onBack: () -> Unit) {
@@ -292,11 +314,11 @@ fun PlayerListScreenPlaceholder(teamId: String, onBack: () -> Unit) {
     PlaceholderScreenWithBack("Players of: $teamId", onBack)
 }
 
-// Helper composables
+// Helper Composables
 @Composable
 private fun PlaceholderScreen(title: String) {
     androidx.compose.foundation.layout.Box(
-        modifier = androidx.compose.ui.Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         contentAlignment = androidx.compose.ui.Alignment.Center
     ) {
         androidx.compose.material3.Text(
@@ -310,7 +332,7 @@ private fun PlaceholderScreen(title: String) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PlaceholderScreenWithBack(title: String, onBack: () -> Unit) {
-    androidx.compose.material3.Scaffold(
+    Scaffold(
         topBar = {
             androidx.compose.material3.TopAppBar(
                 title = { androidx.compose.material3.Text(title) },
@@ -332,7 +354,7 @@ private fun PlaceholderScreenWithBack(title: String, onBack: () -> Unit) {
         containerColor = androidx.compose.ui.graphics.Color.Black
     ) { padding ->
         androidx.compose.foundation.layout.Box(
-            modifier = androidx.compose.ui.Modifier
+            modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
             contentAlignment = androidx.compose.ui.Alignment.Center

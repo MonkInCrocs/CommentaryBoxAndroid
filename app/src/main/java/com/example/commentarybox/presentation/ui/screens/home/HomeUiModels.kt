@@ -14,7 +14,8 @@ data class MatchSummary(
     val striker: String?,
     val bowler: String?,
     val startTime: String?,
-    val venue: String?,
+    val venueName: String?,
+    val venueCity: String?,
     val isLive: Boolean
 )
 
@@ -34,13 +35,13 @@ data class MatchUiModel(
 )
 
 data class LiveMatchUi(
-    val id: String,
-    val teamA: TeamMini,
+    val matchId: Int,
     val teamAName: String,
+    val teamAShort: String,
     val teamALogoKey: String,
     val teamAColor: Color,
-    val teamB: TeamMini,
     val teamBName: String,
+    val teamBShort: String,
     val teamBLogoKey: String,
     val teamBColor: Color,
     val scoreA: String?,
@@ -51,7 +52,8 @@ data class LiveMatchUi(
     val striker: String?,
     val bowler: String?,
     val startTime: String?,
-    val venue: String?,
+    val venueName: String?,
+    val venueCity: String?,
     val isLive: Boolean
 )
 

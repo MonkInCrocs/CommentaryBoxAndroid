@@ -7,7 +7,7 @@ import javax.inject.Inject
 class GetTeamPlayersUseCase @Inject constructor(
     private val repository: TeamRepository
 ) {
-    suspend operator fun invoke(teamId: String): List<Player> {
+    suspend operator fun invoke(teamId: Int): List<Player> {
         return repository.getTeamPlayers(teamId)
     }
 }

@@ -1,9 +1,7 @@
 package com.example.commentarybox.presentation.ui.screens.home
 
-import com.example.commentarybox.presentation.ui.screens.home.UpcomingMatchUi
-
 data class HomeUiState(
-    val liveMatch: LiveMatchUi? = null,
+    val liveMatches: List<LiveMatchUi> = emptyList(),
     val upcomingMatches: List<UpcomingMatchUi> = emptyList(),
     val featureCards: List<HomeFeature> = emptyList(),
     val isLoading: Boolean = false,

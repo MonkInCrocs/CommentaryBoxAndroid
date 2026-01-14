@@ -1,8 +1,5 @@
 package com.example.commentarybox.presentation.ui.screens.player.details
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -11,6 +8,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowLeft
 import androidx.compose.material.icons.automirrored.filled.ArrowRight
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Home
@@ -19,9 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -31,10 +27,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.example.commentarybox.domain.models.Team
 
-enum class MatchFormat {
-    IPL, ODI, TEST, T20
-}
-
 @Composable
 fun TeamsScreen(
     onTeamClick: (Team) -> Unit,
@@ -42,12 +34,6 @@ fun TeamsScreen(
     viewModel: TeamsViewModel = hiltViewModel()
 ) {
     var selectedTab by remember { mutableStateOf(BottomNavItem.Teams) }
-    var selectedFormat by remember { mutableStateOf(MatchFormat.IPL) }
-
-    // ✅ YE ADD KARO - jab format change ho, load teams
-    LaunchedEffect(selectedFormat) {
-        viewModel.loadTeams(selectedFormat)
-    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -64,123 +50,20 @@ fun TeamsScreen(
     ) { padding ->
         val state = viewModel.uiState.collectAsState().value
 
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(Color.Black)
         ) {
-            // Format Selector
-            Spacer(Modifier.height(16.dp))
-            FormatSelector(
-                selected = selectedFormat,
-                onSelect = { selectedFormat = it },
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-            Spacer(Modifier.height(16.dp))
-
-            // Teams List
-            Box(
-                modifier = Modifier.fillMaxSize()
-            ) {
-                when {
-                    state.isLoading -> Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(color = Color.White)
-                    }
-                    state.error != null -> Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            "Error: ${state.error}",
-                            color = Color.White
-                        )
-                    }
-                    else -> TeamsList(state.teams, onTeamClick)
-                }
+            when {
+                state.isLoading -> CircularProgressIndicator(color = Color.White)
+                state.error != null -> Text(
+                    "Error: ${state.error}",
+                    color = Color.White
+                )
+                else -> TeamsList(state.teams, onTeamClick)
             }
         }
-    }
-}
-
-@Composable
-fun FormatSelector(
-    selected: MatchFormat,
-    onSelect: (MatchFormat) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .background(
-                color = Color(0xFF1C1C1C),
-                shape = RoundedCornerShape(24.dp)
-            )
-            .padding(4.dp)
-    ) {
-        Row(modifier = Modifier.fillMaxSize()) {
-            MatchFormat.entries.forEach { format ->
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .padding(horizontal = 2.dp)
-                ) {
-                    AnimatedFormatTab(
-                        text = format.name,
-                        selected = format == selected,
-                        onClick = { onSelect(format) }
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AnimatedFormatTab(
-    text: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    val backgroundColor by animateColorAsState(
-        targetValue = if (selected) Color.White else Color.Transparent,
-        animationSpec = tween(300),
-        label = "bg"
-    )
-    val textColor by animateColorAsState(
-        targetValue = if (selected) Color.Black else Color.White,
-        animationSpec = tween(300),
-        label = "text"
-    )
-    val scale by animateFloatAsState(
-        targetValue = if (selected) 1.05f else 1f,
-        animationSpec = tween(300),
-        label = "scale"
-    )
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .clip(RoundedCornerShape(20.dp))
-            .background(backgroundColor)
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = text,
-            color = textColor,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-            style = MaterialTheme.typography.bodyMedium
-        )
     }
 }
 
@@ -221,8 +104,7 @@ fun TeamsList(
     LazyColumn(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.Black),
-        contentPadding = PaddingValues(bottom = 16.dp)
+            .background(Color.Black)
     ) {
         items(teams) { team ->
             TeamCard(team, onTeamClick)
@@ -279,7 +161,22 @@ fun TeamCard(
     }
 }
 
-
+class TeamsPreviewProvider : PreviewParameterProvider<List<Team>> {
+    override val values = sequenceOf(
+        listOf(
+            Team(1001, "Chennai Super Kings", "CSK", "", false, 0),
+            Team(1002, "Delhi Capitals", "DC", "", false,0),
+            Team(1003, "Gujarat Titans", "GT", "", false,0),
+            Team(1004, "Kolkata Knight Riders", "KKR", "", false,0),
+            Team(1005, "Lucknow Super Giants", "LSG", "", false,0),
+            Team(1006, "Mumbai Indians", "MI", "", false,0),
+            Team(1007, "Punjab Kings", "PBKS", "", false,0),
+            Team(1008, "Rajasthan Royals", "RR", "", false,0),
+            Team(1009, "Royal Challengers Bangalore", "RCB", "", false,0),
+            Team(1010, "Sunrisers Hyderabad", "SRH", "", false,0)
+        )
+    )
+}
 
 enum class BottomNavItem(
     val label: String,
@@ -322,21 +219,9 @@ fun BottomNavBar(
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-fun TeamsPreviewFullScreen() {
-    var selectedFormat by remember { mutableStateOf(MatchFormat.IPL) }
-
-    // Preview ke liye teams state
-    val teams by remember(selectedFormat) {
-        derivedStateOf {
-            when (selectedFormat) {
-                MatchFormat.IPL -> iplPreviewTeams
-                MatchFormat.ODI -> odiPreviewTeams
-                MatchFormat.TEST -> testPreviewTeams
-                MatchFormat.T20 -> t20PreviewTeams
-            }
-        }
-    }
-
+fun TeamsPreviewFullScreen(
+    @PreviewParameter(TeamsPreviewProvider::class) teams: List<Team>
+) {
     MaterialTheme {
         Scaffold(
             topBar = { TeamsTopBar(onBack = {}) },
@@ -349,69 +234,9 @@ fun TeamsPreviewFullScreen() {
             modifier = Modifier.background(Color.Black),
             containerColor = Color.Black
         ) { padding ->
-            Column(
-                modifier = Modifier
-                    .padding(padding)
-                    .background(Color.Black)
-            ) {
-                Spacer(Modifier.height(16.dp))
-                FormatSelector(
-                    selected = selectedFormat,
-                    onSelect = { selectedFormat = it },
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-                Spacer(Modifier.height(16.dp))
+            Box(modifier = Modifier.padding(padding)) {
                 TeamsList(teams) {}
             }
         }
     }
 }
-
-// Preview data for different formats
-private val iplPreviewTeams = listOf(
-    Team("csk", "Chennai Super Kings", "CSK", "", emptyList()),
-    Team("dc", "Delhi Capitals", "DC", "", emptyList()),
-    Team("gt", "Gujarat Titans", "GT", "", emptyList()),
-    Team("kkr", "Kolkata Knight Riders", "KKR", "", emptyList()),
-    Team("lsg", "Lucknow Super Giants", "LSG", "", emptyList()),
-    Team("mi", "Mumbai Indians", "MI", "", emptyList()),
-    Team("pkbs", "Punjab Kings", "PBKS", "", emptyList()),
-    Team("rr", "Rajasthan Royals", "RR", "", emptyList()),
-    Team("rcb", "Royal Challengers Bangalore", "RCB", "", emptyList()),
-    Team("srh", "Sunrisers Hyderabad", "SRH", "", emptyList())
-)
-
-private val odiPreviewTeams = listOf(
-    Team("ind", "India", "IND", "", emptyList()),
-    Team("aus", "Australia", "AUS", "", emptyList()),
-    Team("eng", "England", "ENG", "", emptyList()),
-    Team("pak", "Pakistan", "PAK", "", emptyList()),
-    Team("sa", "South Africa", "SA", "", emptyList()),
-    Team("nz", "New Zealand", "NZ", "", emptyList()),
-    Team("ban", "Bangladesh", "BAN", "", emptyList()),
-    Team("sl", "Sri Lanka", "SL", "", emptyList())
-)
-
-private val testPreviewTeams = listOf(
-    Team("ind", "India", "IND", "", emptyList()),
-    Team("aus", "Australia", "AUS", "", emptyList()),
-    Team("eng", "England", "ENG", "", emptyList()),
-    Team("pak", "Pakistan", "PAK", "", emptyList()),
-    Team("sa", "South Africa", "SA", "", emptyList()),
-    Team("nz", "New Zealand", "NZ", "", emptyList()),
-    Team("wi", "West Indies", "WI", "", emptyList()),
-    Team("sl", "Sri Lanka", "SL", "", emptyList()),
-    Team("ban", "Bangladesh", "BAN", "", emptyList()),
-    Team("afg", "Afghanistan", "AFG", "", emptyList())
-)
-
-private val t20PreviewTeams = listOf(
-    Team("ind", "India", "IND", "", emptyList()),
-    Team("aus", "Australia", "AUS", "", emptyList()),
-    Team("eng", "England", "ENG", "", emptyList()),
-    Team("pak", "Pakistan", "PAK", "", emptyList()),
-    Team("sa", "South Africa", "SA", "", emptyList()),
-    Team("nz", "New Zealand", "NZ", "", emptyList()),
-    Team("wi", "West Indies", "WI", "", emptyList()),
-    Team("ban", "Bangladesh", "BAN", "", emptyList())
-)

@@ -132,7 +132,7 @@ fun MatchDetailsFullPreview() {
     var previewState by remember {
         mutableStateOf(
             MatchDetailsUiState(
-                matchId = "IND_AUS_01",
+                matchId = 101,
                 header = MatchHeaderUi(title = "IND vs AUS", isLive = true),
                 hero = ScoreHeroUi(
                     battingTeam = india,
@@ -153,7 +153,8 @@ fun MatchDetailsFullPreview() {
                 ),
                 selectedTab = MatchTab.SCORECARD,
                 info = MatchInfoUi(
-                    venue = "Wankhede Stadium, Mumbai",
+                    venueName = "Wankhede Stadium",
+                    venueCity = "Mumbai, India",
                     dateTime = "12 April 2025 • 7:30 PM IST",
                     umpires = listOf(
                         "Nitin Menon",
@@ -282,9 +283,8 @@ fun MatchDetailsFullPreview() {
     }
     CommentaryBoxTheme {
         MatchDetailsScreen(
-            ui = previewState,
-            onBack = {},
-            onTabSelected = { tab -> previewState = previewState.copy(selectedTab = tab) }
+            matchId = 101,
+            onBack = {}
         )
     }
 }
