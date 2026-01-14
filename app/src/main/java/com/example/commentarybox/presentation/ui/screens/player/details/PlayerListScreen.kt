@@ -270,7 +270,7 @@ fun PlayerListScreenPreview() {
 // Mock data for preview
 fun getMockPlayers(): List<Player> = listOf(
     Player(
-        id = "1",
+        id = 1,
         name = "Anukul Roy",
         role = "All Rounder",
         photoUrl = "",
@@ -283,7 +283,7 @@ fun getMockPlayers(): List<Player> = listOf(
         nationality = "India"
     ),
     Player(
-        id = "2",
+        id = 2,
         name = "Aditya Patana",
         role = "Bowler",
         photoUrl = "",
@@ -296,7 +296,7 @@ fun getMockPlayers(): List<Player> = listOf(
         nationality = "India"
     ),
     Player(
-        id = "3",
+        id = 3,
         name = "Manish Pandey",
         role = "Batter",
         photoUrl = "",
@@ -309,7 +309,7 @@ fun getMockPlayers(): List<Player> = listOf(
         nationality = "India"
     ),
     Player(
-        id = "4",
+        id = 4,
         name = "Romesh Powell",
         role = "All Rounder",
         photoUrl = "",
@@ -322,7 +322,7 @@ fun getMockPlayers(): List<Player> = listOf(
         nationality = "West Indies"
     ),
     Player(
-        id = "5",
+        id = 5,
         name = "Umran Malik",
         role = "Bowler",
         photoUrl = "",
@@ -335,7 +335,7 @@ fun getMockPlayers(): List<Player> = listOf(
         nationality = "India"
     ),
     Player(
-        id = "6",
+        id = 6,
         name = "Vaibhav Arora",
         role = "Bowler",
         photoUrl = "",
@@ -348,7 +348,7 @@ fun getMockPlayers(): List<Player> = listOf(
         nationality = "India"
     ),
     Player(
-        id = "7",
+        id = 7,
         name = "Harshit Rana",
         role = "Bowler",
         photoUrl = "",
@@ -361,7 +361,7 @@ fun getMockPlayers(): List<Player> = listOf(
         nationality = "India"
     ),
     Player(
-        id = "8",
+        id = 8,
         name = "Ramandeep Singh",
         role = "Batter",
         photoUrl = "",

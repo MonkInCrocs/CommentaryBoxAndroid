@@ -3,25 +3,59 @@ package com.example.commentarybox.presentation.ui.screens.player.details
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.commentarybox.domain.models.Player
-import kotlinx.coroutines.delay
+import com.example.commentarybox.domain.usecases.player.GetPlayerDetailsUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class PlayerDetailsViewModel : ViewModel() {
+@HiltViewModel
+class PlayerDetailsViewModel @Inject constructor(
+    private val getPlayerDetailsUseCase: GetPlayerDetailsUseCase
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PlayerDetailsUiState())
-    val uiState: StateFlow<PlayerDetailsUiState> = _uiState
+    val uiState: StateFlow<PlayerDetailsUiState> = _uiState.asStateFlow()
 
-    fun loadPlayer(player: Player) {
+    /**
+     * Load player by ID (fetch from Supabase)
+     */
+    fun loadPlayer(playerId: String) {
         viewModelScope.launch {
-            _uiState.value = PlayerDetailsUiState(isLoading = true)
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-            delay(300) // simulate loading
+            try {
+                val player = getPlayerDetailsUseCase(playerId)
+                _uiState.update {
+                    it.copy(
+                        player = player,
+                        isLoading = false,
+                        errorMessage = null
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = e.message ?: "Failed to load player details"
+                    )
+                }
+            }
+        }
+    }
 
-            _uiState.value = PlayerDetailsUiState(
+    /**
+     * Load player directly from Player object
+     */
+    fun loadPlayer(player: Player) {
+        _uiState.update {
+            it.copy(
+                player = player,
                 isLoading = false,
-                player = player
+                errorMessage = null
             )
         }
     }

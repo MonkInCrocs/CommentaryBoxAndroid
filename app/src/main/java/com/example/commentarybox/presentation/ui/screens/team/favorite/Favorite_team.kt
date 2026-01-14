@@ -228,7 +228,7 @@ private fun TeamPlayersSection(
                 // PlayerMiniCard - defined below as private function
                 PlayerMiniCard(
                     player = player,
-                    onClick = { onPlayerClick(player.id) }
+                    onClick = { onPlayerClick(player.id.toString()) }
                 )
             }
         }
@@ -365,10 +365,10 @@ fun FavoriteTeamScreenFullPreview() {
         shortName = "CSK",
         logoUrl = "https://example.com/csk_logo.png",
         players = listOf(
-            Player("p1", "MS Dhoni", "Wicket-Keeper", "https://example.com/dhoni.png", "csk"),
-            Player("p2", "Ravindra Jadeja", "All-rounder", "https://example.com/jadeja.png", "csk"),
-            Player("p3", "Ruturaj Gaikwad", "Batsman", "https://example.com/ruturaj.png", "csk"),
-            Player("p4", "Deepak Chahar", "Bowler", "https://example.com/chahar.png", "csk")
+            Player(1, "MS Dhoni", "Wicket-Keeper", "https://example.com/dhoni.png", "csk"),
+            Player(2, "Ravindra Jadeja", "All-rounder", "https://example.com/jadeja.png", "csk"),
+            Player(3, "Ruturaj Gaikwad", "Batsman", "https://example.com/ruturaj.png", "csk"),
+            Player(4, "Deepak Chahar", "Bowler", "https://example.com/chahar.png", "csk")
         ),
         upcomingMatches = listOf(
             Match(

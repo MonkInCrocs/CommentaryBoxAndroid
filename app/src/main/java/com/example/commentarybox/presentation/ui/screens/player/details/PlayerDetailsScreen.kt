@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,27 +21,50 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.commentarybox.domain.models.Player
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Player Details Screen
+ * Fetches and displays player information from Supabase
+ *
+ * Usage:
+ * PlayerDetailsScreen(
+ *     playerId = "123",
+ *     onNavigateBack = { navController.popBackStack() }
+ * )
+ */
 @Composable
 fun PlayerDetailsScreen(
-    player: Player,
-    viewModel: PlayerDetailsViewModel = viewModel(),
+    playerId: String,
+    viewModel: PlayerDetailsViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit = {}
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Load player when screen opens
-    LaunchedEffect(player) {
-        viewModel.loadPlayer(player)
+    // Fetch player data when screen opens
+    LaunchedEffect(playerId) {
+        if (playerId.isNotBlank()) {
+            viewModel.loadPlayer(playerId)
+        }
     }
 
+    PlayerDetailsScreenContent(
+        uiState = uiState,
+        onNavigateBack = onNavigateBack
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PlayerDetailsScreenContent(
+    uiState: PlayerDetailsUiState,
+    onNavigateBack: () -> Unit = {}
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -54,11 +76,15 @@ fun PlayerDetailsScreen(
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
-                        Text(
-                            text = "Kolkata Knight Riders",
-                            fontSize = 16.sp,
-                            color = Color.White
-                        )
+                        uiState.player?.let {
+                            if (it.teamId.isNotEmpty()) {
+                                Text(
+                                    text = it.teamId.uppercase(),
+                                    fontSize = 16.sp,
+                                    color = Color.White
+                                )
+                            }
+                        }
                     }
                 },
                 navigationIcon = {
@@ -94,12 +120,12 @@ fun PlayerDetailsScreen(
                 }
                 uiState.errorMessage != null -> {
                     ErrorMessage(
-                        message = uiState.errorMessage ?: "Unknown error",
+                        message = uiState.errorMessage,
                         modifier = Modifier.align(Alignment.Center)
                     )
                 }
                 uiState.player != null -> {
-                    PlayerDetailsContent(player = uiState.player!!)
+                    PlayerDetailsContent(player = uiState.player)
                 }
             }
         }
@@ -119,7 +145,7 @@ fun PlayerDetailsContent(player: Player) {
 
         // Player Image
         AsyncImage(
-            model = player.photoUrl,
+            model = player.photoUrl.takeIf { it.isNotBlank() },
             contentDescription = player.name,
             modifier = Modifier
                 .size(120.dp)
@@ -327,71 +353,5 @@ fun PlayerBottomNavigationBar() {
                 indicatorColor = Color.Transparent
             )
         )
-    }
-}
-
-// Preview
-@OptIn(ExperimentalMaterial3Api::class)
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun PlayerDetailsScreenPreview() {
-    val mockPlayer = Player(
-        id = "8",
-        name = "Ramandeep Singh",
-        role = "Batter",
-        photoUrl = "",
-        teamId = "kkr",
-        battingStyle = "Right-handed",
-        bowlingStyle = "Right-arm medium",
-        matchesPlayed = 45,
-        runs = 1234,
-        wickets = 12,
-        nationality = "India"
-    )
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = "Player Details",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                        Text(
-                            text = "Kolkata Knight Riders",
-                            fontSize = 16.sp,
-                            color = Color.White
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = { }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = Color.White
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Black
-                )
-            )
-        },
-        bottomBar = {
-            PlayerBottomNavigationBar()
-        },
-        containerColor = Color.Black
-    ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            PlayerDetailsContent(player = mockPlayer)
-        }
     }
 }

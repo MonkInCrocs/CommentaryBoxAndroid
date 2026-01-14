@@ -14,7 +14,7 @@ data class PlayerListUiState(
  */
 fun getSamplePlayers(): List<Player> = listOf(
     Player(
-        id = "1",
+        id = 1,
         name = "Anukul Roy",
         role = "All Rounder",
         photoUrl = "https://i.pravatar.cc/150?img=1",
@@ -27,7 +27,7 @@ fun getSamplePlayers(): List<Player> = listOf(
         nationality = "India"
     ),
     Player(
-        id = "2",
+        id = 2,
         name = "Aditya Patana",
         role = "Bowler",
         photoUrl = "https://i.pravatar.cc/150?img=2",
@@ -40,7 +40,7 @@ fun getSamplePlayers(): List<Player> = listOf(
         nationality = "India"
     ),
     Player(
-        id = "3",
+        id = 3,
         name = "Manish Pandey",
         role = "Batter",
         photoUrl = "https://i.pravatar.cc/150?img=3",
@@ -53,7 +53,7 @@ fun getSamplePlayers(): List<Player> = listOf(
         nationality = "India"
     ),
     Player(
-        id = "4",
+        id = 4,
         name = "Romesh Powell",
         role = "All Rounder",
         photoUrl = "https://i.pravatar.cc/150?img=4",
@@ -66,7 +66,7 @@ fun getSamplePlayers(): List<Player> = listOf(
         nationality = "West Indies"
     ),
     Player(
-        id = "5",
+        id = 5,
         name = "Umran Malik",
         role = "Bowler",
         photoUrl = "https://i.pravatar.cc/150?img=5",
@@ -79,7 +79,7 @@ fun getSamplePlayers(): List<Player> = listOf(
         nationality = "India"
     ),
     Player(
-        id = "6",
+        id = 6,
         name = "Vaibhav Arora",
         role = "Bowler",
         photoUrl = "https://i.pravatar.cc/150?img=6",
@@ -92,7 +92,7 @@ fun getSamplePlayers(): List<Player> = listOf(
         nationality = "India"
     ),
     Player(
-        id = "7",
+        id = 7,
         name = "Harshit Rana",
         role = "Bowler",
         photoUrl = "https://i.pravatar.cc/150?img=7",
@@ -105,7 +105,7 @@ fun getSamplePlayers(): List<Player> = listOf(
         nationality = "India"
     ),
     Player(
-        id = "8",
+        id = 8,
         name = "Ramandeep Singh",
         role = "Batter",
         photoUrl = "https://i.pravatar.cc/150?img=8",
