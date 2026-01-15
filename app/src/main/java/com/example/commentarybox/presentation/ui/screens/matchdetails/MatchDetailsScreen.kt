@@ -21,25 +21,32 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
 
 @Composable
 fun MatchDetailsScreen(
-    matchId: Int,
-    onBack: () -> Unit,
-    viewModel: MatchDetailsViewModel = hiltViewModel()
+    viewModel: MatchDetailsViewModel,
+    onBack: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(matchId) {
-        viewModel.loadMatch(matchId)
-    }
+    when {
+        uiState == null || uiState!!.isLoading -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = Color.White)
+            }
+        }
 
-    uiState?.let { ui ->
-        MatchDetailsContent(
-            ui = ui,
-            onBack = onBack,
-            onTabSelected = viewModel::onTabSelected
-        )
+        else -> {
+            MatchDetailsContent(
+                ui = uiState!!,
+                onBack = onBack,
+                onTabSelected = viewModel::onTabSelected
+            )
+        }
     }
 }
 
@@ -94,7 +101,21 @@ fun MatchDetailsContent(
         ) {
             when (ui.selectedTab) {
                 MatchTab.INFO -> MatchInfoTab(ui.info)
-                MatchTab.SCORECARD -> ui.scorecard?.let { ScorecardTab(it) }
+                MatchTab.SCORECARD -> {
+                    if (ui.scorecard == null) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Scorecard not available",
+                                color = Color.Gray
+                            )
+                        }
+                    } else {
+                        ScorecardTab(ui.scorecard)
+                    }
+                }
                 MatchTab.LIVE -> ui.live?.let {
                     MatchLiveTab(live = it, isLoading = ui.isLoading)
                 }
@@ -129,14 +150,14 @@ private fun ScoreHeroCard(hero: ScoreHeroUi) {
             ) {
                 Box(
                     modifier = Modifier
-                        .size(42.dp)
+                        .size(48.dp)
                         .background(Color.White.copy(alpha = 0.15f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = hero.battingTeam.shortName.take(1),
-                        color = Color.White,
-                        style = MaterialTheme.typography.titleMedium
+                    AsyncImage(
+                        model = hero.battingTeam.logoKey,
+                        contentDescription = "Team Logo",
+                        modifier = Modifier.size(24.dp)
                     )
                 }
                 Spacer(Modifier.width(14.dp))
@@ -237,7 +258,6 @@ private fun MatchTabs(
     onTabSelected: (MatchTab) -> Unit
 ) {
     val selectedIndex = tabs.indexOf(selectedTab)
-
     Box(
         modifier = Modifier
             .padding(12.dp)

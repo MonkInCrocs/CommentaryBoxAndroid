@@ -2,6 +2,8 @@ package com.example.commentarybox.presentation.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
@@ -202,8 +204,10 @@ fun AppNavGraph() {
             ) { backStackEntry ->
                 val matchId = backStackEntry.arguments?.getInt("matchId") ?: 0
                 val viewModel: MatchDetailsViewModel = hiltViewModel()
+                LaunchedEffect(matchId) {
+                    viewModel.loadMatch(matchId)
+                }
                 MatchDetailsScreen(
-                    matchId = matchId,
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() }
                 )
@@ -339,7 +343,7 @@ private fun PlaceholderScreenWithBack(title: String, onBack: () -> Unit) {
                 navigationIcon = {
                     androidx.compose.material3.IconButton(onClick = onBack) {
                         androidx.compose.material3.Icon(
-                            imageVector = androidx.compose.material.icons.Icons.Default.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back"
                         )
                     }

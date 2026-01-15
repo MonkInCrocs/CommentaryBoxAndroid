@@ -28,7 +28,7 @@ private val previewLiveUi = LiveMatchUi(
         overs = "8.2",
         runs = 48,
         wickets = 2,
-        economy = "5.85"
+        economy = 5.85
     ),
     thisOver = ThisOverUi(
         balls = listOf("1", "4", "W", "0", "6", "0")
@@ -73,9 +73,9 @@ fun MatchDetailsFullPreview() {
         ),
         bowling = BowlingInningsUi(
             bowlers = listOf(
-                BowlerUi("Mitchell Starc", "10", 56, 2, "5.60"),
-                BowlerUi("Pat Cummins", "10", 48, 1, "4.80"),
-                BowlerUi("Adam Zampa", "10", 52, 3, "5.20")
+                BowlerUi("Mitchell Starc", "10", 56, 2, 5.60),
+                BowlerUi("Pat Cummins", "10", 48, 1, 4.80),
+                BowlerUi("Adam Zampa", "10", 52, 3, 5.20)
             )
         ),
         partnerships = listOf(
@@ -102,9 +102,9 @@ fun MatchDetailsFullPreview() {
         ),
         bowling = BowlingInningsUi(
             bowlers = listOf(
-                BowlerUi("Jasprit Bumrah", "10", 46, 3, "4.60"),
-                BowlerUi("Kuldeep Yadav", "10", 42, 2, "4.20"),
-                BowlerUi("Hardik Pandya", "8.3", 38, 1, "4.47")
+                BowlerUi("Jasprit Bumrah", "10", 46, 3, 4.60),
+                BowlerUi("Kuldeep Yadav", "10", 42, 2, 4.20),
+                BowlerUi("Hardik Pandya", "8.3", 38, 1, 4.47)
             )
         ),
         partnerships = listOf(
@@ -162,36 +162,36 @@ fun MatchDetailsFullPreview() {
                     ),
                     toss = "India won the toss and elected to bat",
                     squads = listOf(
-                        TeamSquadUi(
-                            team = india,
+                        SquadUi(
+                            teamName = "India",
                             players = listOf(
-                                "Rohit Sharma(C)",
-                                "Shubman Gill",
-                                "Virat Kohli",
-                                "Shreyas Iyer",
-                                "KL Rahul(WK)",
-                                "Hardik Pandya",
-                                "Ravindra Jadeja",
-                                "Kuldeep Yadav",
-                                "Mohammed Shami",
-                                "Mohammed Siraj",
-                                "Jasprit Bumrah"
+                                PlayerUi("Rohit Sharma", "Batsman", "", "C"),
+                                PlayerUi("Shubman Gill", "Batsman", "", null),
+                                PlayerUi("Virat Kohli", "Batsman", "", null),
+                                PlayerUi("Shreyas Iyer", "Batsman", "", null),
+                                PlayerUi("KL Rahul", "Batsman", "", "WK"),
+                                PlayerUi("Hardik Pandya", "All-Rounder", "", null),
+                                PlayerUi("Ravindra Jadeja", "All-Rounder", "", null),
+                                PlayerUi("Kuldeep Yadav", "Bowler", "", null),
+                                PlayerUi("Mohammed Shami", "Bowler", "", null),
+                                PlayerUi("Mohammed Siraj", "Bowler", "", null),
+                                PlayerUi("Jasprit Bumrah", "Bowler", "", null)
                             )
                         ),
-                        TeamSquadUi(
-                            team = australia,
+                        SquadUi(
+                            teamName = "Australia",
                             players = listOf(
-                                "David Warner",
-                                "Travis Head",
-                                "Mitchell Marsh",
-                                "Steve Smith",
-                                "Marnus Labuschagne",
-                                "Glenn Maxwell",
-                                "Josh Inglis(WK)",
-                                "Mitchell Starc",
-                                "Pat Cummins(C)",
-                                "Josh Hazlewood",
-                                "Adam Zampa"
+                                PlayerUi("David Warner", "Batsman", "", null),
+                                PlayerUi("Travis Head", "Batsman", "", null),
+                                PlayerUi("Mitchell Marsh", "Batsman", "", null),
+                                PlayerUi("Steve Smith", "Batsman", "", null),
+                                PlayerUi("Marnus Labuschagne", "Batsman", "", null),
+                                PlayerUi("Glenn Maxwell", "All-Rounder", "", null),
+                                PlayerUi("Josh Inglis", "Batsman", "", "WK"),
+                                PlayerUi("Mitchell Starc", "Bowler", "", null),
+                                PlayerUi("Pat Cummins", "Bowler", "", "C"),
+                                PlayerUi("Josh Hazlewood", "Bowler", "", null),
+                                PlayerUi("Adam Zampa", "Bowler", "", null)
                             )
                         )
                     )
@@ -282,9 +282,10 @@ fun MatchDetailsFullPreview() {
         )
     }
     CommentaryBoxTheme {
-        MatchDetailsScreen(
-            matchId = 101,
-            onBack = {}
+        MatchDetailsContent(
+            ui = previewState,
+            onBack = {},
+            onTabSelected = {}
         )
     }
 }

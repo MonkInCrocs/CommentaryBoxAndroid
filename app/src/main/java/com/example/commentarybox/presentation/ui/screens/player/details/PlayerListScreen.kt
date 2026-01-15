@@ -119,7 +119,7 @@ fun PlayerCard(
         ) {
             // Player Image
             AsyncImage(
-                model = player.photoUrl,
+                model = player.imageUrl,
                 contentDescription = player.name,
                 modifier = Modifier
                     .size(80.dp)
@@ -270,107 +270,91 @@ fun PlayerListScreenPreview() {
 // Mock data for preview
 fun getMockPlayers(): List<Player> = listOf(
     Player(
-        id = "1",
+        id = 1,
         name = "Anukul Roy",
         role = "All Rounder",
-        photoUrl = "",
-        teamId = "kkr",
+        imageUrl = "",
         battingStyle = "Left-handed",
         bowlingStyle = "Left-arm orthodox",
-        matchesPlayed = 38,
-        runs = 456,
-        wickets = 24,
-        nationality = "India"
+        isCaptain = false,
+        isWicketKeeper = false,
+        countryId = 100
     ),
     Player(
-        id = "2",
+        id = 2,
         name = "Aditya Patana",
         role = "Bowler",
-        photoUrl = "",
-        teamId = "kkr",
-        battingStyle = "Right-handed",
-        bowlingStyle = "Right-arm fast",
-        matchesPlayed = 15,
-        runs = 89,
-        wickets = 18,
-        nationality = "India"
+        imageUrl = "",
+        battingStyle = "Right-Hand Bat",
+        bowlingStyle = "Right-Arm Fast",
+        isCaptain = false,
+        isWicketKeeper = false,
+        countryId = 100
     ),
     Player(
-        id = "3",
+        id = 3,
         name = "Manish Pandey",
         role = "Batter",
-        photoUrl = "",
-        teamId = "kkr",
+        imageUrl = "",
         battingStyle = "Right-handed",
         bowlingStyle = "Right-arm medium",
-        matchesPlayed = 147,
-        runs = 3397,
-        wickets = 2,
-        nationality = "India"
+        isCaptain = true,
+        isWicketKeeper = false,
+        countryId = 100
     ),
     Player(
-        id = "4",
+        id = 4,
         name = "Romesh Powell",
         role = "All Rounder",
-        photoUrl = "",
-        teamId = "kkr",
+        imageUrl = "",
         battingStyle = "Right-handed",
         bowlingStyle = "Right-arm medium",
-        matchesPlayed = 89,
-        runs = 1456,
-        wickets = 34,
-        nationality = "West Indies"
+        isCaptain = false,
+        isWicketKeeper = false,
+        countryId = 100
     ),
     Player(
-        id = "5",
+        id = 5,
         name = "Umran Malik",
         role = "Bowler",
-        photoUrl = "",
-        teamId = "kkr",
-        battingStyle = "Right-handed",
-        bowlingStyle = "Right-arm fast",
-        matchesPlayed = 25,
-        runs = 45,
-        wickets = 32,
-        nationality = "India"
+        imageUrl = "",
+        battingStyle = "Right-Handed",
+        bowlingStyle = "Right-Arm Fast",
+        isCaptain = false,
+        isWicketKeeper = false,
+        countryId = 100
     ),
     Player(
-        id = "6",
+        id = 6,
         name = "Vaibhav Arora",
         role = "Bowler",
-        photoUrl = "",
-        teamId = "kkr",
+        imageUrl = "",
         battingStyle = "Right-handed",
-        bowlingStyle = "Right-arm fast-medium",
-        matchesPlayed = 32,
-        runs = 78,
-        wickets = 28,
-        nationality = "India"
+        bowlingStyle = "Right-Arm Fast-Medium",
+        isCaptain = false,
+        isWicketKeeper = false,
+        countryId = 100
     ),
     Player(
-        id = "7",
+        id = 7,
         name = "Harshit Rana",
         role = "Bowler",
-        photoUrl = "",
-        teamId = "kkr",
-        battingStyle = "Right-handed",
-        bowlingStyle = "Right-arm fast-medium",
-        matchesPlayed = 18,
-        runs = 34,
-        wickets = 22,
-        nationality = "India"
+        imageUrl = "",
+        battingStyle = "Right-Handed Bat",
+        bowlingStyle = "Right-Arm Fast-Medium",
+        isCaptain = false,
+        isWicketKeeper = false,
+        countryId = 100
     ),
     Player(
-        id = "8",
+        id = 8,
         name = "Ramandeep Singh",
-        role = "Batter",
-        photoUrl = "",
-        teamId = "kkr",
+        role = "Batsman",
+        imageUrl = "",
         battingStyle = "Right-handed",
         bowlingStyle = "Right-arm medium",
-        matchesPlayed = 45,
-        runs = 1234,
-        wickets = 12,
-        nationality = "India"
+        isCaptain = false,
+        isWicketKeeper = true,
+        countryId = 100
     )
 )

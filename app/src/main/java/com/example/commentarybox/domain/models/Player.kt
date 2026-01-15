@@ -1,15 +1,19 @@
 package com.example.commentarybox.domain.models
 
 data class Player(
-    val id: String,
+    val id: Int,
     val name: String,
+    val imageUrl: String?,
     val role: String,
-    val photoUrl: String,
-    val teamId: String,
-    val battingStyle: String = "",
-    val bowlingStyle: String = "",
-    val matchesPlayed: Int = 0,
-    val runs: Int = 0,
-    val wickets: Int = 0,
-    val nationality: String = ""
+    val battingStyle: String?,
+    val bowlingStyle: String?,
+    val isCaptain: Boolean,
+    val isWicketKeeper: Boolean,
+    val countryId: Int?
+)
+
+data class PlayingSquad(
+    val teamId: Int,
+    val teamName: String,
+    val players: List<Player>
 )

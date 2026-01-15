@@ -119,7 +119,7 @@ fun PlayerDetailsContent(player: Player) {
 
         // Player Image
         AsyncImage(
-            model = player.photoUrl,
+            model = player.imageUrl,
             contentDescription = player.name,
             modifier = Modifier
                 .size(120.dp)
@@ -170,17 +170,17 @@ fun PlayerDetailsContent(player: Player) {
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                if (player.nationality.isNotEmpty()) {
-                    InfoRow("Nationality", player.nationality)
-                    Spacer(modifier = Modifier.height(12.dp))
-                }
+//                if (player.nationality.isNotEmpty()) {
+//                    InfoRow("Nationality", player.nationality)
+//                    Spacer(modifier = Modifier.height(12.dp))
+//                }
 
-                if (player.battingStyle.isNotEmpty()) {
+                if (player.battingStyle?.isNotEmpty() ?: false) {
                     InfoRow("Batting Style", player.battingStyle)
                     Spacer(modifier = Modifier.height(12.dp))
                 }
 
-                if (player.bowlingStyle.isNotEmpty()) {
+                if (player.bowlingStyle?.isNotEmpty() ?: false) {
                     InfoRow("Bowling Style", player.bowlingStyle)
                 }
             }
@@ -211,9 +211,9 @@ fun PlayerDetailsContent(player: Player) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    StatItem("Matches", player.matchesPlayed.toString())
-                    StatItem("Runs", player.runs.toString())
-                    StatItem("Wickets", player.wickets.toString())
+//                    StatItem("Matches", player.matchesPlayed.toString())
+//                    StatItem("Runs", player.runs.toString())
+//                    StatItem("Wickets", player.wickets.toString())
                 }
             }
         }
@@ -336,17 +336,15 @@ fun PlayerBottomNavigationBar() {
 @Composable
 fun PlayerDetailsScreenPreview() {
     val mockPlayer = Player(
-        id = "8",
+        id = 8,
         name = "Ramandeep Singh",
         role = "Batter",
-        photoUrl = "",
-        teamId = "kkr",
-        battingStyle = "Right-handed",
-        bowlingStyle = "Right-arm medium",
-        matchesPlayed = 45,
-        runs = 1234,
-        wickets = 12,
-        nationality = "India"
+        imageUrl = "",
+        battingStyle = "Right-Handed",
+        bowlingStyle = "Right-Arm Medium",
+        isCaptain = false,
+        isWicketKeeper = true,
+        countryId = 100
     )
 
     Scaffold(

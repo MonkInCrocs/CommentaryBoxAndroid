@@ -2,6 +2,11 @@ package com.example.commentarybox.presentation.ui.screens.home
 
 import androidx.compose.ui.graphics.Color
 
+enum class LiveSectionItemType {
+    LIVE,
+    RECENTLY_FINISHED
+}
+
 data class MatchSummary(
     val id: String,
     val teamA: TeamMini,
@@ -49,12 +54,15 @@ data class LiveMatchUi(
     val scoreB: String?,
     val oversB: String?,
     val requiredRuns: String?,
+    val statusNote: String?,
     val striker: String?,
     val bowler: String?,
     val startTime: String?,
     val venueName: String?,
     val venueCity: String?,
-    val isLive: Boolean
+    val isLive: Boolean,
+    val statusText: String,
+    val sectionType: LiveSectionItemType
 )
 
 data class TeamMini(

@@ -1,11 +1,14 @@
 package com.example.commentarybox.presentation.ui.mappers
 
 import com.example.commentarybox.domain.models.Match
+import com.example.commentarybox.domain.models.Team
 import com.example.commentarybox.presentation.ui.screens.home.LiveMatchUi
+import com.example.commentarybox.presentation.ui.screens.home.LiveSectionItemType
 import com.example.commentarybox.presentation.ui.screens.home.UpcomingMatchUi
+import com.example.commentarybox.presentation.ui.screens.matchdetails.TeamUi
 import com.example.commentarybox.presentation.ui.theme.TeamThemeProvider
 
-fun Match.toLiveMatchUi(): LiveMatchUi {
+fun Match.toLiveMatchUi(sectionType: LiveSectionItemType): LiveMatchUi {
     return LiveMatchUi(
         matchId = matchId,
         teamAName = teamA?.name ?: "",
@@ -23,10 +26,16 @@ fun Match.toLiveMatchUi(): LiveMatchUi {
         requiredRuns = if (isLive) "Live" else "",
         striker = if (isLive) "—" else "",
         bowler = if (isLive) "—" else "",
+        statusNote = note,
         startTime = startTime,
         venueName = venueName,
         venueCity = venueCity,
-        isLive = isLive
+        isLive = isLive,
+        sectionType = sectionType,
+        statusText = when (sectionType) {
+            LiveSectionItemType.LIVE -> "Match In Progress"
+            LiveSectionItemType.RECENTLY_FINISHED -> "Match Completed"
+        }
     )
 }
 
@@ -47,3 +56,10 @@ fun Match.toUpcomingMatchUi(): UpcomingMatchUi {
         venueCity = venueCity
     )
 }
+
+fun Team.toUi(): TeamUi =
+    TeamUi(
+        name = name,
+        shortName = shortCode,
+        logoKey = logoUrl
+    )

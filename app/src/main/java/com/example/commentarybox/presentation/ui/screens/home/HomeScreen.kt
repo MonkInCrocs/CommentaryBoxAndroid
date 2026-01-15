@@ -74,7 +74,7 @@ fun HomeScreenContent(
     ) {
         item { HomeHeroBanner(onPremiumClick = {}) }
         if (ui.liveMatches.isNotEmpty()) {
-            item { SectionLabel("Live Matches", Modifier.padding(bottom = 4.dp)) }
+            item { SectionLabel("Recent Matches", Modifier.padding(bottom = 4.dp)) }
             item { LiveMatchCarousel(ui.liveMatches, { matchId -> onNavigateToMatchDetails(matchId) }) }
         }
         if (ui.upcomingMatches.isNotEmpty()) {
@@ -254,11 +254,14 @@ fun HomeScreenPreview() {
             scoreB = "148/6",
             oversB = "20.0",
             requiredRuns = "India won by 7 wickets.",
+                statusNote = "India need 12 runs in 10 balls",
             striker = "Kohli",
             bowler = "Starc",
             startTime = "Today", venueName = "Wankhede Stadium",
             venueCity = "Mumbai, India",
-            isLive = true
+            isLive = true,
+                statusText = "LIVE",
+                sectionType = LiveSectionItemType.LIVE,
             )
         ),
         upcomingMatches = listOf(

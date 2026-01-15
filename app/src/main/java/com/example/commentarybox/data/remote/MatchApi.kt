@@ -1,5 +1,6 @@
 package com.example.commentarybox.data.remote
 
+import com.example.commentarybox.data.remote.dto.MatchDetailsResponse
 import com.example.commentarybox.data.remote.dto.MatchDto
 import com.example.commentarybox.data.remote.dto.SportsMonksResponse
 import retrofit2.http.GET
@@ -34,6 +35,7 @@ interface MatchApi {
     @GET("fixtures/{id}")
     suspend fun getMatchDetails(
         @Path("id") matchId: Int,
-        @Query("api_token") apiToken: String
-    ): MatchDto
+        @Query("api_token") apiToken: String,
+        @Query("include") include: String = "localteam,visitorteam,venue,bowling,batting,runs,lineup,balls"
+    ): MatchDetailsResponse<MatchDto>
 }

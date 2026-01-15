@@ -121,7 +121,7 @@ private fun BulletText(text: String) {
 }
 
 @Composable
-private fun TeamSquadExpandable(squad: TeamSquadUi) {
+private fun TeamSquadExpandable(squad: SquadUi) {
     var expanded by remember { mutableStateOf(false) }
     Column {
         Row(
@@ -131,7 +131,7 @@ private fun TeamSquadExpandable(squad: TeamSquadUi) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = squad.team.name,
+                text = squad.teamName,
                 style = MaterialTheme.typography.titleSmall,
                 color = Color.White,
                 modifier = Modifier.weight(1f)
@@ -146,7 +146,7 @@ private fun TeamSquadExpandable(squad: TeamSquadUi) {
             Spacer(Modifier.height(8.dp))
             squad.players.forEach { player ->
                 Text(
-                    text = "• $player",
+                    text = "• ${player.name} ${player.badge ?: ""}",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.85f)
                 )

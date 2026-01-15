@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.commentarybox.domain.usecases.match.GetLiveMatchesUseCase
 import com.example.commentarybox.domain.usecases.match.GetPreviousMatchesUseCase
 import com.example.commentarybox.domain.usecases.match.GetUpcomingMatchesUseCase
+import com.example.commentarybox.domain.utils.finishedWithinHours
 import com.example.commentarybox.presentation.ui.mappers.toLiveMatchUi
 import com.example.commentarybox.presentation.ui.mappers.toUpcomingMatchUi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -32,10 +33,33 @@ class HomeViewModel @Inject constructor(
             val liveMatches = getLiveMatchesUseCase()
             val finishedMatches = getPreviousMatchesUseCase()
             val upcomingMatches = getUpcomingMatchesUseCase()
+            val recentFinished = finishedMatches
+                .filter { it.finishedWithinHours(RECENT_FINISH_WINDOW_HOURS) }
+                .ifEmpty {
+                    finishedMatches
+                        .sortedByDescending { it.startTime }
+                        .take(3) // fallback
+                }
+            val liveUi = liveMatches.map {
+                it.toLiveMatchUi(LiveSectionItemType.LIVE)
+            }
+
+            val recentUi = recentFinished.map {
+                it.toLiveMatchUi(LiveSectionItemType.RECENTLY_FINISHED)
+            }
+            val liveSectionItems =
+                (liveUi + recentUi)
+                    .sortedWith(compareByDescending<LiveMatchUi> {
+                            it.sectionType == LiveSectionItemType.LIVE
+                        }.thenByDescending { it.startTime }
+                    )
+                    .take(MAX_CAROUSEL_ITEMS)
             Log.d("HOME_VM", "Live Matches Size: ${liveMatches.size}")
             Log.d("HOME_VM", "Upcoming Matches Size: ${upcomingMatches.size}")
+            Log.d("HOME_VM", "Finished Matches Size: ${finishedMatches.size}")
+            Log.d("HOME_VM", "Recent Finished Matches Size: ${recentFinished.size}")
             _uiState.value = HomeUiState(
-                liveMatches = liveMatches.take(MAX_CAROUSEL_ITEMS).map{ it.toLiveMatchUi() },
+                liveMatches = liveSectionItems,
                 upcomingMatches = upcomingMatches.take(MAX_CAROUSEL_ITEMS).map { it.toUpcomingMatchUi() },
                 featureCards = defaultFeatures(),
                 isLoading = false
