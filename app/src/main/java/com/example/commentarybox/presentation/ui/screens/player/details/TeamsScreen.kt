@@ -33,35 +33,74 @@ fun TeamsScreen(
     onBack: () -> Unit = {},
     viewModel: TeamsViewModel = hiltViewModel()
 ) {
-    var selectedTab by remember { mutableStateOf(BottomNavItem.Teams) }
+    var selectedFormat by remember { mutableStateOf("IPL") } // default tab
 
+    val state = viewModel.uiState.collectAsState().value
+    val filteredTeams = state.teams.filter { it.format == selectedFormat }
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = Color.Black,
+        topBar = { TeamsTopBar(onBack) },
         bottomBar = {
             BottomNavBar(
-                selected = selectedTab,
-                onSelect = { selectedTab = it }
+                selected = BottomNavItem.Teams,
+                onSelect = {}
             )
-        },
-        topBar = {
-            TeamsTopBar(onBack = onBack)
         }
     ) { padding ->
-        val state = viewModel.uiState.collectAsState().value
+        Column(modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)) {
 
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
+            // --- Format Tabs ---
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+                    .background(
+                        color = Color.DarkGray.copy(alpha = 0.3f),
+                        shape = RoundedCornerShape(50)
+                    ),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                listOf("TEST", "ODI", "IPL", "T20").forEach { format ->
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(2.dp)
+                            .background(
+                                color = if (selectedFormat == format) Color.White else Color.Transparent,
+                                shape = RoundedCornerShape(50)
+                            )
+                            .clickable { selectedFormat = format }
+                            .padding(vertical = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = format,
+                            color = if (selectedFormat == format) Color.Black else Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // --- Teams List ---
             when {
-                state.isLoading -> CircularProgressIndicator(color = Color.White)
+                state.isLoading -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = Color.White)
+                }
                 state.error != null -> Text(
                     "Error: ${state.error}",
-                    color = Color.White
+                    color = Color.White,
+                    modifier = Modifier.padding(16.dp)
                 )
-                else -> TeamsList(state.teams, onTeamClick)
+                else -> TeamsList(
+                    teams = filteredTeams,
+                    onTeamClick = onTeamClick
+                )
             }
         }
     }
@@ -164,17 +203,17 @@ fun TeamCard(
 class TeamsPreviewProvider : PreviewParameterProvider<List<Team>> {
     override val values = sequenceOf(
         listOf(
-            Team(1001, "Chennai Super Kings", "CSK", "", false, 0),
-            Team(1002, "Delhi Capitals", "DC", "", false,0),
-            Team(1003, "Gujarat Titans", "GT", "", false,0),
-            Team(1004, "Kolkata Knight Riders", "KKR", "", false,0),
-            Team(1005, "Lucknow Super Giants", "LSG", "", false,0),
-            Team(1006, "Mumbai Indians", "MI", "", false,0),
-            Team(1007, "Punjab Kings", "PBKS", "", false,0),
-            Team(1008, "Rajasthan Royals", "RR", "", false,0),
-            Team(1009, "Royal Challengers Bangalore", "RCB", "", false,0),
-            Team(1010, "Sunrisers Hyderabad", "SRH", "", false,0)
-        )
+            Team(1001, "Chennai Super Kings", "CSK", "", false, 0, "IPL"),
+            Team(1002, "Delhi Capitals", "DC", "", false, 0, "IPL"),
+            Team(1003, "Gujarat Titans", "GT", "", false, 0, "IPL"),
+            Team(1004, "Kolkata Knight Riders", "KKR", "", false, 0, "IPL"),
+            Team(1005, "Lucknow Super Giants", "LSG", "", false, 0, "IPL"),
+            Team(1006, "Mumbai Indians", "MI", "", false, 0, "IPL"),
+            Team(1007, "Punjab Kings", "PBKS", "", false, 0, "IPL"),
+            Team(1008, "Rajasthan Royals", "RR", "", false, 0, "IPL"),
+            Team(1009, "Royal Challengers Bangalore", "RCB", "", false, 0, "IPL"),
+            Team(1010, "Sunrisers Hyderabad", "SRH", "", false, 0, "IPL")
+           )
     )
 }
 
@@ -219,24 +258,78 @@ fun BottomNavBar(
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-fun TeamsPreviewFullScreen(
-    @PreviewParameter(TeamsPreviewProvider::class) teams: List<Team>
-) {
-    MaterialTheme {
-        Scaffold(
-            topBar = { TeamsTopBar(onBack = {}) },
-            bottomBar = {
-                BottomNavBar(
-                    selected = BottomNavItem.Teams,
-                    onSelect = {}
-                )
-            },
-            modifier = Modifier.background(Color.Black),
-            containerColor = Color.Black
-        ) { padding ->
-            Box(modifier = Modifier.padding(padding)) {
-                TeamsList(teams) {}
+fun TeamsPreview() {
+    val teams = listOf(
+        Team(1001,"CSK","CSK","",false,0,"IPL"),
+        Team(1002,"DC","DC","",false,0,"IPL"),
+        Team(2001,"India","IND","",true,91,"ODI"),
+        Team(2002,"Australia","AUS","",true,61,"TEST"),
+        Team(3001,"England","ENG","",true,44,"T20")
+    )
+
+    TeamsScreenPreviewContent(
+        state = TeamsUiState(
+            isLoading = false,
+            teams = teams
+        )
+    )
+}
+@Composable
+fun TeamsScreenPreviewContent(state: TeamsUiState) {
+    var selectedFormat by remember { mutableStateOf("IPL") }
+    val filteredTeams = state.teams.filter { it.format == selectedFormat }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = Color.Black,
+        topBar = { TeamsTopBar({}) },
+        bottomBar = {
+            BottomNavBar(
+                selected = BottomNavItem.Teams,
+                onSelect = {}
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+
+            // Tabs (THIS is what was missing)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+                    .background(
+                        color = Color.DarkGray.copy(alpha = 0.3f),
+                        shape = RoundedCornerShape(50)
+                    ),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                listOf("TEST", "ODI", "IPL", "T20").forEach { format ->
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(2.dp)
+                            .background(
+                                color = if (selectedFormat == format) Color.White else Color.Transparent,
+                                shape = RoundedCornerShape(50)
+                            )
+                            .clickable { selectedFormat = format }
+                            .padding(vertical = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = format,
+                            color = if (selectedFormat == format) Color.Black else Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
             }
+
+            TeamsList(filteredTeams) {}
         }
     }
 }

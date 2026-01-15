@@ -17,5 +17,6 @@ data class Team(
     val squad: JsonObject?, // jsonb for players list
     val coach: String?,
     val captain: String?,
-    val stats: JsonObject? // wins, losses, rankings, etc.
+    val stats: JsonObject?,// wins, losses, rankings, etc.
+    val format: String = "IPL" // <--- add this
 )

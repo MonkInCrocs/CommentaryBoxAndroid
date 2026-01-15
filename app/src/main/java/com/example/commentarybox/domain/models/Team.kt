@@ -6,5 +6,6 @@ data class Team(
     val shortCode: String,
     val logoUrl: String,
     val isNational: Boolean,
-    val countryCode: Int
+    val countryCode: Int,
+    val format: String
 )
