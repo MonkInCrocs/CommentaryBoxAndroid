@@ -32,6 +32,7 @@ import com.example.commentarybox.presentation.ui.screens.rankings.RankingsScreen
 import com.example.commentarybox.presentation.ui.screens.rankings.RankingsViewModel
 import com.example.commentarybox.presentation.ui.screens.tournaments.TournamentCategory
 import com.example.commentarybox.presentation.ui.screens.tournaments.TournamentsScreen
+import com.example.commentarybox.presentation.ui.screens.player.details.TeamsScreen
 
 /**
  * COMPLETE APP NAVIGATION GRAPH
@@ -146,11 +147,11 @@ fun AppNavGraph() {
             // ==========================================
 
             composable(Screen.TeamList.route) {
-                TeamListScreenPlaceholder(
-                    onBack = { navController.popBackStack() },
-                    onTeamClick = { teamId ->
-                        navController.navigate(Screen.PlayerList.createRoute(teamId))
-                    }
+                TeamsScreen(
+                    onTeamClick = { team ->
+                        navController.navigate(Screen.PlayerList.createRoute(team.id.toString()))
+                    },
+                    onBack = { navController.popBackStack() }
                 )
             }
 

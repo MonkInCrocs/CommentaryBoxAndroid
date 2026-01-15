@@ -40,13 +40,7 @@ fun TeamsScreen(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = Color.Black,
-        topBar = { TeamsTopBar(onBack) },
-        bottomBar = {
-            BottomNavBar(
-                selected = BottomNavItem.Teams,
-                onSelect = {}
-            )
-        }
+        topBar = { TeamsTopBar(onBack) }
     ) { padding ->
         Column(modifier = Modifier
             .fillMaxSize()
@@ -230,32 +224,6 @@ enum class BottomNavItem(
     }
 }
 
-@Composable
-fun BottomNavBar(
-    selected: BottomNavItem,
-    onSelect: (BottomNavItem) -> Unit
-) {
-    NavigationBar(
-        containerColor = Color.Black
-    ) {
-        BottomNavItem.entries.forEach { item ->
-            NavigationBarItem(
-                selected = selected == item,
-                onClick = { onSelect(item) },
-                label = { Text(item.label) },
-                icon = { Icon(item.icon, item.label) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = Color.White,
-                    selectedTextColor = Color.White,
-                    unselectedIconColor = Color.Gray,
-                    unselectedTextColor = Color.Gray,
-                    indicatorColor = Color.White.copy(alpha = 0.1f)
-                )
-            )
-        }
-    }
-}
-
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun TeamsPreview() {
@@ -282,13 +250,7 @@ fun TeamsScreenPreviewContent(state: TeamsUiState) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = Color.Black,
-        topBar = { TeamsTopBar({}) },
-        bottomBar = {
-            BottomNavBar(
-                selected = BottomNavItem.Teams,
-                onSelect = {}
-            )
-        }
+        topBar = { TeamsTopBar({}) }
     ) { padding ->
         Column(
             modifier = Modifier

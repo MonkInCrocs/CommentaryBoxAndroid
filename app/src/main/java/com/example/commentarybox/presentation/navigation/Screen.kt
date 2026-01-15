@@ -14,6 +14,8 @@ sealed class Screen(val route: String) {
     object InsightCentre : Screen("insight")
     object InterestingFacts : Screen("interesting_facts")
 
+    object Teams : Screen("teams")
+
     // DETAIL SCREENS WITH PARAMETERS
     object TournamentDetails : Screen("tournament/{tournamentId}") {
         fun createRoute(tournamentId: String) = "tournament/$tournamentId"

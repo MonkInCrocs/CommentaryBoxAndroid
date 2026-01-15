@@ -45,7 +45,8 @@ class HomeViewModel @Inject constructor(
     private fun defaultFeatures() = listOf(
         HomeFeature("Stats", "stats"),
         HomeFeature("Rankings", "rankings"),
-        HomeFeature("Tournaments", "tournaments"),
-        HomeFeature("Archive", "archive")
+        HomeFeature("Player Details", "teams"),
+        HomeFeature("Archive", "archive"),
+        HomeFeature("Teams", "teams")
     )
 }

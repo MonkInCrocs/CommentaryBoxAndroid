@@ -281,7 +281,7 @@ fun HomeScreenPreview() {
         featureCards = listOf(
             HomeFeature("Stats", "stats"),
             HomeFeature("Rankings", "rankings"),
-            HomeFeature("Tournaments", "tournaments"),
+            HomeFeature("Player Details", "teams"),
             HomeFeature("Archive", "archive")
         )
     )

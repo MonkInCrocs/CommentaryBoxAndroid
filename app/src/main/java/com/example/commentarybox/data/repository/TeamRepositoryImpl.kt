@@ -1,26 +1,41 @@
 package com.example.commentarybox.data.repository
 
-import com.example.commentarybox.BuildConfig
 import com.example.commentarybox.data.mapper.toDomain
-import com.example.commentarybox.data.remote.TeamApi
+import com.example.commentarybox.data.supabase.SupabaseClient
+import com.example.commentarybox.data.supabase.SupabaseTeam
 import com.example.commentarybox.domain.models.Player
 import com.example.commentarybox.domain.models.Team
 import com.example.commentarybox.domain.repository.TeamRepository
+import io.github.jan.supabase.postgrest.from
 import javax.inject.Inject
-import android.util.Log
 
-class TeamRepositoryImpl @Inject constructor(
-    private val teamApi: TeamApi
-) : TeamRepository {
-    private val apiToken = BuildConfig.SPORTSMONKS_API_KEY
+class TeamRepositoryImpl @Inject constructor() : TeamRepository {
+
+    override suspend fun getAllTeams(): List<Team> {
+        return SupabaseClient.client
+            .from("teams")
+            .select()
+            .decodeList<SupabaseTeam>()
+            .map { it.toDomain() }
+    }
+
     override suspend fun getTeam(teamId: Int): Team {
-        Log.d("API_CHECK", "Calling getTeam($teamId)")
-        return teamApi
-            .getTeam(teamId = teamId, apiToken = apiToken)
-            .data
+        return SupabaseClient.client
+            .from("teams")
+            .select {
+                filter { eq("teamid", teamId) }
+            }
+            .decodeSingle<SupabaseTeam>()
             .toDomain()
     }
+
     override suspend fun getTeamPlayers(teamId: Int): List<Player> {
-        return emptyList()
+        return SupabaseClient.client
+            .from("players")
+            .select {
+                filter { eq("team_id", teamId) }
+            }
+            .decodeList<Player>()
+            .map { it.toDomain() }
     }
 }
