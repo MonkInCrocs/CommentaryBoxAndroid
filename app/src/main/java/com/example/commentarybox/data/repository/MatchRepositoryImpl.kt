@@ -24,7 +24,8 @@ class MatchRepositoryImpl @Inject constructor(
     }
     override suspend fun getPreviousMatches(): List<Match> {
         val response = matchApi.getPreviousMatches(apiToken = apiToken)
-        return response.data.map { matchDto ->
+        return response.data.sortedByDescending { it.starting_at }
+            .map { matchDto ->
             matchDto.toDomain(
                 localTeam = matchDto.localteam,
                 visitorTeam = matchDto.visitorteam
@@ -42,11 +43,9 @@ class MatchRepositoryImpl @Inject constructor(
         }
     }
     override suspend fun getMatchDetails(matchId: Int): Match {
-        val match = matchApi.getMatchDetails(matchId = matchId, apiToken = apiToken)
-        return match
-            .toDomain(
-                localTeam = match.localteam,
-                visitorTeam = match.visitorteam
-            )
+        val response = matchApi.getMatchDetails(matchId = matchId, apiToken = apiToken)
+        val dto = response.data
+        Log.d("MATCH_REPO", "Fetched match id=${dto.id}")
+        return dto.toDomain(dto.localteam, dto.visitorteam)
     }
 }

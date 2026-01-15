@@ -1,0 +1,55 @@
+package com.example.commentarybox.presentation.ui.mappers
+
+import com.example.commentarybox.domain.models.*
+import com.example.commentarybox.presentation.ui.screens.matchdetails.*
+
+fun Scorecard.toUi(): ScorecardUi =
+    ScorecardUi(
+        innings = innings.map { it.toUi() }
+    )
+
+fun InningsScorecard.toUi(): InningsScorecardUi =
+    InningsScorecardUi(
+        team = team.toUi(),
+        inningsLabel = inningsLabel,
+        batting = batting.toUi(),
+        bowling = bowling.toUi(),
+        partnerships = partnerships.map {
+            PartnershipUi(it.players, it.runs)
+        },
+        fallOfWickets = fallOfWickets.map {
+            FallOfWicketUi(it.score, it.batsman)
+        }
+    )
+
+fun BattingInnings.toUi(): BattingInningsUi =
+    BattingInningsUi(
+        team = team.toUi(),
+        batsmen = batsmen.map {
+            BatsmanUi(
+                name = it.name,
+                runs = it.runs,
+                balls = it.balls,
+                fours = it.fours,
+                sixes = it.sixes,
+                strikeRate = it.strikeRate,
+                isOut = it.isOut,
+                dismissalText = it.dismissalText
+            )
+        },
+        extras = extras,
+        total = total
+    )
+
+fun BowlingInnings.toUi(): BowlingInningsUi =
+    BowlingInningsUi(
+        bowlers = bowlers.map {
+            BowlerUi(
+                name = it.playerName,
+                overs = it.overs,
+                runs = it.runs,
+                wickets = it.wickets,
+                economy = it.economy
+            )
+        }
+    )

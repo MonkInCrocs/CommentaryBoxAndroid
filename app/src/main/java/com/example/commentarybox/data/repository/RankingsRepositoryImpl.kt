@@ -21,6 +21,7 @@ class RankingsRepositoryImpl @Inject constructor(
             .firstOrNull { it.type == format.name }
             ?.team
             ?.map { it.toDomain() }
+            ?.take(10)
             ?: emptyList()
     }
     override suspend fun getPlayerRankings(format: RankingFormat): List<PlayerRanking> {

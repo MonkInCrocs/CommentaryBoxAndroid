@@ -330,7 +330,7 @@ private fun HeroTeamCard(team: TeamRankingUi?) {
             .clip(RoundedCornerShape(24.dp))
             .background(
                 Brush.horizontalGradient(
-                    listOf(team?.teamColor ?: Color.White, Color.Black)
+                    listOf(team?.teamColor ?: Color.Black, Color.Black)
                 )
             )
             .padding(20.dp)

@@ -18,11 +18,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.commentarybox.presentation.ui.screens.home.LiveMatchUi
+import com.example.commentarybox.presentation.ui.screens.home.LiveSectionItemType
 
 @Composable
-fun LiveMatchCard(match: LiveMatchUi, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun LiveMatchCard(match: LiveMatchUi, modifier: Modifier = Modifier, onClick: (Int) -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -34,20 +36,14 @@ fun LiveMatchCard(match: LiveMatchUi, modifier: Modifier = Modifier, onClick: ()
                 shape = RoundedCornerShape(24.dp)
             )
             .padding(20.dp)
-            .clickable{ onClick() }
+            .clickable{ onClick(match.matchId) }
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .background(Color.Red, RoundedCornerShape(12.dp))
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        "LIVE",
-                        color = Color.White,
-                        style = MaterialTheme.typography.labelMedium
-                    )
+                if (match.sectionType == LiveSectionItemType.LIVE) {
+                    LiveBadge()
+                } else{
+                    CompletedBadge()
                 }
                 Spacer(Modifier.width(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -79,14 +75,17 @@ fun LiveMatchCard(match: LiveMatchUi, modifier: Modifier = Modifier, onClick: ()
                     alignEnd = true
                 )
             }
-
-            /* Match situation */
-            Text(
-                match.requiredRuns ?: "",
-                style = MaterialTheme.typography.titleSmall,
-                color = Color(0xFF4CAF50),
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            )
+            if(!match.statusNote.isNullOrBlank()) {
+                StatusPill(
+                    match.statusNote,
+                    Modifier.align(Alignment.CenterHorizontally)
+                )
+            } else if (!match.requiredRuns.isNullOrBlank()) {
+                StatusPill(
+                    match.requiredRuns,
+                    Modifier.align(Alignment.CenterHorizontally)
+                )
+            }
             /* Footer */
             Text(
                 "Striker: ${match.striker}  •  Bowler: ${match.bowler}",
@@ -98,6 +97,42 @@ fun LiveMatchCard(match: LiveMatchUi, modifier: Modifier = Modifier, onClick: ()
 }
 
 @Composable
+fun LiveBadge(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .background(
+                color = Color.Red,
+                shape = RoundedCornerShape(12.dp)
+            )
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+    ) {
+        Text(
+            text = "LIVE",
+            color = Color.White,
+            style = MaterialTheme.typography.labelMedium
+        )
+    }
+}
+
+@Composable
+fun CompletedBadge(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .background(
+                color = Color(0xFF2E7D32), // Dark Green
+                shape = RoundedCornerShape(12.dp)
+            )
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+    ) {
+        Text(
+            text = "COMPLETED",
+            color = Color.White,
+            style = MaterialTheme.typography.labelMedium
+        )
+    }
+}
+
+@Composable
 fun TeamScoreBlock(
     team: String,
     score: String?,
@@ -105,16 +140,17 @@ fun TeamScoreBlock(
     alignEnd: Boolean = false
 ) {
     Column(horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start) {
-        Text(team, color = Color.LightGray)
+        Text(team, color = Color.White, style = MaterialTheme.typography.labelMedium)
         Text(
             score ?: "--",
             style = MaterialTheme.typography.headlineSmall,
-            color = Color.White
+            color = Color.White,
+            fontWeight = FontWeight.Bold
         )
         Text(
             "${overs ?: ""} ov",
             style = MaterialTheme.typography.bodySmall,
-            color = Color.Gray
+            color = Color.White
         )
     }
 }
@@ -137,13 +173,36 @@ fun TeamLiveBadge(shortName: String) {
     }
 }
 
+@Composable
+fun StatusPill(
+    text: String,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .background(
+                color = Color.Black.copy(alpha = 0.35f),
+                shape = RoundedCornerShape(20.dp)
+            )
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = Color.White
+        )
+    }
+}
+
 fun matchCardGradient(
     leftColor: Color,
     rightColor: Color
 ): Brush = Brush.horizontalGradient(
-    colors = listOf(
-        leftColor.copy(alpha = 0.85f),
-        Color.Transparent,
-        rightColor.copy(alpha = 0.85f)
+    colorStops = arrayOf(
+        0.0f to leftColor.copy(alpha = 0.85f),
+        0.45f to Color(0xFF0E0E0E),
+        0.55f to Color(0xFF0E0E0E),
+        1.0f to rightColor.copy(alpha = 0.85f)
     )
 )

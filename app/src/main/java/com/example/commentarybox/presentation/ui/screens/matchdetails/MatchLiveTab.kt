@@ -234,11 +234,13 @@ fun ThisOverPill(over: ThisOverUi) {
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = it,
-                    color = Color.White,
-                    fontWeight = FontWeight.Medium
-                )
+                if (it != null) {
+                    Text(
+                        text = it,
+                        color = Color.White,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
         }
     }

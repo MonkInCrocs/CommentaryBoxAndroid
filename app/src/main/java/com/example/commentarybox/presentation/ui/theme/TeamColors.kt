@@ -9,7 +9,7 @@ object TeamColors {
         "AUS" to Color(0xFFFFC107),   // Australia
         "ENG" to Color(0xFF4DA6FF),   // England
         "PAK" to Color(0xFF2E7D32),   // Pakistan
-        "NZ"  to Color(0xFF212121),   // New Zealand
+        "NZ"  to Color(0xFF0A374F),   // New Zealand
         "SA"  to Color(0xFF2E7D32),   // South Africa
 
         "SL"  to Color(0xFF0D47A1),   // Sri Lanka
@@ -39,11 +39,11 @@ object TeamColors {
 
         // Big Bash League (BBL)
         "AS" to Color(0xFF1E88E5),   // Adelaide Strikers
-        "ST" to Color(0xFF388E3C),   // Sydney Thunder
+        "ST" to Color(0xFF8DC64C),   // Sydney Thunder
         "SS" to Color(0xFFEC2A90),   // Sydney Sixers
         "MR" to Color(0xFFD32F2F),   // Melbourne Renegades
-        "MS" to Color(0xFF000000),   // Melbourne Stars
-        "BH" to Color(0xFF1A237E),   // Brisbane Heat
+        "MS" to Color(0xFF388E3C),   // Melbourne Stars
+        "BH" to Color(0xFF27A6B0),   // Brisbane Heat
         "HH" to Color(0xFF6A1B9A),   // Hobart Hurricanes
         "PS" to Color(0xFFFF9800),   // Perth Scorchers
     )
@@ -90,11 +90,11 @@ object TeamThemeProvider {
 
             // BBL
             "AS" -> Color(0xFF1E88E5)
-            "ST" -> Color(0xFF388E3C)
+            "SYT" -> Color(0xFF8DC64C)
             "SS" -> Color(0xFFEC2A90)
             "MR" -> Color(0xFFD32F2F)
-            "MS" -> Color(0xFF000000)
-            "BH" -> Color(0xFF1A237E)
+            "MLS" -> Color(0xFF388E3C)
+            "BH" -> Color(0xFF27A6B0)
             "HH" -> Color(0xFF6A1B9A)
             "PS" -> Color(0xFFFF9800)
             else -> Color(0xFF2A2A2A)

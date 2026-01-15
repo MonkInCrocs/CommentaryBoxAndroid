@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.commentarybox.domain.models.Match
 import com.example.commentarybox.domain.models.Player
+import com.example.commentarybox.domain.models.PlayingSquad
 import com.example.commentarybox.domain.models.Team
 import com.example.commentarybox.presentation.ui.components.cards.PreviousMatchCard
 import com.example.commentarybox.presentation.ui.components.cards.UpcomingMatchCard
@@ -40,7 +41,7 @@ fun FavoriteTeamScreen(
     viewModel: FavoriteTeamViewModel,
     onBack: () -> Unit,
     onSeeAllPlayers: (Int) -> Unit,
-    onPlayerClick: (String) -> Unit
+    onPlayerClick: (Int) -> Unit
 ) {
     // Collect UI state from ViewModel
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -155,7 +156,7 @@ private fun TeamContent(
     team: TeamUi,
     padding: PaddingValues,
     onSeeAllPlayers: (Int) -> Unit,
-    onPlayerClick: (String) -> Unit
+    onPlayerClick: (Int) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -207,7 +208,7 @@ private fun TeamContent(
 private fun TeamPlayersSection(
     players: List<Player>,
     onSeeAllClick: () -> Unit,
-    onPlayerClick: (String) -> Unit
+    onPlayerClick: (Int) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         SectionHeader(
@@ -226,7 +227,7 @@ private fun TeamPlayersSection(
                 // PlayerMiniCard - defined below as private function
                 PlayerMiniCard(
                     player = player,
-                    onClick = { onPlayerClick(player.id.toString()) }
+                    onClick = { onPlayerClick(player.id) }
                 )
             }
         }
@@ -246,7 +247,7 @@ private fun PlayerMiniCard(
     ) {
         // Player Photo - Circular
         AsyncImage(
-            model = player.photoUrl,  // Image URL from API
+            model = player.imageUrl,  // Image URL from API
             contentDescription = player.name,
             modifier = Modifier
                 .size(70.dp)  // 70dp circular image
@@ -365,10 +366,10 @@ fun FavoriteTeamScreenFullPreview() {
         shortCode = "CSK",
         logoUrl = "https://example.com/csk_logo.png",
         players = listOf(
-            Player(1, "MS Dhoni", "Wicket-Keeper", "https://example.com/dhoni.png", "csk"),
-            Player(2, "Ravindra Jadeja", "All-rounder", "https://example.com/jadeja.png", "csk"),
-            Player(3, "Ruturaj Gaikwad", "Batsman", "https://example.com/ruturaj.png", "csk"),
-            Player(4, "Deepak Chahar", "Bowler", "https://example.com/chahar.png", "csk")
+            Player(1, "MS Dhoni", "Wicket-Keeper", "https://example.com/dhoni.png", battingStyle = "Right-Hand-Bat", bowlingStyle = "Right-Arm-Fast", isCaptain = true, isWicketKeeper = true, countryId = 100),
+            Player(2, "Ravindra Jadeja", "All-rounder", "https://example.com/jadeja.png", battingStyle = "Left-Hand-Bat", bowlingStyle = "Left-Arm-Off-Spin", isCaptain = false, isWicketKeeper = false, countryId = 100),
+            Player(3, "Ruturaj Gaikwad", "Batsman", "https://example.com/ruturaj.png", battingStyle = "Right-Hand-Bat", bowlingStyle = "Right-Arm-Off-Spin", isCaptain = false, isWicketKeeper = false, countryId = 100),
+            Player(4, "Deepak Chahar", "Bowler", "https://example.com/chahar.png", battingStyle = "Right-Hand-Bat", bowlingStyle = "Right-Arm-Fast",isCaptain = false, isWicketKeeper = false, countryId = 100)
         ),
         upcomingMatches = listOf(
             Match(
@@ -381,6 +382,10 @@ fun FavoriteTeamScreenFullPreview() {
                 teamB = Team(1002, "Mumbai Indians", "MI", "https://example.com/mi_logo.png", false,100, format = ""),
                 teamBShort = "MI",
                 teamBLogo = "https://example.com/mi_logo.png",
+                playingSquads = listOf(
+                    PlayingSquad(1001,"Chennai Super Kings",listOf()),
+                    PlayingSquad(1002,"Mumbai Indians", listOf())
+                ),
                 date = "Dec 20, 2025",
                 startTime = "7:30 PM",
                 venueName = "M. A. Chidambaram Stadium",
@@ -390,7 +395,14 @@ fun FavoriteTeamScreenFullPreview() {
                 oversA = "",
                 oversB = "",
                 scoreA = "",
-                scoreB = ""
+                scoreB = "",
+                battingTeamId = 1001,
+                battingScore = null,
+                battingWickets = null,
+                battingOvers = null,
+                startTimeMillis = null,
+                endTimeMillis = null,
+                note = "CSK need 12 runs in 10 balls"
             )
         ),
         previousMatches = listOf(
@@ -404,6 +416,10 @@ fun FavoriteTeamScreenFullPreview() {
                 teamB = Team(1004, "Royal Challengers Bangalore", "RCB", "https://example.com/rcb_logo.png", false,100, format = ""),
                 teamBShort = "RCB",
                 teamBLogo = "https://example.com/rcb_logo.png",
+                playingSquads = listOf(
+                    PlayingSquad(1001,"Chennai Super Kings",listOf()),
+                    PlayingSquad(1004,"Royal Challengers Bangalore", listOf())
+                ),
                 date = "Dec 15, 2025",
                 startTime = "7:30 PM",
                 venueName = "M. A. Chidambaram Stadium",
@@ -412,8 +428,15 @@ fun FavoriteTeamScreenFullPreview() {
                 scoreB = "175/7",
                 oversA = "20.0",
                 oversB = "20.0",
+                battingTeamId = 1001,
+                battingScore = 180,
+                battingWickets = 4,
+                battingOvers = 19.2,
                 isUpcoming = false,
-                isLive = false
+                isLive = false,
+                startTimeMillis = null,
+                endTimeMillis = null,
+                note = "CSK need 12 runs in 10 balls"
             ),
             Match(
                 matchId = 2003,
@@ -425,6 +448,10 @@ fun FavoriteTeamScreenFullPreview() {
                 teamB = Team(1005,"Kolkata Knight Riders", "KKR", "https://example.com/kkr_logo.png", false,100, format = ""),
                 teamBShort = "KKR",
                 teamBLogo = "https://example.com/kkr_logo.png",
+                playingSquads = listOf(
+                    PlayingSquad(1001,"Chennai Super Kings",listOf()),
+                    PlayingSquad(1005,"Kolkata Knight Riders", listOf())
+                ),
                 date = "Dec 10, 2025",
                 startTime = "7:30 PM",
                 venueName = "M. A. Chidambaram Stadium",
@@ -433,8 +460,15 @@ fun FavoriteTeamScreenFullPreview() {
                 scoreB = "198/9",
                 oversA = "20.0",
                 oversB = "20.0",
+                battingTeamId = 1001,
+                battingScore = 200,
+                battingWickets = 6,
+                battingOvers = 19.2,
                 isUpcoming = false,
-                isLive = false
+                isLive = false,
+                startTimeMillis = null,
+                endTimeMillis = null,
+                note = "CSK need 12 runs in 10 balls"
             )
         )
     )
