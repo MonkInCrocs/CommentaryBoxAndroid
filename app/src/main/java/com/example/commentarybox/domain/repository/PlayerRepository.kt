@@ -96,15 +96,13 @@ class PlayerRepository @Inject constructor(
         return Player(
             id = id,
             name = fullname,
-            role = position?.name ?: "Player",  // ✅ Use position.name directly            photoUrl = imagePath,
-            photoUrl = imagePath,  // ✅ ADD THIS LINE (was missing)
-            teamId = "",  // Database doesn't have this field
+            role = position?.name ?: "Player",
+            imageUrl = imagePath,
             battingStyle = battingStyle ?: "",
             bowlingStyle = bowlingStyle ?: "",
-            matchesPlayed = 0,  // Database doesn't have stats
-            runs = 0,
-            wickets = 0,
-            nationality = ""  // Need to fetch from country_id
+            isCaptain = false,                    // default for now
+            isWicketKeeper = false,               // default for now
+            countryId = countryId
         )
     }
 }

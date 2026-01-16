@@ -5,11 +5,10 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class SupabaseTeam(
-    @SerialName("teamid") val teamId: Int,
+    @SerialName("id") val Id: Int,
     val name: String,
-    @SerialName("shortname") val shortName: String?,
-    val logo: String?,
-    val country: String?,
-    @SerialName("teamtype") val teamType: String?,
-    val format: String
+    val code: String?,  // shortname ki jagah code
+    @SerialName("image_path") val imagePath: String?,
+    @SerialName("country_id") val countryId: Int?,
+    @SerialName("national_team") val nationalTeam: Boolean?,
 )

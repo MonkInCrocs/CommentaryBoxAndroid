@@ -77,13 +77,11 @@ fun PlayerDetailsScreenContent(
                             color = Color.White
                         )
                         uiState.player?.let {
-                            if (it.teamId.isNotEmpty()) {
-                                Text(
-                                    text = it.teamId.uppercase(),
-                                    fontSize = 16.sp,
-                                    color = Color.White
-                                )
-                            }
+                            Text(
+                                text = "ID: ${it.id}",
+                                fontSize = 14.sp,
+                                color = Color.White
+                            )
                         }
                     }
                 },
@@ -100,9 +98,6 @@ fun PlayerDetailsScreenContent(
                     containerColor = Color.Black
                 )
             )
-        },
-        bottomBar = {
-            PlayerBottomNavigationBar()
         },
         containerColor = Color.Black
     ) { paddingValues ->
@@ -145,7 +140,7 @@ fun PlayerDetailsContent(player: Player) {
 
         // Player Image
         AsyncImage(
-            model = player.photoUrl.takeIf { it.isNotBlank() },
+            model = player.imageUrl?.takeIf { it.isNotBlank() },
             contentDescription = player.name,
             modifier = Modifier
                 .size(120.dp)
@@ -196,18 +191,18 @@ fun PlayerDetailsContent(player: Player) {
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                if (player.nationality.isNotEmpty()) {
-                    InfoRow("Nationality", player.nationality)
+                player.countryId?.let {
+                    InfoRow("Nationality ID", it.toString())
                     Spacer(modifier = Modifier.height(12.dp))
                 }
 
-                if (player.battingStyle.isNotEmpty()) {
-                    InfoRow("Batting Style", player.battingStyle)
+                player.battingStyle?.let {
+                    InfoRow("Batting Style", it)
                     Spacer(modifier = Modifier.height(12.dp))
                 }
 
-                if (player.bowlingStyle.isNotEmpty()) {
-                    InfoRow("Bowling Style", player.bowlingStyle)
+                player.bowlingStyle?.let {
+                    InfoRow("Bowling Style", it)
                 }
             }
         }
@@ -237,9 +232,9 @@ fun PlayerDetailsContent(player: Player) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    StatItem("Matches", player.matchesPlayed.toString())
-                    StatItem("Runs", player.runs.toString())
-                    StatItem("Wickets", player.wickets.toString())
+//                    StatItem("Matches", player.matchesPlayed.toString())
+//                    StatItem("Runs", player.runs.toString())
+//                    StatItem("Wickets", player.wickets.toString())
                 }
             }
         }
@@ -301,57 +296,6 @@ fun ErrorMessage(
             fontSize = 16.sp,
             color = Color.White,
             textAlign = TextAlign.Center
-        )
-    }
-}
-
-@Composable
-fun PlayerBottomNavigationBar() {
-    NavigationBar(
-        containerColor = Color(0xFF1A1A1A),
-        contentColor = Color.White
-    ) {
-        NavigationBarItem(
-            selected = false,
-            onClick = { },
-            icon = {
-                Icon(
-                    imageVector = Icons.Default.Home,
-                    contentDescription = "Home",
-                    tint = Color.Gray
-                )
-            },
-            colors = NavigationBarItemDefaults.colors(
-                indicatorColor = Color.Transparent
-            )
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = { },
-            icon = {
-                Icon(
-                    imageVector = Icons.Default.Favorite,
-                    contentDescription = "Favorites",
-                    tint = Color.Gray
-                )
-            },
-            colors = NavigationBarItemDefaults.colors(
-                indicatorColor = Color.Transparent
-            )
-        )
-        NavigationBarItem(
-            selected = true,
-            onClick = { },
-            icon = {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = "Profile",
-                    tint = Color.White
-                )
-            },
-            colors = NavigationBarItemDefaults.colors(
-                indicatorColor = Color.Transparent
-            )
         )
     }
 }

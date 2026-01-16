@@ -5,12 +5,12 @@ import com.example.commentarybox.domain.models.Team
 
 fun SupabaseTeam.toDomain(): Team {
     return Team(
-        id = teamId,
+        id = Id,
         name = name,
-        shortCode = shortName ?: "",
-        logoUrl = logo ?: "",
-        isNational = teamType == "International",
-        countryCode = 0,
-        format = format ?: "IPL"
+        shortCode = code ?: "",
+        logoUrl = imagePath ?: "",
+        isNational = nationalTeam == true,
+        countryCode = countryId ?: 0,
+        format = "IPL"
     )
 }

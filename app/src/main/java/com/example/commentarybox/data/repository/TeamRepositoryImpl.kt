@@ -1,6 +1,7 @@
 package com.example.commentarybox.data.repository
 
 import com.example.commentarybox.data.mapper.toDomain
+import com.example.commentarybox.data.remote.dto.PlayerDto
 import com.example.commentarybox.data.supabase.SupabaseClient
 import com.example.commentarybox.data.supabase.SupabaseTeam
 import com.example.commentarybox.domain.models.Player
@@ -33,9 +34,9 @@ class TeamRepositoryImpl @Inject constructor() : TeamRepository {
         return SupabaseClient.client
             .from("players")
             .select {
-                filter { eq("team_id", teamId) }
+                filter { eq("team_id", teamId) } // if exists
             }
-            .decodeList<Player>()
+            .decodeList<PlayerDto>()
             .map { it.toDomain() }
     }
 }

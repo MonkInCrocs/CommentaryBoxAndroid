@@ -71,6 +71,5 @@ class HomeViewModel @Inject constructor(
         HomeFeature("Rankings", "rankings"),
         HomeFeature("Player Details", "teams"),
         HomeFeature("Archive", "archive"),
-        HomeFeature("Teams", "teams")
     )
 }

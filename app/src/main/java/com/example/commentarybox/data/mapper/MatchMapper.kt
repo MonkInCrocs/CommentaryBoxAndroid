@@ -27,7 +27,7 @@ fun MatchDto.toDomain(
         when (teamId) {
             localteam_id -> localTeam!!.toDomain()
             visitorteam_id -> visitorTeam!!.toDomain()
-            else -> Team(teamId, "Unknown", "", "", false, 0)
+            else -> Team(teamId, "Unknown", "", "", false, 0, format = "")
         }
     Log.d(
         "LIVE_DEBUG",
