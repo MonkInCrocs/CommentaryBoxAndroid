@@ -101,6 +101,22 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     implementation(libs.androidx.navigation.compose)
     implementation("androidx.compose.foundation:foundation:1.6.0")
+    // Supabase Kotlin Client (official)
+    implementation("io.github.jan-tennert.supabase:postgrest-kt:2.2.0")
+    implementation("io.github.jan-tennert.supabase:auth-kt:2.2.0")
+    implementation("io.github.jan-tennert.supabase:realtime-kt:2.2.0")
+
+    // Ktor (used internally by Supabase)
+    implementation("io.ktor:ktor-client-okhttp:2.3.7")
+    
+    // Google Sign In
+    implementation("com.google.android.gms:play-services-auth:21.0.0")
+    // Credential Manager (modern Google sign in)
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+
+    // Coroutine support
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     // Coil for image loading
     implementation(libs.coil.compose.v250)
 }
