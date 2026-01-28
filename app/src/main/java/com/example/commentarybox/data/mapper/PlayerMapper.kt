@@ -6,13 +6,18 @@ import com.example.commentarybox.domain.models.Player
 fun PlayerDto.toDomain(): Player {
     return Player(
         id = id,
-        name = fullname,
-        imageUrl = image_path,
-        role = position?.name ?: "Player",
-        battingStyle = battingstyle,
-        bowlingStyle = bowlingstyle,
-        isCaptain = lineup.captain,
-        isWicketKeeper = lineup.wicketkeeper,
-        countryId = country_id
+        name = name,
+        nationalTeamId = national_team_id,
+        iplTeamId = ipl_team_id,
+        role = role,
+        battingStyle = batting_style,
+        bowlingStyle = bowling_style,
+        jerseyNumber = jersey_number,
+        photo = photo,
+        injuryStatus = injury_status,
+        matchesPlayed = matches_played,
+        wickets = wickets,
+        average = average,
+        strikeRate = strike_rate
     )
 }

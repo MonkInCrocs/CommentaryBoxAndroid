@@ -2,31 +2,43 @@ package com.example.commentarybox.presentation.ui.screens.player.details
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import android.util.Log
 
-class PlayerListViewModel : ViewModel() {
+@HiltViewModel
+class PlayerListViewModel @Inject constructor(
+    // add dependencies here if needed
+) : ViewModel() {
+    private val TAG = "PlayerListVM"
 
     private val _uiState = MutableStateFlow(PlayerListUiState())
     val uiState: StateFlow<PlayerListUiState> = _uiState.asStateFlow()
 
     init {
+        Log.d(TAG, "ViewModel created")
         loadPlayers()
     }
 
     private fun loadPlayers() {
         viewModelScope.launch {
+            Log.d(TAG, "loadPlayers() called")
+
             _uiState.update { it.copy(isLoading = true) }
 
             try {
-                // Simulate network delay
+                Log.d(TAG, "Before delay")
                 kotlinx.coroutines.delay(500)
+                Log.d(TAG, "After delay")
 
-                // Load players - Replace with actual repository call
+                Log.d(TAG, "Calling getSamplePlayers()")
                 val players = getSamplePlayers()
+                Log.d(TAG, "Players fetched: ${players.size}")
 
                 _uiState.update {
                     it.copy(
@@ -35,7 +47,11 @@ class PlayerListViewModel : ViewModel() {
                         errorMessage = null
                     )
                 }
+                Log.d(TAG, "UI State updated successfully")
+
             } catch (e: Exception) {
+                Log.e(TAG, "Crash inside loadPlayers()", e)
+
                 _uiState.update {
                     it.copy(
                         isLoading = false,

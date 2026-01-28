@@ -1,5 +1,6 @@
 package com.example.commentarybox.presentation.ui.screens.player.details
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.commentarybox.domain.models.Team
@@ -16,6 +17,12 @@ class TeamsViewModel @Inject constructor(
     private val teamRepository: TeamRepository
 ) : ViewModel() {
 
+    private val TAG = "TeamsVM"
+
+    init {
+        Log.d(TAG, "TeamsViewModel created")
+        loadTeams()
+    }
     private val _uiState = MutableStateFlow(TeamsUiState(isLoading = true))
     val uiState: StateFlow<TeamsUiState> = _uiState
 
@@ -25,11 +32,15 @@ class TeamsViewModel @Inject constructor(
 
     fun loadTeams() {
         viewModelScope.launch {
+            Log.d(TAG, "loadTeams() called")
+
             _uiState.value = _uiState.value.copy(isLoading = true)
 
             try {
                 // Fetch all teams from repository
                 val teams = teamRepository.getAllTeams()
+                Log.d(TAG, "Teams fetched from DB: ${teams.size}")
+
 
                 _uiState.value = TeamsUiState(
                     isLoading = false,
@@ -37,6 +48,7 @@ class TeamsViewModel @Inject constructor(
                     error = null
                 )
             } catch (e: Exception) {
+                Log.e(TAG, "Crash while fetching teams", e)
                 _uiState.value = TeamsUiState(
                     isLoading = false,
                     teams = emptyList(),

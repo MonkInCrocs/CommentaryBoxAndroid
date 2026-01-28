@@ -26,14 +26,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.example.commentarybox.domain.models.Player
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerListScreen(
-    viewModel: PlayerListViewModel = viewModel(),
+    viewModel: PlayerListViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit = {},
     onPlayerClick: (Player) -> Unit = {}
 ) {

@@ -1,5 +1,6 @@
 package com.example.commentarybox.presentation.ui.screens.player.details
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -33,10 +34,19 @@ fun TeamsScreen(
     onBack: () -> Unit = {},
     viewModel: TeamsViewModel = hiltViewModel()
 ) {
+    val TAG = "TeamsScreen"
+    Log.d(TAG, "TeamsScreen composed")
+
     var selectedFormat by remember { mutableStateOf("IPL") } // default tab
 
     val state = viewModel.uiState.collectAsState().value
+    Log.d(TAG, "State -> loading=${state.isLoading}, teams=${state.teams.size}, error=${state.error}")
+
     val filteredTeams = state.teams.filter { it.format == selectedFormat }
+
+
+    Log.d(TAG, "Selected format: $selectedFormat")
+    Log.d(TAG, "Filtered teams: ${filteredTeams.size}")
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = Color.Black,
