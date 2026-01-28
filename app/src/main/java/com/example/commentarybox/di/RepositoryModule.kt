@@ -1,9 +1,11 @@
 package com.example.commentarybox.di
 
+import com.example.commentarybox.data.repository.FixturesRepositoryImpl
 import com.example.commentarybox.data.repository.MatchRepositoryImpl
 import com.example.commentarybox.data.repository.RankingsRepositoryImpl
 import com.example.commentarybox.domain.repository.TeamRepository
 import com.example.commentarybox.data.repository.TeamRepositoryImpl
+import com.example.commentarybox.domain.repository.FixturesRepository
 import com.example.commentarybox.domain.repository.MatchRepository
 import com.example.commentarybox.domain.repository.RankingsRepository
 import dagger.Binds
@@ -30,5 +32,9 @@ abstract class RepositoryModule {
     abstract fun bindRankingsRepository(
         impl: RankingsRepositoryImpl
     ): RankingsRepository
-
+    @Binds
+    @Singleton
+    abstract fun bindFixturesRepository(
+        impl: FixturesRepositoryImpl
+    ): FixturesRepository
 }

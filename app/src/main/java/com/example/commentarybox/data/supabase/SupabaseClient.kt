@@ -1,13 +1,25 @@
 package com.example.commentarybox.data.supabase
 
+import com.example.commentarybox.BuildConfig
+import io.github.jan.supabase.annotations.SupabaseInternal
+import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 
 object SupabaseClient {
+    @OptIn(SupabaseInternal::class)
     val client = createSupabaseClient(
-        supabaseUrl = "https://vgcfmpmgfcdtorxcwbrv.supabase.co/",
-        supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZnY2ZtcG1nZmNkdG9yeGN3YnJ2Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2NzYxNzI2MCwiZXhwIjoyMDgzMTkzMjYwfQ.aEAKKUderbddUy5UkoFwRQ_o8xDtuT-qBe_WALq1imI"
+        supabaseUrl = BuildConfig.SUPABASE_URL,
+        supabaseKey = BuildConfig.SUPABASE_ANON_KEY
     ) {
         install(Postgrest)
+        install(Auth)
+        httpConfig {
+            install(io.ktor.client.plugins.HttpTimeout) {
+                requestTimeoutMillis = 30_000
+                connectTimeoutMillis = 30_000
+                socketTimeoutMillis = 30_000
+            }
+        }
     }
 }

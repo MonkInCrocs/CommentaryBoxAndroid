@@ -49,3 +49,4 @@ class MatchRepositoryImpl @Inject constructor(
         return dto.toDomain(dto.localteam, dto.visitorteam)
     }
 }
+

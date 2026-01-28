@@ -6,6 +6,8 @@ import com.example.commentarybox.data.remote.dto.BattingDto
 import com.example.commentarybox.data.remote.dto.BowlingDto
 import com.example.commentarybox.data.remote.dto.MatchDto
 import com.example.commentarybox.data.remote.dto.TeamDto
+import com.example.commentarybox.data.supabase.FixtureSupabaseDto
+import com.example.commentarybox.data.supabase.SupabaseTeam
 import com.example.commentarybox.domain.models.Ball
 import com.example.commentarybox.domain.models.Batsman
 import com.example.commentarybox.domain.models.Batter
@@ -18,6 +20,52 @@ import com.example.commentarybox.domain.models.Match
 import com.example.commentarybox.domain.models.PlayingSquad
 import com.example.commentarybox.domain.models.Scorecard
 import com.example.commentarybox.domain.models.Team
+
+fun FixtureSupabaseDto.toDomain(): Match {
+    return Match(
+        matchId = id.toInt(),
+        teamA = null,
+        teamB = null,
+        teamAId = localteam_id?.toInt() ?: -1,
+        teamBId = visitorteam_id?.toInt() ?: -1,
+
+        scoreA = localteam_dl_score?.let {
+            "${it}/${localteam_dl_wickets ?: 0}"
+        },
+        oversA = localteam_dl_overs?.toString(),
+
+        scoreB = visitorteam_dl_score?.let {
+            "${it}/${visitorteam_dl_wickets ?: 0}"
+        },
+        oversB = visitorteam_dl_overs?.toString(),
+
+        isLive = live == true,
+        isUpcoming = status == "NS",
+
+        startTime = starting_at ?: "",
+        date = starting_at?.substringBefore("T"),
+
+        venueName = null,
+        venueCity = null,
+
+        battingTeamId = null,
+        battingScore = null,
+        battingWickets = null,
+        battingOvers = null,
+
+        playingSquads = emptyList(),
+        liveData = null,
+        scorecard = null,
+
+        teamALogo = "",
+        teamBLogo = "",
+        teamAShort = "",
+        teamBShort = "",
+        note = note,
+        startTimeMillis = null,
+        endTimeMillis = null
+    )
+}
 
 fun MatchDto.toDomain(
     localTeam: TeamDto?,

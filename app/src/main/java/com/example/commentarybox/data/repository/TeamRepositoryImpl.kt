@@ -30,6 +30,16 @@ class TeamRepositoryImpl @Inject constructor() : TeamRepository {
             .toDomain()
     }
 
+    override suspend fun getTeamById(teamId: Int): Team {
+        return SupabaseClient.client
+            .from("teams")
+            .select {
+                filter { eq("teamid", teamId) }
+            }
+            .decodeSingle<SupabaseTeam>()
+            .toDomain()
+    }
+
     override suspend fun getTeamPlayers(teamId: Int): List<Player> {
         return SupabaseClient.client
             .from("players")

@@ -24,6 +24,16 @@ android {
             "SPORTSMONKS_API_KEY",
             "\"${project.properties["SPORTSMONKS_API_KEY"]}\""
         )
+        buildConfigField(
+            "String",
+            "SUPABASE_URL",
+            "\"${property("SUPABASE_URL")}\""
+        )
+        buildConfigField(
+            "String",
+            "SUPABASE_ANON_KEY",
+            "\"${property("SUPABASE_ANON_KEY")}\""
+        )
     }
 
     buildTypes {
@@ -101,13 +111,18 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     implementation(libs.androidx.navigation.compose)
     implementation("androidx.compose.foundation:foundation:1.6.0")
-    // Supabase Kotlin Client (official)
-    implementation("io.github.jan-tennert.supabase:postgrest-kt:2.2.0")
-    implementation("io.github.jan-tennert.supabase:auth-kt:2.2.0")
-    implementation("io.github.jan-tennert.supabase:realtime-kt:2.2.0")
 
     // Ktor (used internally by Supabase)
-    implementation("io.ktor:ktor-client-okhttp:2.3.7")
+    implementation(libs.ktor.client.okhttp)
+    implementation(libs.ktor.client.core)
+
+    // 🔴 REQUIRED (this fixes the crash)
+    implementation(libs.ktor.client.content.negotiation)
+    implementation(libs.ktor.client.logging)
+
+    // Serialization
+    implementation(libs.ktor.client.json)
+    implementation(libs.ktor.serialization.kotlinx.json)
     
     // Google Sign In
     implementation("com.google.android.gms:play-services-auth:21.0.0")
