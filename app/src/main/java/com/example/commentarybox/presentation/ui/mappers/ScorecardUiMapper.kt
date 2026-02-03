@@ -3,7 +3,7 @@ package com.example.commentarybox.presentation.ui.mappers
 import com.example.commentarybox.domain.models.*
 import com.example.commentarybox.presentation.ui.screens.matchdetails.*
 
-fun Scorecard.toUi(): ScorecardUi =
+fun Scorecard.toScorecardUi(): ScorecardUi =
     ScorecardUi(
         innings = innings.map { it.toUi() }
     )
@@ -15,10 +15,16 @@ fun InningsScorecard.toUi(): InningsScorecardUi =
         batting = batting.toUi(),
         bowling = bowling.toUi(),
         partnerships = partnerships.map {
-            PartnershipUi(it.players, it.runs)
+            PartnershipUi(
+                players = it.players,
+                runs = it.runs
+            )
         },
         fallOfWickets = fallOfWickets.map {
-            FallOfWicketUi(it.score, it.batsman)
+            FallOfWicketUi(
+                score = it.score,
+                batsman = it.batsman
+            )
         }
     )
 

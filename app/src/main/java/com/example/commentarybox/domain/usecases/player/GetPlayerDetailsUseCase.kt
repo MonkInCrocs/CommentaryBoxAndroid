@@ -7,7 +7,7 @@ import javax.inject.Inject
 class GetPlayerDetailsUseCase @Inject constructor(
     private val playerRepository: PlayerRepository
 ) {
-    suspend operator fun invoke(playerId: String): Player {
+    suspend operator fun invoke(playerId: Int): Player? {
         return playerRepository.getPlayerById(playerId)
     }
 }

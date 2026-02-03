@@ -6,8 +6,10 @@ import io.github.jan.supabase.postgrest.query.Order
 import javax.inject.Inject
 
 class FixturesSupabaseDataSource @Inject constructor() {
-    suspend fun getRecentFixtures(limit: Int = 30):
-            List<FixtureSupabaseDto> {
+
+    suspend fun getRecentFixtures(
+        limit: Int = 30
+    ): List<FixtureSupabaseDto> {
         return SupabaseClient.client
             .from("fixtures")
             .select(columns = Columns.list("live", "status")) {
@@ -15,13 +17,13 @@ class FixturesSupabaseDataSource @Inject constructor() {
                     eq("live", false)
                     isIn("status", listOf("Finished", "Completed"))
                 }
-                order("starting_at",Order.DESCENDING)
+                order("starting_at", Order.DESCENDING)
                 limit(limit.toLong())
             }
             .decodeList()
     }
-    suspend fun getLiveFixtures():
-            List<FixtureSupabaseDto> {
+
+    suspend fun getLiveFixtures(): List<FixtureSupabaseDto> {
         return SupabaseClient.client
             .from("livescores")
             .select {
@@ -29,8 +31,8 @@ class FixturesSupabaseDataSource @Inject constructor() {
             }
             .decodeList()
     }
-    suspend fun getUpcomingFixtures():
-            List<FixtureSupabaseDto> {
+
+    suspend fun getUpcomingFixtures(): List<FixtureSupabaseDto> {
         return SupabaseClient.client
             .from("fixtures")
             .select {

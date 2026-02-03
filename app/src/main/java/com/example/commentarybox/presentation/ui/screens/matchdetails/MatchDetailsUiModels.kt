@@ -6,33 +6,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.json.JsonObject
 
-@Serializable
-data class Match(
-    @SerialName("matchid")
-    val matchId: Int,
-    @SerialName("tournamentid")
-    val tournamentId: Int?,
-    val datetime: String?,
-    @SerialName("venueid")
-    val venueId: Int?,
-    @SerialName("matchtype")
-    val matchType: String?,
-    @SerialName("tosswinnerteamid")
-    val tossWinnerTeamId: Int?,
-    @SerialName("tossdecision")
-    val tossDecision: String?,
-    val result: String?,
-    @SerialName("playerofmatchid")
-    val playerOfMatchId: Int?,
-    val officials: JsonObject?, // for jsonb type
-    @SerialName("playing11team1")
-    val playing11Team1: JsonObject?,
-    @SerialName("playing11team2")
-    val playing11Team2: JsonObject?,
-    @SerialName("winnerteamid")
-    val winnerTeamId: Int?
-)
-
 enum class MatchTab(val displayName: String) {
     INFO("INFO"),
     LIVE("LIVE"),
@@ -44,16 +17,16 @@ enum class MatchTab(val displayName: String) {
 /* ---------- Screen State ---------- */
 
 data class MatchDetailsUiState(
-    val isLoading: Boolean = false,
     val matchId: Int,
     val header: MatchHeaderUi,
     val hero: ScoreHeroUi,
     val tabs: List<MatchTab>,
     val selectedTab: MatchTab,
     val info: MatchInfoUi,
-    val scorecard: ScorecardUi?,
-    val commentary: List<CommentaryBallUi>,
-    val live: LiveMatchUi?
+    val scorecard: ScorecardUi? = null,
+    val commentary: List<CommentaryBallUi> = emptyList(),
+    val live: LiveMatchUi? = null,
+    val isLoading: Boolean = false
 )
 
 /* ---------- Header ---------- */

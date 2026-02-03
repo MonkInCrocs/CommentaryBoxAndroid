@@ -1,15 +1,16 @@
 package com.example.commentarybox.data.mapper
 
-import com.example.commentarybox.data.remote.dto.TeamDto
+import com.example.commentarybox.data.supabase.SupabaseTeam
 import com.example.commentarybox.domain.models.Team
 
-fun TeamDto.toDomain(): Team {
+fun SupabaseTeam.toDomain(): Team {
     return Team(
         id = id,
         name = name,
-        teamType = teamType,
+        shortName = teamCode,
         logoUrl = logo,
         country = country,
-        homeCity = homeCity
+        homeCity = homeCity,
+        isNationalTeam = isNationalTeam
     )
 }

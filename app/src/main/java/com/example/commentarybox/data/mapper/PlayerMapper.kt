@@ -1,9 +1,9 @@
 package com.example.commentarybox.data.mapper
 
-import com.example.commentarybox.data.remote.dto.PlayerDto
+import com.example.commentarybox.data.supabase.SupabasePlayer
 import com.example.commentarybox.domain.models.Player
 
-fun PlayerDto.toDomain(): Player {
+fun SupabasePlayer.toDomain(): Player {
     return Player(
         id = id,
         name = name,

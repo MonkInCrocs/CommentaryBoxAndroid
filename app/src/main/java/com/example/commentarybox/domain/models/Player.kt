@@ -2,11 +2,16 @@ package com.example.commentarybox.domain.models
 
 import java.util.UUID
 
+data class Squad(
+    val teamName: String?,
+    val players: List<Player>
+)
+
 data class Player(
-    val id: UUID,
+    val id: Int,
     val name: String,
-    val nationalTeamId: UUID?,
-    val iplTeamId: UUID?,
+    val nationalTeamId: Int?,
+    val iplTeamId: Int?,
     val role: String?,
     val battingStyle: String?,
     val bowlingStyle: String?,

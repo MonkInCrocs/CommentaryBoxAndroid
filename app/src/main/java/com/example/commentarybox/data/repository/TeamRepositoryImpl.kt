@@ -1,8 +1,8 @@
 package com.example.commentarybox.data.repository
 
 import com.example.commentarybox.data.mapper.toDomain
-import com.example.commentarybox.data.remote.dto.PlayerDto
 import com.example.commentarybox.data.supabase.SupabaseClient
+import com.example.commentarybox.data.supabase.SupabasePlayer
 import com.example.commentarybox.data.supabase.SupabaseTeam
 import com.example.commentarybox.domain.models.Player
 import com.example.commentarybox.domain.models.Team
@@ -20,21 +20,11 @@ class TeamRepositoryImpl @Inject constructor() : TeamRepository {
             .map { it.toDomain() }
     }
 
-    override suspend fun getTeam(teamId: Int): Team {
-        return SupabaseClient.client
-            .from("teams")
-            .select {
-                filter { eq("teamid", teamId) }
-            }
-            .decodeSingle<SupabaseTeam>()
-            .toDomain()
-    }
-
     override suspend fun getTeamById(teamId: Int): Team {
         return SupabaseClient.client
             .from("teams")
             .select {
-                filter { eq("teamid", teamId) }
+                filter { eq("id", teamId) }
             }
             .decodeSingle<SupabaseTeam>()
             .toDomain()
@@ -44,9 +34,9 @@ class TeamRepositoryImpl @Inject constructor() : TeamRepository {
         return SupabaseClient.client
             .from("players")
             .select {
-                filter { eq("team_id", teamId) } // if exists
+                filter { eq("team_id", teamId) }
             }
-            .decodeList<PlayerDto>()
+            .decodeList<SupabasePlayer>()
             .map { it.toDomain() }
     }
 }
