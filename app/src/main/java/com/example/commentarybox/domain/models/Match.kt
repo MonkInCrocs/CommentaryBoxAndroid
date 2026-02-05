@@ -1,21 +1,21 @@
 package com.example.commentarybox.domain.models
 
 data class Match(
-    val matchId: String,           // UUID from DB
-    val teamAId: String?,          // UUID
-    val teamBId: String?,          // UUID
-    val teamA: Team? = null,
-    val teamB: Team? = null,
-    val matchName: String? = null,
-    val series: String? = null,
-    val venueName: String? = null,
-    val toss: String? = null,
-    val umpires: String? = null,
-    val referees: String? = null,
-    val matchType: String? = null,
-    val startTime: String? = null,
-    val isLive: Boolean = false,
-    val isUpcoming: Boolean = false
+    val matchId: String,
+    val teamAId: Int,
+    val teamBId: Int,
+    val teamA: Team?,
+    val teamB: Team?,
+    val matchName: String,
+    val series: String?,
+    val venueName: String?,
+    val toss: String?,
+    val umpires: String?,
+    val referees: String?,
+    val matchType: String?,
+    val startTime: String,
+    val isLive: Boolean,
+    val isUpcoming: Boolean
 )
 
 data class Scorecard(

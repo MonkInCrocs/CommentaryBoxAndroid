@@ -9,8 +9,8 @@ fun SupabaseMatch.toDomain(
 ): Match {
     return Match(
         matchId = id,
-        teamAId = team1Id,
-        teamBId = team2Id,
+        teamAId = team1Id ?: -1,
+        teamBId = team2Id ?: -1,
         teamA = null,
         teamB = null,
         matchName = matchName,

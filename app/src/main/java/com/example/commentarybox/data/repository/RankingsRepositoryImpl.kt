@@ -13,10 +13,17 @@ import javax.inject.Inject
 class RankingsRepositoryImpl @Inject constructor(
     private val api: RankingsApi
 ) : RankingsRepository {
+
     private val apiToken = BuildConfig.SPORTSMONKS_API_KEY
-    override suspend fun getTeamRankings(format: RankingFormat): List<TeamRanking> {
+
+    override suspend fun getTeamRankings(
+        format: RankingFormat
+    ): List<TeamRanking> {
+
         val response = api.getTeamRankings(apiToken)
-        Log.d("RANKINGS_API", "Format: ${format.apiValue}")
+
+        Log.d("RANKINGS_API", "Requested format = ${format.name}")
+
         return response.data
             .firstOrNull { it.type == format.name }
             ?.team
@@ -24,7 +31,11 @@ class RankingsRepositoryImpl @Inject constructor(
             ?.take(10)
             ?: emptyList()
     }
-    override suspend fun getPlayerRankings(format: RankingFormat): List<PlayerRanking> {
+
+    override suspend fun getPlayerRankings(
+        format: RankingFormat
+    ): List<PlayerRanking> {
+        // TODO: implement later
         return emptyList()
     }
 }

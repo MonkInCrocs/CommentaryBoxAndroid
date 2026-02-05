@@ -1,8 +1,5 @@
 package com.example.commentarybox.di
 
-import com.example.commentarybox.data.remote.MatchApi
-import com.example.commentarybox.data.remote.RankingsApi
-import com.example.commentarybox.data.remote.TeamApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -14,6 +11,7 @@ import retrofit2.Retrofit
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
+
     @Provides
     @Singleton
     fun provideRetrofit(): Retrofit {
@@ -22,16 +20,4 @@ object NetworkModule {
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }
-    @Provides
-    @Singleton
-    fun provideTeamApi(retrofit: Retrofit): TeamApi =
-        retrofit.create(TeamApi::class.java)
-    @Provides
-    @Singleton
-    fun provideMatchApi(retrofit: Retrofit): MatchApi =
-        retrofit.create(MatchApi::class.java)
-    @Provides
-    @Singleton
-    fun provideRankingsApi(retrofit: Retrofit): RankingsApi
-    { return retrofit.create(RankingsApi::class.java) }
 }

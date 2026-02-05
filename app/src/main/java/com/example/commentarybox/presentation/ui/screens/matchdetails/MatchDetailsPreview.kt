@@ -132,7 +132,7 @@ fun MatchDetailsFullPreview() {
     var previewState by remember {
         mutableStateOf(
             MatchDetailsUiState(
-                matchId = 101,
+                matchId = "101",
                 header = MatchHeaderUi(title = "IND vs AUS", isLive = true),
                 hero = ScoreHeroUi(
                     battingTeam = india,

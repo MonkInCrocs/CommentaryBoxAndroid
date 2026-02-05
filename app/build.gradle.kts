@@ -48,6 +48,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+        //naya add kara
+        isCoreLibraryDesugaringEnabled = true
     }
     kotlinOptions {
         jvmTarget = "11"
@@ -134,4 +136,5 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     // Coil for image loading
     implementation(libs.coil.compose.v250)
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
 }

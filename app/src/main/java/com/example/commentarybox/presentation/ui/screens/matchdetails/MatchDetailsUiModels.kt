@@ -17,7 +17,7 @@ enum class MatchTab(val displayName: String) {
 /* ---------- Screen State ---------- */
 
 data class MatchDetailsUiState(
-    val matchId: Int,
+    val matchId: String,
     val header: MatchHeaderUi,
     val hero: ScoreHeroUi,
     val tabs: List<MatchTab>,
