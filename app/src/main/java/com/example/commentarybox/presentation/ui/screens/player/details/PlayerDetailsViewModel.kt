@@ -28,7 +28,8 @@ class PlayerDetailsViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
             try {
-                val player = getPlayerDetailsUseCase(playerId)
+                val id = playerId.toInt()
+                val player = getPlayerDetailsUseCase(id)
                 _uiState.update {
                     it.copy(
                         player = player,

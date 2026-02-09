@@ -8,28 +8,36 @@ import com.example.commentarybox.presentation.ui.screens.home.UpcomingMatchUi
 import com.example.commentarybox.presentation.ui.screens.matchdetails.TeamUi
 import com.example.commentarybox.presentation.ui.theme.TeamThemeProvider
 
-fun Match.toLiveMatchUi(sectionType: LiveSectionItemType): LiveMatchUi {
+fun Match.toLiveMatchUi(
+    sectionType: LiveSectionItemType
+): LiveMatchUi {
     return LiveMatchUi(
-        matchId = matchId,
-        teamAName = teamA?.name ?: "",
-        teamAShort = teamAShort,
-        teamALogoKey = teamALogo,
-        teamAColor = TeamThemeProvider.teamColor(teamAShort),
-        teamBName = teamB?.name ?: "",
-        teamBShort = teamBShort,
-        teamBLogoKey = teamBLogo,
-        teamBColor = TeamThemeProvider.teamColor(teamBShort),
-        scoreA = scoreA,
-        oversA = oversA,
-        scoreB = scoreB,
-        oversB = oversB,
+        matchId = this.matchId,
+
+        teamAName = teamA?.name ?: "Team A",
+        teamAShort = teamA?.shortName ?: "",
+        teamALogoKey = teamA?.logoUrl ?: "",
+        teamAColor = TeamThemeProvider.teamColor(teamA?.shortName ?: ""),
+
+        teamBName = teamB?.name ?: "Team B",
+        teamBShort = teamB?.shortName ?: "",
+        teamBLogoKey = teamB?.logoUrl ?: "",
+        teamBColor = TeamThemeProvider.teamColor(teamB?.shortName ?: ""),
+
+        scoreA = "",
+        oversA = "",
+        scoreB = "",
+        oversB = "",
+
         requiredRuns = if (isLive) "Live" else "",
-        striker = if (isLive) "—" else "",
-        bowler = if (isLive) "—" else "",
-        statusNote = note,
+        striker = "",
+        bowler = "",
+        statusNote = matchName,
+
         startTime = startTime,
         venueName = venueName,
-        venueCity = venueCity,
+        venueCity = "",
+
         isLive = isLive,
         sectionType = sectionType,
         statusText = when (sectionType) {
@@ -41,25 +49,30 @@ fun Match.toLiveMatchUi(sectionType: LiveSectionItemType): LiveMatchUi {
 
 fun Match.toUpcomingMatchUi(): UpcomingMatchUi {
     return UpcomingMatchUi(
-        matchId = matchId,
-        teamAName = teamA?.name ?: "",
-        teamAShortName = teamAShort,
-        teamALogoKey = teamALogo,
-        teamAColor = TeamThemeProvider.teamColor(teamAShort),
-        teamBName = teamB?.name ?: "",
-        teamBShortName = teamBShort,
-        teamBLogoKey = teamBLogo,
-        teamBColor = TeamThemeProvider.teamColor(teamBShort),
+        matchId = this.matchId,
+
+        teamAName = teamA?.name ?: "Team A",
+        teamAShortName = teamA?.shortName ?: "",
+        teamALogoKey = teamA?.logoUrl ?: "",
+        teamAColor = TeamThemeProvider.teamColor(teamA?.shortName ?: ""),
+
+        teamBName = teamB?.name ?: "Team B",
+        teamBShortName = teamB?.shortName ?: "",
+        teamBLogoKey = teamB?.logoUrl ?: "",
+        teamBColor = TeamThemeProvider.teamColor(teamB?.shortName ?: ""),
+
         matchDate = startTime.substringBefore("T"),
         matchTime = startTime.substringAfter("T").substringBeforeLast(":"),
+
         venueName = venueName,
-        venueCity = venueCity
+        venueCity = ""
     )
 }
 
 fun Team.toUi(): TeamUi =
     TeamUi(
+        id = id,
         name = name,
-        shortName = shortCode,
-        logoKey = logoUrl
+        logoUrl = logoUrl,
+        teamType = if (isNationalTeam) "INTERNATIONAL" else "IPL"
     )

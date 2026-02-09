@@ -25,7 +25,7 @@ data class MatchDetailsUiState(
     val info: MatchInfoUi,
     val scorecard: ScorecardUi? = null,
     val commentary: List<CommentaryBallUi> = emptyList(),
-    val live: LiveMatchUi? = null,
+    val live: LiveMatchTabUi? = null,
     val isLoading: Boolean = false
 )
 
@@ -53,13 +53,14 @@ data class ScoreHeroUi(
 /* ---------- Teams ---------- */
 
 data class TeamUi(
+    val id: Int,
     val name: String,
-    val shortName: String,
-    val logoKey: String
+    val logoUrl: String?,
+    val teamType: String
 )
 
 /* ---------- Live Tab ---------- */
-data class LiveMatchUi(
+data class LiveMatchTabUi(
     val striker: BatterUi,
     val nonStriker: BatterUi,
     val bowler: BowlerUi,

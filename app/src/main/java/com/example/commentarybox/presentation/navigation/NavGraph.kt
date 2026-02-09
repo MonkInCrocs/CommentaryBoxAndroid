@@ -32,9 +32,9 @@ import com.example.commentarybox.presentation.ui.screens.matchdetails.MatchTab
 import com.example.commentarybox.presentation.ui.screens.rankings.RankingFormat
 import com.example.commentarybox.presentation.ui.screens.rankings.RankingsScreen
 import com.example.commentarybox.presentation.ui.screens.rankings.RankingsViewModel
+import com.example.commentarybox.presentation.ui.screens.team.details.TeamHomeScreen
 import com.example.commentarybox.presentation.ui.screens.tournaments.TournamentCategory
 import com.example.commentarybox.presentation.ui.screens.tournaments.TournamentsScreen
-import com.example.commentarybox.presentation.ui.screens.player.details.TeamsScreen
 
 /**
  * COMPLETE APP NAVIGATION GRAPH
@@ -149,11 +149,12 @@ fun AppNavGraph() {
             // ==========================================
 
             composable(Screen.TeamList.route) {
-                TeamsScreen(
-                    onTeamClick = { team ->
-                        navController.navigate(Screen.PlayerList.createRoute(team.id.toString()))
-                    },
-                    onBack = { navController.popBackStack() }
+                TeamHomeScreen(
+                    onTeamTypeSelected = { teamType ->
+                        navController.navigate(
+                            Screen.PlayerList.createRoute(teamType)
+                        )
+                    }
                 )
             }
 

@@ -242,7 +242,7 @@ fun HomeScreenPreview() {
     val previewState = HomeUiState(
         liveMatches = listOf(
             LiveMatchUi(
-            matchId = 101,
+            matchId = "101",
             teamAName = "India", teamAShort = "IND",
             teamALogoKey = "IND",
             teamAColor = TeamColors.get("IND"),
@@ -266,7 +266,7 @@ fun HomeScreenPreview() {
         ),
         upcomingMatches = listOf(
             UpcomingMatchUi(
-                matchId = 102,
+                matchId = "102",
                 teamAName = "Royal Challengers Bengaluru",
                 teamAShortName = "RCB",
                 teamALogoKey = "RCB",

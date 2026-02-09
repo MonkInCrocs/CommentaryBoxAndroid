@@ -40,7 +40,7 @@ data class MatchUiModel(
 )
 
 data class LiveMatchUi(
-    val matchId: Int,
+    val matchId: String,
     val teamAName: String,
     val teamAShort: String,
     val teamALogoKey: String,

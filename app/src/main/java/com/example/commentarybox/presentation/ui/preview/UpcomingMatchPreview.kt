@@ -9,29 +9,29 @@ import com.example.commentarybox.presentation.ui.components.cards.UpcomingMatchC
 import com.example.commentarybox.presentation.ui.screens.home.UpcomingMatchUi
 import com.example.commentarybox.presentation.ui.theme.TeamThemeProvider
 
-@Preview
-@Composable
-fun UpcomingMatchPreview() {
-    CompositionLocalProvider(
-        LocalTeamLogoResolver provides PreviewTeamLogoResolver()
-    ) {
-        UpcomingMatchCard(
-            match = UpcomingMatchUi(
-                matchId = 1,
-                teamAName = "Royal Challengers Bengaluru",
-                teamAShortName = "RCB",
-                teamALogoKey = "team_rcb",
-                teamAColor = TeamThemeProvider.teamColor("RCB"),
-                teamBName = "Mumbai Indians",
-                teamBShortName = "MI",
-                teamBLogoKey = "team_mi",
-                teamBColor = TeamThemeProvider.teamColor("MI"),
-                matchDate = "12th April",
-                matchTime = "7:30 PM",
-                venueName = "M. Chinnaswamy Stadium",
-                venueCity = "Bengaluru, India"
-            ),
-            onClick = {}
-        )
-    }
-}
+//@Preview
+//@Composable
+//fun UpcomingMatchPreview() {
+//    CompositionLocalProvider(
+//        LocalTeamLogoResolver provides PreviewTeamLogoResolver()
+//    ) {
+//        UpcomingMatchCard(
+//            match = UpcomingMatchUi(
+//                matchId = 1,
+//                teamAName = "Royal Challengers Bengaluru",
+//                teamAShortName = "RCB",
+//                teamALogoKey = "team_rcb",
+//                teamAColor = TeamThemeProvider.teamColor("RCB"),
+//                teamBName = "Mumbai Indians",
+//                teamBShortName = "MI",
+//                teamBLogoKey = "team_mi",
+//                teamBColor = TeamThemeProvider.teamColor("MI"),
+//                matchDate = "12th April",
+//                matchTime = "7:30 PM",
+//                venueName = "M. Chinnaswamy Stadium",
+//                venueCity = "Bengaluru, India"
+//            ),
+//            onClick = {}
+//        )
+//    }
+//}

@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -38,6 +39,7 @@ import com.example.commentarybox.domain.models.Player
  *     onNavigateBack = { navController.popBackStack() }
  * )
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerDetailsScreen(
     playerId: String,
@@ -46,44 +48,22 @@ fun PlayerDetailsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Fetch player data when screen opens
     LaunchedEffect(playerId) {
         if (playerId.isNotBlank()) {
             viewModel.loadPlayer(playerId)
         }
     }
 
-    PlayerDetailsScreenContent(
-        uiState = uiState,
-        onNavigateBack = onNavigateBack
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun PlayerDetailsScreenContent(
-    uiState: PlayerDetailsUiState,
-    onNavigateBack: () -> Unit = {}
-) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text(
-                            text = "Player Details",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                        uiState.player?.let {
-                            Text(
-                                text = "ID: ${it.id}",
-                                fontSize = 14.sp,
-                                color = Color.White
-                            )
-                        }
-                    }
+                    Text(
+                        text = "Player Profile",
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
@@ -100,11 +80,11 @@ fun PlayerDetailsScreenContent(
             )
         },
         containerColor = Color.Black
-    ) { paddingValues ->
+    ) { padding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(padding)
         ) {
             when {
                 uiState.isLoading -> {
@@ -113,14 +93,17 @@ fun PlayerDetailsScreenContent(
                         color = Color.White
                     )
                 }
+
                 uiState.errorMessage != null -> {
-                    ErrorMessage(
-                        message = uiState.errorMessage,
+                    Text(
+                        text = uiState.errorMessage ?: "",
+                        color = Color.White,
                         modifier = Modifier.align(Alignment.Center)
                     )
                 }
+
                 uiState.player != null -> {
-                    PlayerDetailsContent(player = uiState.player)
+                    PlayerDetailsContent(uiState.player!!)
                 }
             }
         }
@@ -128,7 +111,7 @@ fun PlayerDetailsScreenContent(
 }
 
 @Composable
-fun PlayerDetailsContent(player: Player) {
+private fun PlayerDetailsContent(player: Player) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -136,14 +119,12 @@ fun PlayerDetailsContent(player: Player) {
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.height(32.dp))
 
-        // Player Image
         AsyncImage(
-            model = player.imageUrl?.takeIf { it.isNotBlank() },
+            model = player.photo,
             contentDescription = player.name,
             modifier = Modifier
-                .size(120.dp)
+                .size(140.dp)
                 .clip(CircleShape)
                 .background(Color(0xFF2A2A2A)),
             contentScale = ContentScale.Crop
@@ -151,37 +132,30 @@ fun PlayerDetailsContent(player: Player) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Player Name
         Text(
             text = player.name,
-            fontSize = 24.sp,
+            fontSize = 26.sp,
             fontWeight = FontWeight.Bold,
             color = Color.White,
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Player Role
         Text(
-            text = player.role,
+            text = player.role ?: "—",
             fontSize = 16.sp,
-            color = Color.Gray,
-            textAlign = TextAlign.Center
+            color = Color.Gray
         )
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Player Information Card
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
                 containerColor = Color(0xFF1A1A1A)
             )
         ) {
-            Column(
-                modifier = Modifier.padding(20.dp)
-            ) {
+            Column(modifier = Modifier.padding(20.dp)) {
+
                 Text(
                     text = "Player Information",
                     fontSize = 18.sp,
@@ -191,111 +165,59 @@ fun PlayerDetailsContent(player: Player) {
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                player.countryId?.let {
-                    InfoRow("Nationality ID", it.toString())
-                    Spacer(modifier = Modifier.height(12.dp))
+                player.nationalTeamId?.let {
+                    InfoRow("National Team ID", it.toString())
                 }
 
                 player.battingStyle?.let {
-                    InfoRow("Batting Style", it)
                     Spacer(modifier = Modifier.height(12.dp))
+                    InfoRow("Batting Style", it)
                 }
 
                 player.bowlingStyle?.let {
+                    Spacer(modifier = Modifier.height(12.dp))
                     InfoRow("Bowling Style", it)
                 }
-            }
-        }
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Career Stats Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = Color(0xFF1A1A1A)
-            )
-        ) {
-            Column(
-                modifier = Modifier.padding(20.dp)
-            ) {
-                Text(
-                    text = "Career Stats",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-//                    StatItem("Matches", player.matchesPlayed.toString())
-//                    StatItem("Runs", player.runs.toString())
-//                    StatItem("Wickets", player.wickets.toString())
+                player.jerseyNumber?.let {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    InfoRow("Jersey Number", it.toString())
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(24.dp))
     }
 }
 
 @Composable
-fun InfoRow(label: String, value: String) {
+private fun InfoRow(label: String, value: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
-            text = label,
-            fontSize = 14.sp,
-            color = Color.Gray
-        )
-        Text(
-            text = value,
-            fontSize = 14.sp,
-            color = Color.White,
-            fontWeight = FontWeight.Medium
-        )
+        Text(text = label, color = Color.Gray)
+        Text(text = value, color = Color.White, fontWeight = FontWeight.Medium)
     }
 }
 
+@Preview(showBackground = true, backgroundColor = 0xFF000000)
 @Composable
-fun StatItem(label: String, value: String) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = value,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.White
+fun PlayerDetailsContentPreview() {
+    PlayerDetailsContent(
+        player = Player(
+            id = 7,
+            name = "MS Dhoni",
+            nationalTeamId = 91,
+            iplTeamId = null,
+            role = "Wicket Keeper",
+            battingStyle = "Right-hand bat",
+            bowlingStyle = "Right-arm medium",
+            jerseyNumber = 7,
+            photo = "",
+            injuryStatus = null,
+            matchesPlayed = 350,
+            wickets = null,
+            average = 50.2,
+            strikeRate = 135.4
         )
-        Text(
-            text = label,
-            fontSize = 12.sp,
-            color = Color.Gray
-        )
-    }
-}
-
-@Composable
-fun ErrorMessage(
-    message: String,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier.padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = message,
-            fontSize = 16.sp,
-            color = Color.White,
-            textAlign = TextAlign.Center
-        )
-    }
+    )
 }

@@ -5,7 +5,7 @@ import kotlinx.serialization.SerialName
 
 @Serializable
 data class SupabaseTeam(
-    val id: String,
+    val id: Int,
     val name: String,
     @SerialName("team_code")
     val teamCode: String,

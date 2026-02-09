@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun MatchLiveTab(
-    live: LiveMatchUi?,
+    live: LiveMatchTabUi?,
     isLoading: Boolean
 ) {
     if (isLoading) {

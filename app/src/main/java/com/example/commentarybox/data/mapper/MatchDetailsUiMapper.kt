@@ -33,9 +33,10 @@ fun Match.toMatchDetailsUi(): MatchDetailsUiState {
         // ---------- HERO (NO SCORE YET) ----------
         hero = ScoreHeroUi(
             battingTeam = TeamUi(
+                id = teamA?.id ?: 0,
                 name = teamA?.name ?: "",
-                shortName = teamA?.shortName ?: "",
-                logoKey = teamA?.logoUrl ?: ""
+                logoUrl = teamA?.logoUrl,
+                teamType = if (teamA?.isNationalTeam == true) "NATIONAL" else "CLUB"
             ),
             score = null,
             overs = null,

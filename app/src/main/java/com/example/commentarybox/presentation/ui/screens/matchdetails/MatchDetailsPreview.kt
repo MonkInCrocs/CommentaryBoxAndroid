@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.commentarybox.presentation.ui.theme.CommentaryBoxTheme
 
-private val previewLiveUi = LiveMatchUi(
+private val previewLiveUi = LiveMatchTabUi(
     striker = BatterUi(
         name = "Virat Kohli",
         runs = 82,

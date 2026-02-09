@@ -30,32 +30,37 @@ class FavoriteTeamViewModel @Inject constructor(
     init {
         loadFavoriteTeam()
     }
+
     fun loadFavoriteTeam(teamId: Int = 1001) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
 
             try {
-                //  Use all Use Cases
+                // 1️⃣ Fetch domain data
                 val team = getTeamUseCase(teamId)
                 val players = getTeamPlayersUseCase(teamId)
-                val upcomingMatches = getUpcomingMatchesUseCase()
-                val previousMatches = getPreviousMatchesUseCase()
 
+                val upcomingMatches = getUpcomingMatchesUseCase()
+                    .filter { it.teamAId == teamId || it.teamBId == teamId }
+
+                val previousMatches = getPreviousMatchesUseCase()
+                    .filter { it.teamAId == teamId || it.teamBId == teamId }
+
+                // 2️⃣ Map to UI model
                 val teamUi = team.toTeamUi(
-//                    players = players,
-//                    upcomingMatches = upcomingMatches.filter {
-//                        it.teamAId == teamId || it.teamBId == teamId
-//                    },
-//                    previousMatches = previousMatches.filter {
-//                        it.teamAId == teamId || it.teamBId == teamId
-//                    }
+                    players = players,
+                    upcomingMatches = upcomingMatches,
+                    previousMatches = previousMatches
                 )
+
+                // 3️⃣ Update UI state
                 _uiState.update {
                     it.copy(
                         team = teamUi,
                         isLoading = false
                     )
                 }
+
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(

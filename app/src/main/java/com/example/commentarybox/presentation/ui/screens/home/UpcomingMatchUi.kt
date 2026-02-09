@@ -3,7 +3,7 @@ package com.example.commentarybox.presentation.ui.screens.home
 import androidx.compose.ui.graphics.Color
 
 data class UpcomingMatchUi(
-    val matchId: Int,
+    val matchId: String,
 
     val teamAName: String,
     val teamAShortName: String,
