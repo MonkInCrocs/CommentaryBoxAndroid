@@ -1,11 +1,12 @@
 package com.example.commentarybox.domain.models
 
-data class Venue (
+data class Venue(
     val id: Int,
-    val country_id: Int,
     val name: String,
     val city: String,
-    val image_path: String,
-    val capacity: Int,
-    val floodlight: Boolean
+    val capacity: Int?,
+    val famousMatches: String?,
+    val country: String?,
+    val description: String?,
+    val imageUrl: String?
 )

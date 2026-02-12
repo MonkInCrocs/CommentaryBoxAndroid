@@ -155,7 +155,7 @@ private fun ScoreHeroCard(hero: ScoreHeroUi) {
                     contentAlignment = Alignment.Center
                 ) {
                     AsyncImage(
-                        model = hero.battingTeam.logoKey,
+                        model = hero.battingTeam.logoUrl,
                         contentDescription = "Team Logo",
                         modifier = Modifier.size(24.dp)
                     )
@@ -163,7 +163,7 @@ private fun ScoreHeroCard(hero: ScoreHeroUi) {
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = hero.battingTeam.shortName,
+                        text = hero.battingTeam.name,
                         color = Color.White,
                         fontSize = 36.sp,
                         style = MaterialTheme.typography.titleLarge

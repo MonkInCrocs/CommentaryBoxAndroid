@@ -19,13 +19,13 @@ object SupabaseClient {
     // Fetch all matches
     suspend fun getMatches(): List<SupabaseMatch> {
         return client
-            .from("matches")
+            .from("live_matches")
             .select()
             .decodeList()
     }
 
     // Fetch single match by ID
-    suspend fun getMatchById(matchId: String): SupabaseMatch? {
+    suspend fun getMatchById(matchId: Int): SupabaseMatch? {
         return client
             .from("matches")
             .select {
@@ -36,4 +36,34 @@ object SupabaseClient {
             .decodeList<SupabaseMatch>()
             .firstOrNull()
     }
+
+    // get one
+    suspend fun getVenueById(id: Int): SupabaseVenue? {
+        return client
+            .from("venues")
+            .select {
+                filter { eq("id", id) }
+            }
+            .decodeList<SupabaseVenue>()
+            .firstOrNull()
+    }
+
+    // get many
+    suspend fun getVenuesByIds(ids: List<Int>): List<SupabaseVenue> {
+        return client
+            .from("venues")
+            .select {
+                filter { isIn("id", ids) }
+            }
+            .decodeList()
+    }
+
+    // get all
+    suspend fun getAllVenues(): List<SupabaseVenue> {
+        return client
+            .from("venues")
+            .select()
+            .decodeList()
+    }
+
 }

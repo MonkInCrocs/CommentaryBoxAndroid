@@ -9,20 +9,18 @@ enum class LiveSectionItemType {
 
 data class MatchSummary(
     val id: String,
-    val teamA: TeamMini,
-    val teamB: TeamMini,
-    val scoreA: String?,
-    val oversA: String?,
-    val scoreB: String?,
-    val oversB: String?,
-    val requiredRuns: String?,
-    val striker: String?,
-    val bowler: String?,
-    val startTime: String?,
+    val matchName: String,
+    val series: String?,
+    val teamA: TeamMini?,
+    val teamB: TeamMini?,
     val venueName: String?,
-    val venueCity: String?,
-    val isLive: Boolean
+    val umpires: String?,
+    val referees: String?,
+    val startTime: String,
+    val isLive: Boolean,
+    val isUpcoming: Boolean
 )
+
 
 data class MatchUiModel(
     val matchTitle: String,
@@ -40,7 +38,7 @@ data class MatchUiModel(
 )
 
 data class LiveMatchUi(
-    val matchId: String,
+    val matchId: Int,
     val teamAName: String,
     val teamAShort: String,
     val teamALogoKey: String,

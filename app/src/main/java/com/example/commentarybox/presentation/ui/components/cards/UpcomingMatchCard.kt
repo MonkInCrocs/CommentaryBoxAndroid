@@ -96,7 +96,7 @@ fun UpcomingMatchCard(
                 )
                 Spacer(Modifier.width(6.dp))
                     Text(
-                        text = "${match.venueName}, ${match.venueCity}",
+                        text = "${match.venueName}",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = 0.85f)
                     )
@@ -111,7 +111,7 @@ fun UpcomingMatchCard(
 @Composable
 fun TeamBadge(
     modifier: Modifier = Modifier,
-    url: String,
+    url: String?,
     fullName: String
 ) {
     Column(

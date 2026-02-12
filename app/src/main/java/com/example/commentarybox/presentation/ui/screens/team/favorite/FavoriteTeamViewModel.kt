@@ -47,7 +47,7 @@ class FavoriteTeamViewModel @Inject constructor(
                     .filter { it.teamAId == teamId || it.teamBId == teamId }
 
                 // 2️⃣ Map to UI model
-                val teamUi = team.toTeamUi(
+                val teamUi = team?.toTeamUi(
                     players = players,
                     upcomingMatches = upcomingMatches,
                     previousMatches = previousMatches

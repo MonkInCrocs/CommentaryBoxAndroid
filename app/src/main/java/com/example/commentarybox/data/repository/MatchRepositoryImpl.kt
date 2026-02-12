@@ -7,29 +7,45 @@ import com.example.commentarybox.domain.repository.MatchRepository
 import javax.inject.Inject
 import android.util.Log
 import com.example.commentarybox.data.mapper.toDomain
+import com.example.commentarybox.domain.repository.VenueRepository
 
 class MatchRepositoryImpl @Inject constructor(
-    private val supabaseClient: SupabaseClient
+    private val supabaseClient: SupabaseClient,
+    private val venueRepository: VenueRepository
 ) : MatchRepository {
 
     override suspend fun getLiveMatches(): List<Match> {
         val matches: List<SupabaseMatch> = supabaseClient.getMatches() // Add filters if needed
         Log.d("DB_REPO", "Live matches fetched: ${matches.size}")
-        return matches.map { it.toDomain(isLive = true) }
+        val venueIds = matches.mapNotNull { it.venue }.distinct()
+        val venues = venueRepository.getVenuesByIds(venueIds)
+        val venueMap = venues.associateBy { it.id }
+        return matches.map { it.toDomain(venue = venueMap[it.venue], isLive = true) }
     }
 
     override suspend fun getUpcomingMatches(): List<Match> {
         val matches: List<SupabaseMatch> = supabaseClient.getMatches() // Filter by future startTime if needed
-        return matches.map { it.toDomain(isUpcoming = true) }
+
+        val venueIds = matches.mapNotNull { it.venue }.distinct()
+        val venues = venueRepository.getVenuesByIds(venueIds)
+        val venueMap = venues.associateBy { it.id }
+
+        return matches.map { it.toDomain(venue = venueMap[it.venue], isUpcoming = true) }
     }
 
     override suspend fun getPreviousMatches(): List<Match> {
         val matches: List<SupabaseMatch> = supabaseClient.getMatches() // Filter by past startTime if needed
-        return matches.map { it.toDomain() }
+
+        val venueIds = matches.mapNotNull { it.venue }.distinct()
+        val venues = venueRepository.getVenuesByIds(venueIds)
+        val venueMap = venues.associateBy { it.id }
+
+        return matches.map { it.toDomain(venue = venueMap[it.venue]) }
     }
 
-    override suspend fun getMatchDetails(matchId: String): Match? {
+    override suspend fun getMatchDetails(matchId: Int): Match? {
         val match: SupabaseMatch? = supabaseClient.getMatchById(matchId)
-        return match?.toDomain()
+        val venue = match?.venue?.let { venueRepository.getVenueById(it) }
+        return match?.toDomain(venue = venue)
     }
 }

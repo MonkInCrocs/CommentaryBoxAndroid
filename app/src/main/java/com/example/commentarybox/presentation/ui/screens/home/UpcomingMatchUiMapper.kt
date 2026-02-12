@@ -5,21 +5,27 @@ import com.example.commentarybox.presentation.ui.screens.home.UpcomingMatchUi
 import com.example.commentarybox.presentation.ui.theme.TeamThemeProvider
 
 fun Match.toUpcomingMatchUi(): UpcomingMatchUi {
+    val teamAShort = teamA?.shortName.orEmpty()
+    val teamBShort = teamB?.shortName.orEmpty()
+
     return UpcomingMatchUi(
         matchId = matchId,
-        teamAName = teamAShort,
+
+        teamAName = teamA?.name.orEmpty(),
         teamAShortName = teamAShort,
-        teamALogoKey = teamALogo,
+        teamALogoKey = teamA?.logoUrl,
         teamAColor = TeamThemeProvider.teamColor(teamAShort),
 
-        teamBName = teamBShort,
+        teamBName = teamB?.name.orEmpty(),
         teamBShortName = teamBShort,
-        teamBLogoKey = teamBLogo,
+        teamBLogoKey = teamB?.logoUrl,
         teamBColor = TeamThemeProvider.teamColor(teamBShort),
 
-        matchDate = startTime ?: "",
-        matchTime = startTime ?: "",
-        venueName = venueName,
-        venueCity = venueCity
+        // since startTime is single field in domain
+        matchDate = startTime,
+        matchTime = startTime,
+
+        venueName = venueName
     )
 }
+

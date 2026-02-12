@@ -49,14 +49,16 @@ private val previewLiveUi = LiveMatchTabUi(
 @Composable
 fun MatchDetailsFullPreview() {
     val india = TeamUi(
+        id = 1001,
         name = "India",
-        shortName = "IND",
-        logoKey = "IND"
+        teamType = "International",
+        logoUrl = "IND"
     )
     val australia = TeamUi(
+        id = 1002,
         name = "Australia",
-        shortName = "AUS",
-        logoKey = "AUS"
+        teamType = "International",
+        logoUrl = "AUS"
     )
     val firstInnings = InningsScorecardUi(
         team = india,
@@ -132,7 +134,7 @@ fun MatchDetailsFullPreview() {
     var previewState by remember {
         mutableStateOf(
             MatchDetailsUiState(
-                matchId = "101",
+                matchId = 101,
                 header = MatchHeaderUi(title = "IND vs AUS", isLive = true),
                 hero = ScoreHeroUi(
                     battingTeam = india,

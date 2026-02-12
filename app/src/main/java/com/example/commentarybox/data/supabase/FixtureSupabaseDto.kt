@@ -1,23 +1,25 @@
 package com.example.commentarybox.data.supabase
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerialName
 
 @Serializable
 data class FixtureSupabaseDto(
-    val id: Long,
-    val league_id: Long?,
-    val season_id: Long?,
-    val localteam_id: Long?,
-    val visitorteam_id: Long?,
-    val starting_at: String?,
-    val match_type: String?,
-    val live: Boolean?,
-    val status: String?,
-    val note: String?,
-    val localteam_dl_score: Int?,
-    val localteam_dl_overs: Double?,
-    val localteam_dl_wickets: Int?,
-    val visitorteam_dl_score: Int?,
-    val visitorteam_dl_overs: Double?,
-    val visitorteam_dl_wickets: Int?
+
+    @SerialName("match_id")
+    val matchId: Int? = null,
+
+    @SerialName("team1_id")
+    val team1Id: Int? = null,
+
+    @SerialName("team2_id")
+    val team2Id: Int? = null,
+
+    @SerialName("start_time")
+    val startTime: String? = null,
+
+    val status: String? = null,
+
+    @SerialName("match_type")
+    val matchType: String? = null
 )

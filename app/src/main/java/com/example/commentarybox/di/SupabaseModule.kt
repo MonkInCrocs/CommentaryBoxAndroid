@@ -17,6 +17,12 @@ object SupabaseModule {
 
     @Provides
     @Singleton
+    fun provideSupabaseWrapper(): com.example.commentarybox.data.supabase.SupabaseClient {
+        return com.example.commentarybox.data.supabase.SupabaseClient
+    }
+
+    @Provides
+    @Singleton
     fun provideSupabaseClient(): SupabaseClient {
         return createSupabaseClient(
             supabaseUrl = SUPABASE_URL,

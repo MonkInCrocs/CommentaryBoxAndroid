@@ -7,26 +7,31 @@ fun FixtureSupabaseDto.toDomain(
     isLive: Boolean = false,
     isUpcoming: Boolean = false
 ): Match {
-    return Match(
-        matchId = id.toString(),
 
-        teamAId = localteam_id?.toInt() ?: -1,
-        teamBId = visitorteam_id?.toInt() ?: -1,
+    val safeMatchId = matchId ?: -1
+    val safeTeamAId = team1Id ?: -1
+    val safeTeamBId = team2Id ?: -1
+
+    return Match(
+        matchId = safeMatchId,
+
+        teamAId = safeTeamAId,
+        teamBId = safeTeamBId,
 
         teamA = null,
         teamB = null,
 
-        matchName = note ?: "Match",
+        matchName = "Match $safeMatchId",
+
         series = null,
         venueName = null,
         toss = null,
         umpires = null,
         referees = null,
 
-        matchType = match_type,
+        matchType = matchType,
 
-        // String? -> String
-        startTime = starting_at ?: "",
+        startTime = startTime ?: "",
 
         isLive = isLive,
         isUpcoming = isUpcoming

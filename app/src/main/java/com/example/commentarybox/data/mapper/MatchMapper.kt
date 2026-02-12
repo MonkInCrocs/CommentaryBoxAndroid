@@ -2,25 +2,29 @@ package com.example.commentarybox.data.mapper
 
 import com.example.commentarybox.data.supabase.SupabaseMatch
 import com.example.commentarybox.domain.models.Match
+import com.example.commentarybox.domain.models.Venue
 
 fun SupabaseMatch.toDomain(
+    venue: Venue?,
     isLive: Boolean = false,
     isUpcoming: Boolean = false
 ): Match {
+    val safeTeamAId = team1Id ?: -1
+    val safeTeamBId = team2Id ?: -1
     return Match(
         matchId = id,
-        teamAId = team1Id ?: -1,
-        teamBId = team2Id ?: -1,
+        teamAId = safeTeamAId,
+        teamBId = safeTeamBId,
         teamA = null,
         teamB = null,
-        matchName = matchName,
-        series = series,
-        venueName = venue,
+        matchName = "Match $id",
+        series = null,
+        venueName = venue?.name,
         toss = toss,
-        umpires = umpires,
-        referees = referees,
+        umpires = null,
+        referees = null,
         matchType = matchType,
-        startTime = startTime,
+        startTime = startTime ?: "",
         isLive = isLive,
         isUpcoming = isUpcoming
     )

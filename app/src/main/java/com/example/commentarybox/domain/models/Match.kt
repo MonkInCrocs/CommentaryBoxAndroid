@@ -1,9 +1,9 @@
 package com.example.commentarybox.domain.models
 
 data class Match(
-    val matchId: String,
-    val teamAId: Int,
-    val teamBId: Int,
+    val matchId: Int,
+    val teamAId: Int?,
+    val teamBId: Int?,
     val teamA: Team?,
     val teamB: Team?,
     val matchName: String,

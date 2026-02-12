@@ -64,8 +64,7 @@ fun Match.toUpcomingMatchUi(): UpcomingMatchUi {
         matchDate = startTime.substringBefore("T"),
         matchTime = startTime.substringAfter("T").substringBeforeLast(":"),
 
-        venueName = venueName,
-        venueCity = ""
+        venueName = venueName
     )
 }
 
