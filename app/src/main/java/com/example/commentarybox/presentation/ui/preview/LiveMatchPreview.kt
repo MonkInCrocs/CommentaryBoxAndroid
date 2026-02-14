@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.commentarybox.presentation.ui.components.cards.LiveMatchCard
 import com.example.commentarybox.presentation.ui.screens.home.LiveMatchUi
+import com.example.commentarybox.presentation.ui.screens.home.LiveSectionItemType
 import com.example.commentarybox.presentation.ui.screens.home.TeamMini
 import com.example.commentarybox.presentation.ui.theme.TeamThemeProvider
 
@@ -12,13 +13,13 @@ import com.example.commentarybox.presentation.ui.theme.TeamThemeProvider
 fun LiveMatchPreview() {
     LiveMatchCard(
         match = LiveMatchUi(
-            id = "1",
-            teamA = TeamMini("India", "IND"),
+            matchId = 1,
             teamAName = "India",
+            teamAShort = "IND",
             teamALogoKey = "IND",
             teamAColor = TeamThemeProvider.teamColor("IND"),
-            teamB = TeamMini("Australia", "AUS"),
             teamBName = "Australia",
+            teamBShort = "AUS",
             teamBLogoKey = "AUS",
             teamBColor = TeamThemeProvider.teamColor("AUS"),
             scoreA = "152/3",
@@ -29,8 +30,13 @@ fun LiveMatchPreview() {
             striker = "Kohli",
             bowler = "Starc",
             startTime = "Today, 7:30 PM",
-            venue = "Mumbai",
-            isLive = true
-        )
+            venueName = "Wankhede Stadium",
+            venueCity = "Mumbai",
+            isLive = true,
+            statusText = "LIVE",
+            sectionType = LiveSectionItemType.LIVE,
+            statusNote = "India need 12 runs in 10 balls"
+        ),
+        onClick = {}
     )
 }

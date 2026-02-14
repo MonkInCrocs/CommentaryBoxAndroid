@@ -3,11 +3,11 @@ package com.example.commentarybox.presentation.ui.screens.team.favorite
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.commentarybox.domain.models.Team
 import com.example.commentarybox.domain.usecases.match.GetPreviousMatchesUseCase
-import com.example.commentarybox.domain.usecases.team.GetTeamDetailsUseCase
+import com.example.commentarybox.domain.usecases.team.GetTeamUseCase
 import com.example.commentarybox.domain.usecases.team.GetTeamPlayersUseCase
 import com.example.commentarybox.domain.usecases.match.GetUpcomingMatchesUseCase
+import com.example.commentarybox.presentation.ui.screens.team.favorite.toTeamUi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,15 +16,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-data class FavoriteTeamUiState(
-    val team: Team? = null,
-    val isLoading: Boolean = false,
-    val error: String? = null
-)
-
 @HiltViewModel
 class FavoriteTeamViewModel @Inject constructor(
-    private val getTeamDetailsUseCase: GetTeamDetailsUseCase,
+    private val getTeamUseCase: GetTeamUseCase,
     private val getTeamPlayersUseCase: GetTeamPlayersUseCase,
     private val getUpcomingMatchesUseCase: GetUpcomingMatchesUseCase,
     private val getPreviousMatchesUseCase: GetPreviousMatchesUseCase
@@ -37,27 +31,36 @@ class FavoriteTeamViewModel @Inject constructor(
         loadFavoriteTeam()
     }
 
-    fun loadFavoriteTeam(teamId: String = "csk") {
+    fun loadFavoriteTeam(teamId: Int = 1001) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
 
             try {
-                //  Use all Use Cases
-                val team = getTeamDetailsUseCase(teamId)
+                // 1️⃣ Fetch domain data
+                val team = getTeamUseCase(teamId)
                 val players = getTeamPlayersUseCase(teamId)
-                val upcomingMatches = getUpcomingMatchesUseCase()
-                val previousMatches = getPreviousMatchesUseCase()
 
+                val upcomingMatches = getUpcomingMatchesUseCase()
+                    .filter { it.teamAId == teamId || it.teamBId == teamId }
+
+                val previousMatches = getPreviousMatchesUseCase()
+                    .filter { it.teamAId == teamId || it.teamBId == teamId }
+
+                // 2️⃣ Map to UI model
+                val teamUi = team?.toTeamUi(
+                    players = players,
+                    upcomingMatches = upcomingMatches,
+                    previousMatches = previousMatches
+                )
+
+                // 3️⃣ Update UI state
                 _uiState.update {
                     it.copy(
-                        team = team.copy(
-                            players = players,
-                            upcomingMatches = upcomingMatches,
-                            previousMatches = previousMatches
-                        ),
+                        team = teamUi,
                         isLoading = false
                     )
                 }
+
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(

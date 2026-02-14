@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun MatchLiveTab(
-    live: LiveMatchUi?,
+    live: LiveMatchTabUi?,
     isLoading: Boolean
 ) {
     if (isLoading) {
@@ -234,11 +234,13 @@ fun ThisOverPill(over: ThisOverUi) {
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = it,
-                    color = Color.White,
-                    fontWeight = FontWeight.Medium
-                )
+                if (it != null) {
+                    Text(
+                        text = it,
+                        color = Color.White,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
         }
     }

@@ -4,10 +4,10 @@ import com.example.commentarybox.domain.models.Team
 import com.example.commentarybox.domain.repository.TeamRepository
 import javax.inject.Inject
 
-class GetTeamDetailsUseCase @Inject constructor(
+class GetTeamUseCase @Inject constructor(
     private val repository: TeamRepository
 ) {
-    suspend operator fun invoke(teamId: String): Team {
+    suspend operator fun invoke(teamId: Int): Team? {
         return repository.getTeamById(teamId)
     }
 }

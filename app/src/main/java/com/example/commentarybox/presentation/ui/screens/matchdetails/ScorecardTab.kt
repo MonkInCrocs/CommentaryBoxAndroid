@@ -204,23 +204,22 @@ fun BattingRow(batsman: BatsmanUi) {
     }
 }
 
-
 @Composable
 private fun BowlingTable(bowlers: List<BowlerUi>) {
     Column {
         TableHeader(
             listOf("Bowler", "O", "R", "W", "Econ"),
-            highlightIndex = 3 // Wickets column
+            highlightIndex = 3
         )
 
-        bowlers.forEach {
+        bowlers.forEach { bowler ->
             TableRow(
                 cells = listOf(
-                    it.name,
-                    it.overs,
-                    it.runs.toString(),
-                    it.wickets.toString(),
-                    it.economy
+                    bowler.name,
+                    bowler.overs,
+                    bowler.runs.toString(),
+                    bowler.wickets.toString(),
+                    bowler.economy.toString()
                 ),
                 highlightIndex = 3
             )

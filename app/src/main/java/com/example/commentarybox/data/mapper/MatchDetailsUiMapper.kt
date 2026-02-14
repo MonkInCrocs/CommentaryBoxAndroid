@@ -1,53 +1,70 @@
 package com.example.commentarybox.data.mapper
 
-import androidx.compose.ui.graphics.Color
 import com.example.commentarybox.domain.models.Match
 import com.example.commentarybox.presentation.ui.screens.matchdetails.*
+import com.example.commentarybox.presentation.ui.theme.TeamColors
 
+/*
+ DB-focused mapper
+ Only uses fields that actually exist in Supabase Match table
+ Everything else is safely nullable / placeholder
+*/
 fun Match.toMatchDetailsUi(): MatchDetailsUiState {
-    val isLiveMatch = isLive
+
+    val title = when {
+        teamA != null && teamB != null ->
+            "${teamA.name} vs ${teamB.name}"
+        matchName != null ->
+            matchName
+        else ->
+            "Match Details"
+    }
+
     return MatchDetailsUiState(
-        matchId = id,
+        isLoading = false,
+        matchId = matchId,
+
+        // ---------- HEADER ----------
         header = MatchHeaderUi(
-            title = "${teamA} vs ${teamB}",
-            isLive = isLiveMatch
+            title = title,
+            isLive = isLive
         ),
+
+        // ---------- HERO (NO SCORE YET) ----------
         hero = ScoreHeroUi(
             battingTeam = TeamUi(
-                name = teamA,
-                shortName = teamA.take(3),
-                logoKey = teamA.take(3)
+                id = teamA?.id ?: 0,
+                name = teamA?.name ?: "",
+                logoUrl = teamA?.logoUrl,
+                teamType = if (teamA?.isNationalTeam == true) "NATIONAL" else "CLUB"
             ),
-            score = scoreA,
-            overs = oversA,
+            score = null,
+            overs = null,
             runRate = null,
             requiredRate = null,
-            statusText = if (isLiveMatch) "Match in progress" else "Match completed",
-            heroColor = Color(0xFF0A3D91)
+            statusText = matchType ?: "",
+            heroColor = TeamColors.get(teamA?.shortName ?: "")
         ),
-        tabs = when {
-            isLiveMatch -> listOf(
-                MatchTab.INFO,
-                MatchTab.LIVE,
-                MatchTab.SCORECARD,
-                MatchTab.COMMENTARY
-            )
-            else -> listOf(
-                MatchTab.INFO,
-                MatchTab.SCORECARD
-            )
-        },
-        selectedTab = if (isLiveMatch) MatchTab.LIVE else MatchTab.SCORECARD,
+
+                // ---------- TABS ----------
+        tabs = listOf(
+            MatchTab.INFO
+        ),
+        selectedTab = MatchTab.INFO,
+
+        // ---------- INFO ----------
         info = MatchInfoUi(
-            venue = venue,
-            dateTime = startTime,
+            venueName = venueName,
+            venueCity = null,
+            dateTime = startTime ?: "TBD",
             umpires = emptyList(),
             squads = emptyList(),
-            toss = null
+            toss = toss
         ),
+
+        // ---------- EMPTY (DB DOESN’T HAVE THESE YET) ----------
         scorecard = null,
         commentary = emptyList(),
-        isLoading = false,
         live = null
     )
 }

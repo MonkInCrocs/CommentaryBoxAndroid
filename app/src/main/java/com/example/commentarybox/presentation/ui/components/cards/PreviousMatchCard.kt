@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -42,12 +41,12 @@ fun PreviousMatchCard(
         ) {
 
             // ============== TEAM A ==============
-            TeamColumn(
-                logo = match.teamALogo,
-                shortName = match.teamAShort,
-                score = match.scoreA,
-                overs = match.oversA,
-                modifier = Modifier.weight(1f)  // Takes 1/3 of width
+            TeamScoreColumn(
+                logo = "",          // later from Team table
+                shortName = "TBD",
+                score = null,
+                overs = null,
+                modifier = Modifier.weight(1f)
             )
 
             // ============== VS TEXT ==============
@@ -61,12 +60,12 @@ fun PreviousMatchCard(
             )
 
             // ============== TEAM B ==============
-            TeamColumn(
-                logo = match.teamBLogo,
-                shortName = match.teamBShort,
-                score = match.scoreB,
-                overs = match.oversB,
-                modifier = Modifier.weight(1f)  // Takes 1/3 of width
+            TeamScoreColumn(
+                logo = "",          // later from Team table
+                shortName = "TBD",
+                score = null,
+                overs = null,
+                modifier = Modifier.weight(1f)
             )
         }
     }
@@ -81,7 +80,7 @@ fun PreviousMatchCard(
  * - Score with overs
  */
 @Composable
-private fun TeamColumn(
+private fun TeamScoreColumn(
     logo: String,
     shortName: String,
     score: String?,

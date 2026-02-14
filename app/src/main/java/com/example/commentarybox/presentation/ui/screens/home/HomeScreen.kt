@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -13,15 +14,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.commentarybox.domain.models.Venue
 import com.example.commentarybox.presentation.ui.components.cards.LiveMatchCard
 import com.example.commentarybox.presentation.ui.components.cards.UpcomingMatchCard
 import com.example.commentarybox.presentation.ui.components.navigation.CustomBottomNavBar
+import com.example.commentarybox.presentation.ui.modifiers.LiveMatchCarousel
+import com.example.commentarybox.presentation.ui.modifiers.UpcomingMatchCarousel
 import com.example.commentarybox.presentation.ui.theme.CommentaryBoxTheme
 import com.example.commentarybox.presentation.ui.theme.TeamColors
 
@@ -34,7 +41,7 @@ fun HomeScreen(
     onNavigateToPerformers: () -> Unit = {},
     onNavigateToRankings: () -> Unit = {},
     onNavigateToInsights: () -> Unit = {},
-    onNavigateToMatchDetails: () -> Unit = {}
+    onNavigateToMatchDetails: (Int) -> Unit = {}
 ) {
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     HomeScreenContent(
@@ -57,7 +64,7 @@ fun HomeScreenContent(
     onNavigateToPerformers: () -> Unit,
     onNavigateToRankings: () -> Unit,
     onNavigateToInsights: () -> Unit,
-    onNavigateToMatchDetails: () -> Unit,
+    onNavigateToMatchDetails: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -65,15 +72,14 @@ fun HomeScreenContent(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        item { PremiumButton(onNavigate = {}) }
-        item { CommentaryBanner() }
+        item { HomeHeroBanner(onPremiumClick = {}) }
         if (ui.liveMatches.isNotEmpty()) {
-            item { SectionLabel("Live Matches", Modifier.padding(bottom = 4.dp)) }
-            item { LiveMatchCard(ui.liveMatches.first()) }
+            item { SectionLabel("Recent Matches", Modifier.padding(bottom = 4.dp)) }
+            item { LiveMatchCarousel(ui.liveMatches, { matchId -> onNavigateToMatchDetails(matchId) }) }
         }
         if (ui.upcomingMatches.isNotEmpty()) {
             item { SectionLabel("Upcoming Matches") }
-            item { UpcomingMatchCard(match = ui.upcomingMatches.first()) }
+            item { UpcomingMatchCarousel(ui.upcomingMatches, { matchId -> onNavigateToMatchDetails(matchId) }) }
         }
         item { FeatureGrid(
             features = ui.featureCards,
@@ -89,27 +95,6 @@ fun HomeScreenContent(
 }
 
 @Composable
-fun PremiumButton(onNavigate: (String) -> Unit) {
-    Box(
-        modifier = Modifier
-            .padding(16.dp)
-            .background(
-                brush = Brush.horizontalGradient(
-                    listOf(Color(0xFFFFD700), Color(0xFFFFA000))
-                ),
-                shape = RoundedCornerShape(12.dp)
-            )
-            .clickable { onNavigate("premium") }
-            .padding(vertical = 10.dp, horizontal = 16.dp)
-    ) {
-        Text(
-            text = "GO PREMIUM",
-            style = MaterialTheme.typography.labelLarge
-        )
-    }
-}
-
-@Composable
 fun SectionLabel(
     text: String,
     modifier: Modifier = Modifier
@@ -117,41 +102,83 @@ fun SectionLabel(
     Text(
         text = text.uppercase(),
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+        color = MaterialTheme.colorScheme.onSurface,
+        fontSize = 20.sp,
         modifier = modifier
             .padding(horizontal = 16.dp, vertical = 8.dp)
     )
 }
 
 @Composable
-fun CommentaryBanner() {
+fun HomeHeroBanner(
+    onPremiumClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .height(165.dp)
-            .padding(16.dp)
+            .height(190.dp)
+            .padding(vertical = 12.dp)
             .background(
                 brush = Brush.linearGradient(
                     listOf(Color(0xFF1E1E1E), Color(0xFF2C2C2C))
-                ),
-                shape = RoundedCornerShape(20.dp)
+                )
             )
-            .padding(16.dp)
     ) {
-        Column(
-            verticalArrangement = Arrangement.SpaceBetween
+        // 🔹 Banner Card
+        Box(
+            modifier = Modifier
+                .padding(start = 16.dp, top = 14.dp)
+                .background(
+                    Brush.horizontalGradient(
+                        colors = listOf(
+                            Color(0xFFFFD700),
+                            Color(0xFFFFA000)
+                        )
+                    ),
+                    shape = RoundedCornerShape(20.dp)
+                )
+                .clickable { onPremiumClick() }
+                .padding(horizontal = 18.dp, vertical = 8.dp)
+                .align(Alignment.TopStart)
         ) {
-            Text("Live Ball-by-Ball Commentary",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface)
-            Text("Fast. Accurate. No ads.",
+            Text(
+                text = "GO PREMIUM",
+                style = MaterialTheme.typography.labelLarge,
+                color = Color.Black
+            )
+        }
+        // Banner text content
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .align(Alignment.CenterEnd)
+                .padding(end = 20.dp),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = "Live Ball-by-Ball Commentary",
+                style = MaterialTheme.typography.titleLarge,
+                color = Color.White,
+                textAlign = TextAlign.End
+            )
+            Text(
+                text = "Fast. Accurate. No ads.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.Gray)
-            Text("Explore →",
-                color = Color.Green)
+                color = Color.LightGray,
+                textAlign = TextAlign.End
+            )
+            Text(
+                text = "Explore →",
+                color = Color(0xFF00E676),
+                style = MaterialTheme.typography.labelLarge,
+                textAlign = TextAlign.End
+            )
         }
     }
 }
+
 
 @Composable
 fun FeatureGrid(
@@ -215,13 +242,11 @@ fun HomeScreenPreview() {
     val previewState = HomeUiState(
         liveMatches = listOf(
             LiveMatchUi(
-            id = "1",
-            teamA = TeamMini("India", "IND"),
-            teamAName = "India",
+            matchId = 101,
+            teamAName = "India", teamAShort = "IND",
             teamALogoKey = "IND",
             teamAColor = TeamColors.get("IND"),
-            teamB = TeamMini("Australia", "AUS"),
-            teamBName = "Australia",
+            teamBName = "Australia", teamBShort = "AUS",
             teamBLogoKey = "AUS",
             teamBColor = TeamColors.get("AUS"),
             scoreA = "152/3",
@@ -229,14 +254,19 @@ fun HomeScreenPreview() {
             scoreB = "148/6",
             oversB = "20.0",
             requiredRuns = "India won by 7 wickets.",
+                statusNote = "India need 12 runs in 10 balls",
             striker = "Kohli",
             bowler = "Starc",
-            startTime = "Today",
-            venue = "Mumbai",
-            isLive = true
-        )),
+            startTime = "Today", venueName = "Wankhede Stadium",
+            venueCity = "Mumbai, India",
+            isLive = true,
+                statusText = "LIVE",
+                sectionType = LiveSectionItemType.LIVE,
+            )
+        ),
         upcomingMatches = listOf(
             UpcomingMatchUi(
+                matchId = 102,
                 teamAName = "Royal Challengers Bengaluru",
                 teamAShortName = "RCB",
                 teamALogoKey = "RCB",
@@ -247,13 +277,13 @@ fun HomeScreenPreview() {
                 teamBColor = TeamColors.get("MI"),
                 matchDate = "Tomorrow",
                 matchTime = "7:30 PM",
-                venue = "M. Chinnaswamy Stadium, Bengaluru"
+                venueName = "M. Chinnaswamy Stadium"
             )
         ),
         featureCards = listOf(
             HomeFeature("Stats", "stats"),
             HomeFeature("Rankings", "rankings"),
-            HomeFeature("Tournaments", "tournaments"),
+            HomeFeature("Player Details", "teams"),
             HomeFeature("Archive", "archive")
         )
     )

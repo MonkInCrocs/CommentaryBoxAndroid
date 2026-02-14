@@ -1,11 +1,11 @@
 package com.example.commentarybox.domain.models
 
-data class    Team(
-    val id: String,
+data class Team(
+    val id: Int,
     val name: String,
     val shortName: String,
-    val logoUrl: String,
-    val players: List<Player> = emptyList(),
-    val upcomingMatches: List<Match> = emptyList(),
-    val previousMatches: List<Match> = emptyList()
+    val logoUrl: String?,
+    val country: String?,
+    val homeCity: String?,
+    val isNationalTeam: Boolean
 )

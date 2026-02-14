@@ -20,7 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.commentarybox.data.remote.models.Match
 
 @Composable
 fun MatchInfoTab(info: MatchInfoUi) {
@@ -34,7 +33,7 @@ fun MatchInfoTab(info: MatchInfoUi) {
         /* ---------- MATCH SUMMARY CARD ---------- */
         item {
             InfoCard(title = "Match Details") {
-                InfoRow("Venue", info.venue)
+                InfoRow("Venue", "${info.venueName}, ${info.venueCity}")
                 InfoRow("Date & Time", info.dateTime)
                 info.toss?.let { InfoRow("Toss", it) }
             }
@@ -90,7 +89,7 @@ private fun InfoCard(
 
 
 @Composable
-private fun InfoRow(label: String, value: String) {
+private fun InfoRow(label: String, value: String?) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top
@@ -102,7 +101,7 @@ private fun InfoRow(label: String, value: String) {
             color = Color.White.copy(alpha = 0.6f)
         )
         Text(
-            text = value,
+            text = value?:"Unknown Location",
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White
         )
@@ -121,7 +120,7 @@ private fun BulletText(text: String) {
 }
 
 @Composable
-private fun TeamSquadExpandable(squad: TeamSquadUi) {
+private fun TeamSquadExpandable(squad: SquadUi) {
     var expanded by remember { mutableStateOf(false) }
     Column {
         Row(
@@ -131,7 +130,7 @@ private fun TeamSquadExpandable(squad: TeamSquadUi) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = squad.team.name,
+                text = squad.teamName,
                 style = MaterialTheme.typography.titleSmall,
                 color = Color.White,
                 modifier = Modifier.weight(1f)
@@ -146,7 +145,7 @@ private fun TeamSquadExpandable(squad: TeamSquadUi) {
             Spacer(Modifier.height(8.dp))
             squad.players.forEach { player ->
                 Text(
-                    text = "• $player",
+                    text = "• ${player.name} ${player.badge ?: ""}",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.85f)
                 )

@@ -2,21 +2,25 @@ package com.example.commentarybox.presentation.ui.screens.home
 
 import androidx.compose.ui.graphics.Color
 
+enum class LiveSectionItemType {
+    LIVE,
+    RECENTLY_FINISHED
+}
+
 data class MatchSummary(
     val id: String,
-    val teamA: TeamMini,
-    val teamB: TeamMini,
-    val scoreA: String?,
-    val oversA: String?,
-    val scoreB: String?,
-    val oversB: String?,
-    val requiredRuns: String?,
-    val striker: String?,
-    val bowler: String?,
-    val startTime: String?,
-    val venue: String?,
-    val isLive: Boolean
+    val matchName: String,
+    val series: String?,
+    val teamA: TeamMini?,
+    val teamB: TeamMini?,
+    val venueName: String?,
+    val umpires: String?,
+    val referees: String?,
+    val startTime: String,
+    val isLive: Boolean,
+    val isUpcoming: Boolean
 )
+
 
 data class MatchUiModel(
     val matchTitle: String,
@@ -34,13 +38,13 @@ data class MatchUiModel(
 )
 
 data class LiveMatchUi(
-    val id: String,
-    val teamA: TeamMini,
+    val matchId: Int,
     val teamAName: String,
+    val teamAShort: String,
     val teamALogoKey: String,
     val teamAColor: Color,
-    val teamB: TeamMini,
     val teamBName: String,
+    val teamBShort: String,
     val teamBLogoKey: String,
     val teamBColor: Color,
     val scoreA: String?,
@@ -48,11 +52,15 @@ data class LiveMatchUi(
     val scoreB: String?,
     val oversB: String?,
     val requiredRuns: String?,
+    val statusNote: String?,
     val striker: String?,
     val bowler: String?,
     val startTime: String?,
-    val venue: String?,
-    val isLive: Boolean
+    val venueName: String?,
+    val venueCity: String?,
+    val isLive: Boolean,
+    val statusText: String,
+    val sectionType: LiveSectionItemType
 )
 
 data class TeamMini(

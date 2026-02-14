@@ -6,23 +6,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.json.JsonObject
 
-@Serializable
-data class Match(
-    @SerialName("matchid") val matchId: Int,
-    @SerialName("tournamentid") val tournamentId: Int?,
-    val datetime: String?,
-    @SerialName("venueid") val venueId: Int?,
-    @SerialName("matchtype") val matchType: String?,
-    @SerialName("tosswinnerteamid") val tossWinnerTeamId: Int?,
-    @SerialName("tossdecision") val tossDecision: String?,
-    val result: String?,
-    @SerialName("playerofmatchid") val playerOfMatchId: Int?,
-    val officials: JsonObject?, // for jsonb type
-    @SerialName("playing11team1") val playing11Team1: JsonObject?,
-    @SerialName("playing11team2") val playing11Team2: JsonObject?,
-    @SerialName("winnerteamid") val winnerTeamId: Int?
-)
-
 enum class MatchTab(val displayName: String) {
     INFO("INFO"),
     LIVE("LIVE"),
@@ -34,15 +17,15 @@ enum class MatchTab(val displayName: String) {
 /* ---------- Screen State ---------- */
 
 data class MatchDetailsUiState(
-    val matchId: String,
+    val matchId: Int,
     val header: MatchHeaderUi,
     val hero: ScoreHeroUi,
     val tabs: List<MatchTab>,
     val selectedTab: MatchTab,
     val info: MatchInfoUi,
-    val scorecard: ScorecardUi?,
-    val commentary: List<CommentaryBallUi>,
-    val live: LiveMatchUi?,
+    val scorecard: ScorecardUi? = null,
+    val commentary: List<CommentaryBallUi> = emptyList(),
+    val live: LiveMatchTabUi? = null,
     val isLoading: Boolean = false
 )
 
@@ -70,13 +53,14 @@ data class ScoreHeroUi(
 /* ---------- Teams ---------- */
 
 data class TeamUi(
+    val id: Int,
     val name: String,
-    val shortName: String,
-    val logoKey: String
+    val logoUrl: String?,
+    val teamType: String
 )
 
 /* ---------- Live Tab ---------- */
-data class LiveMatchUi(
+data class LiveMatchTabUi(
     val striker: BatterUi,
     val nonStriker: BatterUi,
     val bowler: BowlerUi,
@@ -85,7 +69,7 @@ data class LiveMatchUi(
 )
 
 data class ThisOverUi(
-    val balls: List<String>
+    val balls: List<String?>
 )
 
 data class BatterUi(
@@ -104,16 +88,24 @@ data class WinProbabilityUi(
 /* ---------- Info Tab ---------- */
 
 data class MatchInfoUi(
-    val venue: String,
+    val venueName: String?,
+    val venueCity: String?,
     val dateTime: String,
     val umpires: List<String>,
-    val squads: List<TeamSquadUi>,
+    val squads: List<SquadUi>,
     val toss: String?
 )
 
-data class TeamSquadUi(
-    val team: TeamUi,
-    val players: List<String>
+data class SquadUi(
+    val teamName: String,
+    val players: List<PlayerUi>
+)
+
+data class PlayerUi(
+    val name: String,
+    val role: String,
+    val imageUrl: String?,
+    val badge: String?
 )
 
 /* ---------- Scorecard ---------- */
@@ -168,7 +160,7 @@ data class BowlerUi(
     val overs: String,
     val runs: Int,
     val wickets: Int,
-    val economy: String
+    val economy: Double
 )
 
 data class PartnershipUi(

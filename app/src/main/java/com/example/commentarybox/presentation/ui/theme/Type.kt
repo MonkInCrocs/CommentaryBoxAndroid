@@ -53,6 +53,10 @@ val AppTypography = Typography(
     ),
 
     // Normal body text
+    bodySmall = TextStyle(
+        fontFamily = Ranade,
+        fontSize = 12.sp
+    ),
     bodyLarge = TextStyle(
         fontFamily = Ranade,
         fontSize = 16.sp
@@ -70,6 +74,11 @@ val AppTypography = Typography(
     ),
 
     // 🔢 Numbers, scores, overs
+    labelSmall = TextStyle(
+        fontFamily = Chillax,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp
+    ),
     labelMedium = TextStyle(
         fontFamily = Chillax,
         fontWeight = FontWeight.Medium,

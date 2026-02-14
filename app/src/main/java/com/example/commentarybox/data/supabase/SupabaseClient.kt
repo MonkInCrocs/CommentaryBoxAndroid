@@ -1,13 +1,69 @@
 package com.example.commentarybox.data.supabase
 
+import com.example.commentarybox.BuildConfig
+import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.postgrest.from
 
 object SupabaseClient {
+
     val client = createSupabaseClient(
-        supabaseUrl = "https://agnkvnnzusvhqtydjkae.supabase.co",
-        supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFnbmt2bm56dXN2aHF0eWRqa2FlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUwMjU4OTIsImV4cCI6MjA4MDYwMTg5Mn0.zsPQhEO0POqEku6Z6VeD5rNLS259ke-dPgsYilJ3uFk"
+        supabaseUrl = BuildConfig.SUPABASE_URL,
+        supabaseKey = BuildConfig.SUPABASE_ANON_KEY
     ) {
         install(Postgrest)
+        install(Auth)
     }
+
+    // Fetch all matches
+    suspend fun getMatches(): List<SupabaseMatch> {
+        return client
+            .from("live_matches")
+            .select()
+            .decodeList()
+    }
+
+    // Fetch single match by ID
+    suspend fun getMatchById(matchId: Int): SupabaseMatch? {
+        return client
+            .from("matches")
+            .select {
+                filter {
+                    eq("id", matchId)
+                }
+            }
+            .decodeList<SupabaseMatch>()
+            .firstOrNull()
+    }
+
+    // get one
+    suspend fun getVenueById(id: Int): SupabaseVenue? {
+        return client
+            .from("venues")
+            .select {
+                filter { eq("id", id) }
+            }
+            .decodeList<SupabaseVenue>()
+            .firstOrNull()
+    }
+
+    // get many
+    suspend fun getVenuesByIds(ids: List<Int>): List<SupabaseVenue> {
+        return client
+            .from("venues")
+            .select {
+                filter { isIn("id", ids) }
+            }
+            .decodeList()
+    }
+
+    // get all
+    suspend fun getAllVenues(): List<SupabaseVenue> {
+        return client
+            .from("venues")
+            .select()
+            .decodeList()
+    }
+
 }

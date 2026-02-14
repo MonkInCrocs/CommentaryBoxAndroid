@@ -14,7 +14,7 @@ data class ProfileUiState(
 data class ProfileOption(
     val title: String,
     val icon: ImageVector? = null, // optional icon
-    val onClick: () -> Unit = {},
     val textColor: Color = Color.White,
     val iconColor: Color = Color(0xFF2A9D61),
+    val onClick: () -> Unit = {}
 )

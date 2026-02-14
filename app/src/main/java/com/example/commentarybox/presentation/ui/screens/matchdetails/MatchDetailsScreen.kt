@@ -19,9 +19,39 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
 
 @Composable
 fun MatchDetailsScreen(
+    viewModel: MatchDetailsViewModel,
+    onBack: () -> Unit
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    when {
+        uiState == null || uiState!!.isLoading -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = Color.White)
+            }
+        }
+
+        else -> {
+            MatchDetailsContent(
+                ui = uiState!!,
+                onBack = onBack,
+                onTabSelected = viewModel::onTabSelected
+            )
+        }
+    }
+}
+
+@Composable
+fun MatchDetailsContent(
     ui: MatchDetailsUiState,
     onBack: () -> Unit,
     onTabSelected: (MatchTab) -> Unit
@@ -31,6 +61,7 @@ fun MatchDetailsScreen(
             .fillMaxSize()
             .background(Color.Black)
     ) {
+
         /* ---------- Top Bar ---------- */
         Row(
             modifier = Modifier
@@ -51,26 +82,44 @@ fun MatchDetailsScreen(
                 color = Color.White
             )
         }
-        /* ---------- Hero Score Card ---------- */
+
+        /* ---------- Hero ---------- */
         ScoreHeroCard(ui.hero)
+
         /* ---------- Tabs ---------- */
         MatchTabs(
             tabs = ui.tabs,
             selectedTab = ui.selectedTab,
             onTabSelected = onTabSelected
         )
+
         /* ---------- Content ---------- */
         Box(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .background(Color.Black)
         ) {
             when (ui.selectedTab) {
-                MatchTab.INFO -> { MatchInfoTab(ui.info) }
-                MatchTab.SCORECARD -> { ui.scorecard?.let { ScorecardTab(it) } }
-                MatchTab.LIVE -> { ui.live?.let { MatchLiveTab(live = it, isLoading = ui.isLoading) } }
-                MatchTab.COMMENTARY -> { CommentaryTab(commentary = ui.commentary) }
+                MatchTab.INFO -> MatchInfoTab(ui.info)
+                MatchTab.SCORECARD -> {
+                    if (ui.scorecard == null) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Scorecard not available",
+                                color = Color.Gray
+                            )
+                        }
+                    } else {
+                        ScorecardTab(ui.scorecard)
+                    }
+                }
+                MatchTab.LIVE -> ui.live?.let {
+                    MatchLiveTab(live = it, isLoading = ui.isLoading)
+                }
+                MatchTab.COMMENTARY -> CommentaryTab(ui.commentary)
             }
         }
     }
@@ -101,20 +150,20 @@ private fun ScoreHeroCard(hero: ScoreHeroUi) {
             ) {
                 Box(
                     modifier = Modifier
-                        .size(42.dp)
+                        .size(48.dp)
                         .background(Color.White.copy(alpha = 0.15f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = hero.battingTeam.shortName.take(1),
-                        color = Color.White,
-                        style = MaterialTheme.typography.titleMedium
+                    AsyncImage(
+                        model = hero.battingTeam.logoUrl,
+                        contentDescription = "Team Logo",
+                        modifier = Modifier.size(24.dp)
                     )
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = hero.battingTeam.shortName,
+                        text = hero.battingTeam.name,
                         color = Color.White,
                         fontSize = 36.sp,
                         style = MaterialTheme.typography.titleLarge
@@ -209,7 +258,6 @@ private fun MatchTabs(
     onTabSelected: (MatchTab) -> Unit
 ) {
     val selectedIndex = tabs.indexOf(selectedTab)
-
     Box(
         modifier = Modifier
             .padding(12.dp)

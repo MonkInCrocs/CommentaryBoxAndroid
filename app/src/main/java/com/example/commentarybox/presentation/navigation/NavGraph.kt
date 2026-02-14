@@ -2,12 +2,21 @@ package com.example.commentarybox.presentation.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -16,6 +25,16 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.commentarybox.presentation.ui.components.navigation.CustomBottomNavBar
 import com.example.commentarybox.presentation.ui.screens.home.HomeScreen
+import com.example.commentarybox.presentation.ui.screens.matchdetails.MatchDetailsScreen
+import com.example.commentarybox.presentation.ui.screens.matchdetails.MatchDetailsUiState
+import com.example.commentarybox.presentation.ui.screens.matchdetails.MatchDetailsViewModel
+import com.example.commentarybox.presentation.ui.screens.matchdetails.MatchTab
+import com.example.commentarybox.presentation.ui.screens.rankings.RankingFormat
+import com.example.commentarybox.presentation.ui.screens.rankings.RankingsScreen
+import com.example.commentarybox.presentation.ui.screens.rankings.RankingsViewModel
+import com.example.commentarybox.presentation.ui.screens.team.details.TeamHomeScreen
+import com.example.commentarybox.presentation.ui.screens.tournaments.TournamentCategory
+import com.example.commentarybox.presentation.ui.screens.tournaments.TournamentsScreen
 
 /**
  * COMPLETE APP NAVIGATION GRAPH
@@ -80,20 +99,36 @@ fun AppNavGraph() {
                     onNavigateToInsights = {
                         navController.navigate(Screen.InsightCentre.route)
                     },
-                    onNavigateToMatchDetails = {
-                        // TODO: Pass actual match ID
-                        // navController.navigate(Screen.MatchDetails.createRoute(matchId))
+                    onNavigateToMatchDetails = { matchId ->
+                        navController.navigate(Screen.MatchDetails.createRoute(matchId))
                     }
                 )
             }
 
             composable(Screen.Tournaments.route) {
-                TournamentsScreenPlaceholder()
+                var selectedCategory by rememberSaveable {
+                    mutableStateOf(TournamentCategory.ALL)
+                }
+                TournamentsScreen(
+                    sections = listOf(),
+                    selectedCategory = selectedCategory,
+                    onCategorySelected = {newCategory ->
+                        selectedCategory = newCategory
+                    }
+                )
             }
 
             composable(Screen.Rankings.route) {
-                RankingsScreenPlaceholder(
-                    onBack = { navController.popBackStack() }
+                val viewModel: RankingsViewModel = hiltViewModel()
+                val ui by viewModel.uiState.collectAsState()
+                LaunchedEffect(Unit) { viewModel.loadRankings(RankingFormat.TEST) }
+                RankingsScreen(
+                    teams = ui.teams,
+                    players = ui.players,
+                    selectedFormat = ui.selectedFormat,
+                    onFormatChange = {format ->
+                        viewModel.loadRankings(format)
+                    }
                 )
             }
 
@@ -114,10 +149,11 @@ fun AppNavGraph() {
             // ==========================================
 
             composable(Screen.TeamList.route) {
-                TeamListScreenPlaceholder(
-                    onBack = { navController.popBackStack() },
-                    onTeamClick = { teamId ->
-                        navController.navigate(Screen.PlayerList.createRoute(teamId))
+                TeamHomeScreen(
+                    onTeamTypeSelected = { teamType ->
+                        navController.navigate(
+                            Screen.PlayerList.createRoute(teamType)
+                        )
                     }
                 )
             }
@@ -166,11 +202,15 @@ fun AppNavGraph() {
 
             composable(
                 route = Screen.MatchDetails.route,
-                arguments = listOf(navArgument("matchId") { type = NavType.StringType })
+                arguments = listOf(navArgument("matchId") { type = NavType.IntType })
             ) { backStackEntry ->
-                val matchId = backStackEntry.arguments?.getString("matchId") ?: ""
-                MatchDetailsScreenPlaceholder(
-                    matchId = matchId,
+                val matchId = backStackEntry.arguments?.getInt("matchId") ?: 0
+                val viewModel: MatchDetailsViewModel = hiltViewModel()
+                LaunchedEffect(matchId) {
+                    viewModel.loadMatch(matchId)
+                }
+                MatchDetailsScreen(
+                    viewModel = viewModel,
                     onBack = { navController.popBackStack() }
                 )
             }
@@ -214,11 +254,6 @@ private fun shouldShowBottomBar(currentRoute: String?): Boolean {
 // ==========================================
 // PLACEHOLDER SCREENS
 // ==========================================
-
-@Composable
-fun TournamentsScreenPlaceholder() {
-    PlaceholderScreen("Tournaments Screen")
-}
 
 @Composable
 fun RankingsScreenPlaceholder(onBack: () -> Unit) {
@@ -310,7 +345,7 @@ private fun PlaceholderScreenWithBack(title: String, onBack: () -> Unit) {
                 navigationIcon = {
                     androidx.compose.material3.IconButton(onClick = onBack) {
                         androidx.compose.material3.Icon(
-                            imageVector = androidx.compose.material.icons.Icons.Default.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back"
                         )
                     }

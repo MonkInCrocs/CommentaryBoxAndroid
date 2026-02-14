@@ -1,7 +1,9 @@
 package com.example.commentarybox.presentation.ui.components.cards
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
@@ -14,23 +16,26 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.commentarybox.presentation.ui.screens.home.UpcomingMatchUi
 
 
 @Composable
 fun UpcomingMatchCard(
     match: UpcomingMatchUi,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
 ) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp)
             .background(
                 brush = matchCardGradient(
                     leftColor = match.teamAColor,
@@ -38,11 +43,12 @@ fun UpcomingMatchCard(
                 ),
                 shape = RoundedCornerShape(24.dp)
             )
-            .padding(20.dp)
+            .padding(14.dp)
+            .clickable{ onClick() }
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -51,17 +57,17 @@ fun UpcomingMatchCard(
             ) {
                 TeamBadge(
                     modifier = Modifier.weight(1f),
-                    shortName = match.teamALogoKey,
+                    url = match.teamALogoKey,
                     fullName = match.teamAName
                 )
                 Text(
                     text = "VS",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Color.White
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Color.White.copy(alpha = 0.85f)
                 )
                 TeamBadge(
                     modifier = Modifier.weight(1f),
-                    shortName = match.teamBLogoKey,
+                    url = match.teamBLogoKey,
                     fullName = match.teamBName
                 )
             }
@@ -70,13 +76,13 @@ fun UpcomingMatchCard(
                     imageVector = Icons.Default.Schedule,
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.7f),
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(14.dp)
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = "${match.matchDate} • ${match.matchTime}",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = 0.85f)
                     )
                 }
@@ -86,16 +92,14 @@ fun UpcomingMatchCard(
                     imageVector = Icons.Default.LocationOn,
                     contentDescription = null,
                     tint = Color.Red,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(14.dp)
                 )
                 Spacer(Modifier.width(6.dp))
-                match.venue?.let {
                     Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = "${match.venueName}",
+                        style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = 0.85f)
                     )
-                }
             }
             Spacer(Modifier.height(8.dp))
             LiveActivityToggle()
@@ -107,7 +111,7 @@ fun UpcomingMatchCard(
 @Composable
 fun TeamBadge(
     modifier: Modifier = Modifier,
-    shortName: String,
+    url: String?,
     fullName: String
 ) {
     Column(
@@ -116,23 +120,27 @@ fun TeamBadge(
     ) {
         Box(
             modifier = Modifier
-                .size(90.dp)
+                .size(64.dp)
                 .background(
                     Color.Black.copy(alpha = 0.25f),
                     RoundedCornerShape(16.dp)
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = shortName,
-                style = MaterialTheme.typography.titleLarge,
-                color = Color.White
+            AsyncImage(
+                model = url,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(Color.Transparent)
             )
         }
         Spacer(Modifier.height(6.dp))
         Box(modifier = Modifier
-            .height(40.dp)
-            .padding(horizontal = 8.dp),
+            .height(28.dp)
+            .padding(horizontal = 6.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -157,13 +165,13 @@ fun LiveActivityToggle() {
                 Color.Black.copy(alpha = 0.35f),
                 RoundedCornerShape(50)
             )
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = "ENABLE LIVE ACTIVITY",
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelMedium,
             color = Color.White
         )
         Switch(
