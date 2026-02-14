@@ -5,8 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -16,8 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -30,7 +31,8 @@ fun MiniChallengesScreen(
     viewModel: MiniChallengesViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit,
     onChallengeClick: (ChallengeTypeDisplay) -> Unit,
-    onTodaysChallengeClick: () -> Unit
+    onTodaysChallengeClick: () -> Unit,
+    onViewHistoryClick: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -38,7 +40,8 @@ fun MiniChallengesScreen(
         uiState = uiState,
         onNavigateBack = onNavigateBack,
         onChallengeClick = onChallengeClick,
-        onTodaysChallengeClick = onTodaysChallengeClick
+        onTodaysChallengeClick = onTodaysChallengeClick,
+        onViewHistoryClick = onViewHistoryClick
     )
 }
 
@@ -48,7 +51,8 @@ fun MiniChallengesScreenContent(
     uiState: MiniChallengesUiState,
     onNavigateBack: () -> Unit,
     onChallengeClick: (ChallengeTypeDisplay) -> Unit,
-    onTodaysChallengeClick: () -> Unit
+    onTodaysChallengeClick: () -> Unit,
+    onViewHistoryClick: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -63,7 +67,7 @@ fun MiniChallengesScreenContent(
                             style = MaterialTheme.typography.titleLarge
                         )
                         Text(
-                            "Mini Challenges",
+                            "MINI CHALLENGES",
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.Bold
                             )
@@ -103,14 +107,37 @@ fun MiniChallengesScreenContent(
                 )
             }
 
-            item { Spacer(modifier = Modifier.height(20.dp)) }
+            item { Spacer(modifier = Modifier.height(24.dp)) }
 
-            // Featured Challenges Card
+            // Section: Choose Your Challenge
             item {
-                FeaturedChallengesCard(
-                    challenges = uiState.challengeTypes.take(2),
-                    onChallengeClick = onChallengeClick
+                Text(
+                    text = "CHOOSE YOUR CHALLENGE",
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+
+            item { Spacer(modifier = Modifier.height(12.dp)) }
+
+            // 10 Game Modes Grid
+            item {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier.height(650.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    userScrollEnabled = false
+                ) {
+                    items(uiState.challengeTypes) { challenge ->
+                        GameModeCard(
+                            challenge = challenge,
+                            onClick = { onChallengeClick(challenge) }
+                        )
+                    }
+                }
             }
 
             item { Spacer(modifier = Modifier.height(24.dp)) }
@@ -155,28 +182,39 @@ fun MiniChallengesScreenContent(
 
             // Previous Challenges Section
             item {
-                Text(
-                    text = "PREVIOUS CHALLENGES",
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "YOUR PROGRESS",
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    TextButton(onClick = onViewHistoryClick) {
+                        Text(
+                            text = "View All",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.Bold
+                            ),
+                            color = SelectionPurple
+                        )
+                    }
+                }
             }
 
             item { Spacer(modifier = Modifier.height(12.dp)) }
 
-            // Previous Challenges Row
+            // Stats Card
             item {
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(4) { index ->
-                        PreviousChallengeBox(
-                            isCompleted = index == 3
-                        )
-                    }
-                }
+                ProgressStatsCard(
+                    totalChallenges = uiState.totalChallengesCompleted,
+                    currentStreak = uiState.dailyStreak,
+                    averageScore = uiState.averageScore
+                )
             }
 
             item { Spacer(modifier = Modifier.height(80.dp)) }
@@ -185,99 +223,57 @@ fun MiniChallengesScreenContent(
 }
 
 @Composable
-fun FeaturedChallengesCard(
-    challenges: List<ChallengeTypeDisplay>,
-    onChallengeClick: (ChallengeTypeDisplay) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        ),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            // Two Challenge Items Side by Side
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                challenges.forEach { challenge ->
-                    MiniChallengeItem(
-                        challenge = challenge,
-                        onClick = { onChallengeClick(challenge) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Description Text
-            Text(
-                text = "Are you ready to prove your cricket IQ?",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Play Button
-            Button(
-                onClick = { challenges.firstOrNull()?.let(onChallengeClick) },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = SelectionPurple
-                ),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Text(
-                    "PLAY",
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontWeight = FontWeight.Bold
-                    ),
-                    modifier = Modifier.padding(vertical = 4.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun MiniChallengeItem(
+fun GameModeCard(
     challenge: ChallengeTypeDisplay,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
+    Card(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.background)
-            .clickable(onClick = onClick)
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .fillMaxWidth()
+            .height(130.dp)
+            .clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        // Icon/Emoji
-        Text(
-            text = challenge.icon,
-            style = MaterialTheme.typography.displayLarge
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            // Icon
+            Text(
+                text = challenge.icon,
+                style = MaterialTheme.typography.displayMedium
+            )
 
-        Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-        // Challenge Name
-        Text(
-            text = challenge.name,
-            style = MaterialTheme.typography.labelMedium.copy(
-                fontWeight = FontWeight.SemiBold
-            ),
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 2
-        )
+            // Name
+            Text(
+                text = challenge.name,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = FontWeight.Bold
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                maxLines = 2
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // Question Count
+            Text(
+                text = "${challenge.questionCount} Questions",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
 
@@ -304,17 +300,17 @@ fun TodaysChallengeCard(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Stadium Icon/Image Placeholder
+            // Icon
             Box(
                 modifier = Modifier
-                    .size(80.dp)
+                    .size(70.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "🏟️",
-                    style = MaterialTheme.typography.displayLarge
+                    text = "📅",
+                    style = MaterialTheme.typography.displayMedium
                 )
             }
 
@@ -335,23 +331,24 @@ fun TodaysChallengeCard(
                 Text(
                     text = challenge.description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Play Now Button
+                // Play Button
                 Button(
                     onClick = onClick,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = SelectionPurple
                     ),
                     shape = RoundedCornerShape(8.dp),
-                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                 ) {
                     Text(
                         "PLAY NOW",
-                        style = MaterialTheme.typography.labelLarge.copy(
+                        style = MaterialTheme.typography.labelMedium.copy(
                             fontWeight = FontWeight.Bold
                         )
                     )
@@ -362,20 +359,90 @@ fun TodaysChallengeCard(
 }
 
 @Composable
-fun PreviousChallengeBox(
-    isCompleted: Boolean = false,
+fun ProgressStatsCard(
+    totalChallenges: Int,
+    currentStreak: Int,
+    averageScore: Int,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
-            .size(60.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                if (isCompleted) MaterialTheme.colorScheme.surface
-                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            StatItem(
+                label = "Completed",
+                value = totalChallenges.toString(),
+                icon = "✅"
             )
-            .clickable { }
-    )
+
+            Divider(
+                modifier = Modifier
+                    .width(1.dp)
+                    .height(50.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+
+            StatItem(
+                label = "Streak",
+                value = currentStreak.toString(),
+                icon = "🔥"
+            )
+
+            Divider(
+                modifier = Modifier
+                    .width(1.dp)
+                    .height(50.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+
+            StatItem(
+                label = "Avg Score",
+                value = "$averageScore%",
+                icon = "⭐"
+            )
+        }
+    }
+}
+
+@Composable
+fun StatItem(
+    label: String,
+    value: String,
+    icon: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = icon,
+            style = MaterialTheme.typography.titleLarge
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontWeight = FontWeight.Bold
+            ),
+            color = SelectionPurple
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }
 
 @Preview(
@@ -387,7 +454,10 @@ fun PreviousChallengeBox(
 fun MiniChallengesScreenPreview() {
     val previewState = MiniChallengesUiState(
         challengeTypes = ChallengesDummyData.challengeTypes,
-        todaysChallenge = ChallengesDummyData.todaysChallenge
+        todaysChallenge = ChallengesDummyData.todaysChallenge,
+        totalChallengesCompleted = 45,
+        dailyStreak = 7,
+        averageScore = 78
     )
 
     CommentaryBoxTheme {
@@ -395,7 +465,8 @@ fun MiniChallengesScreenPreview() {
             uiState = previewState,
             onNavigateBack = {},
             onChallengeClick = {},
-            onTodaysChallengeClick = {}
+            onTodaysChallengeClick = {},
+            onViewHistoryClick = {}
         )
     }
 }

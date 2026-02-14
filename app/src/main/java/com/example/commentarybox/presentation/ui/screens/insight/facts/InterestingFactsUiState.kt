@@ -1,8 +1,30 @@
-package com.example.commentarybox.presentation.ui.screens.insight.facts
+package com.example.commentarybox.presentation.screens.insight.facts
 
-data class InterestingFactsUiState(
-    val facts: List<CricketFactDisplay> = emptyList(),
-    val currentFactIndex: Int = 0,
-    val isLoading: Boolean = false,
-    val error: String? = null
-)
+/**
+ * UI state for the Interesting Facts screen
+ */
+sealed class InterestingFactsUiState {
+
+    /**
+     * Loading state - shown when fetching facts
+     */
+    data object Loading : InterestingFactsUiState()
+
+    /**
+     * Success state - facts loaded successfully
+     * @param facts List of interesting cricket facts to display
+     * @param currentPage Current page index in the pager
+     */
+    data class Success(
+        val facts: List<InterestingFactDisplay>,
+        val currentPage: Int = 0
+    ) : InterestingFactsUiState()
+
+    /**
+     * Error state - shown when facts cannot be loaded
+     * @param message Error message to display
+     */
+    data class Error(
+        val message: String = "Unable to load facts. Please try again."
+    ) : InterestingFactsUiState()
+}

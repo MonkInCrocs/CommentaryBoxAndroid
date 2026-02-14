@@ -5,25 +5,34 @@ data class QuizUiState(
     val questions: List<QuizQuestionDisplay> = emptyList(),
     val currentQuestionIndex: Int = 0,
     val selectedAnswerIndex: Int? = null,
-    val answeredQuestions: Map<Int, Int> = emptyMap(),
+    val answeredQuestions: List<Int> = emptyList(),
     val isSubmitted: Boolean = false,
     val showResult: Boolean = false,
-    val result: QuizResultDisplay? = null,
-    val isLoading: Boolean = false,
-    val error: String? = null
+    val result: QuizResultDisplay? = null
 ) {
     val currentQuestion: QuizQuestionDisplay?
         get() = questions.getOrNull(currentQuestionIndex)
 
-    val progress: Float
-        get() = if (questions.isEmpty()) 0f else (currentQuestionIndex + 1).toFloat() / questions.size
+    val totalQuestions: Int
+        get() = questions.size
 
     val progressText: String
-        get() = "Question ${currentQuestionIndex + 1}/${questions.size}"
+        get() = "Question ${currentQuestionIndex + 1} of $totalQuestions"
 
-    val isLastQuestion: Boolean
-        get() = currentQuestionIndex == questions.size - 1
+    val progress: Float
+        get() = if (totalQuestions > 0) {
+            (currentQuestionIndex + 1).toFloat() / totalQuestions
+        } else 0f
 
     val canSubmit: Boolean
-        get() = selectedAnswerIndex != null
+        get() = selectedAnswerIndex != null && !isSubmitted
+
+    val isLastQuestion: Boolean
+        get() = currentQuestionIndex == totalQuestions - 1
+
+    val correctAnswers: Int
+        get() = answeredQuestions.count { it == questions.getOrNull(answeredQuestions.indexOf(it))?.correctAnswerIndex }
+
+    val currentScore: Int
+        get() = correctAnswers * 10 // 10 points per correct answer
 }

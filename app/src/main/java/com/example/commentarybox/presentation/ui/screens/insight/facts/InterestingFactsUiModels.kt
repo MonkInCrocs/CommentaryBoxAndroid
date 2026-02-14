@@ -1,75 +1,79 @@
-package com.example.commentarybox.presentation.ui.screens.insight.facts
+package com.example.commentarybox.presentation.screens.insight.facts
 
-data class CricketFactDisplay(
-    val id: String,
-    val question: String,
-    val answer: String,
-    val imageUrl: String? = null,
-    val category: String = ""  // Records, Players, History, Rules
+/**
+ * UI model for displaying interesting cricket facts
+ */
+data class InterestingFactDisplay(
+    val id: Int,
+    val factText: String,
+    val category: FactCategory = FactCategory.GENERAL
 )
 
-// Dummy data
-object InterestingFactsDummyData {
+/**
+ * Categories for organizing facts
+ */
+enum class FactCategory(val displayName: String) {
+    RECORDS("Records"),
+    PLAYERS("Players"),
+    HISTORY("History"),
+    RULES("Rules"),
+    GENERAL("General")
+}
+
+/**
+ * Sample facts for preview and initial testing
+ */
+object SampleFacts {
     val facts = listOf(
-        CricketFactDisplay(
-            id = "1",
-            question = "The only player to score 100 international centuries?",
-            answer = "Sachin Tendulkar",
-            category = "Records"
+        InterestingFactDisplay(
+            id = 1,
+            factText = "Sachin Tendulkar is the only player to score 100 international centuries",
+            category = FactCategory.RECORDS
         ),
-        CricketFactDisplay(
-            id = "2",
-            question = "Who hit the fastest century in ODI cricket?",
-            answer = "AB de Villiers (31 balls)",
-            category = "Records"
+        InterestingFactDisplay(
+            id = 2,
+            factText = "AB de Villiers scored the fastest ODI century in just 31 balls",
+            category = FactCategory.RECORDS
         ),
-        CricketFactDisplay(
-            id = "3",
-            question = "Which country hosted the first Cricket World Cup?",
-            answer = "England (1975)",
-            category = "History"
+        InterestingFactDisplay(
+            id = 3,
+            factText = "The first Cricket World Cup was held in England in 1975",
+            category = FactCategory.HISTORY
         ),
-        CricketFactDisplay(
-            id = "4",
-            question = "What is the highest individual score in Test cricket?",
-            answer = "Brian Lara (400 not out)",
-            category = "Records"
+        InterestingFactDisplay(
+            id = 4,
+            factText = "Brian Lara holds the record for highest Test score with 400 not out",
+            category = FactCategory.RECORDS
         ),
-        CricketFactDisplay(
-            id = "5",
-            question = "Who has taken the most wickets in Test cricket?",
-            answer = "Muttiah Muralitharan (800 wickets)",
-            category = "Records"
+        InterestingFactDisplay(
+            id = 5,
+            factText = "Muttiah Muralitharan took 800 Test wickets, the most by any bowler",
+            category = FactCategory.RECORDS
         ),
-        CricketFactDisplay(
-            id = "6",
-            question = "What does LBW stand for in cricket?",
-            answer = "Leg Before Wicket",
-            category = "Rules"
+        InterestingFactDisplay(
+            id = 6,
+            factText = "A cricket team has 11 players on the field",
+            category = FactCategory.RULES
         ),
-        CricketFactDisplay(
-            id = "7",
-            question = "Who is known as the 'God of Cricket'?",
-            answer = "Sachin Tendulkar",
-            category = "Players"
+        InterestingFactDisplay(
+            id = 7,
+            factText = "Yuvraj Singh hit 6 sixes in one over against England in 2007",
+            category = FactCategory.RECORDS
         ),
-        CricketFactDisplay(
-            id = "8",
-            question = "How many players are there in a cricket team?",
-            answer = "11 Players",
-            category = "Rules"
+        InterestingFactDisplay(
+            id = 8,
+            factText = "Lord's Cricket Ground in London is known as the 'Home of Cricket'",
+            category = FactCategory.HISTORY
         ),
-        CricketFactDisplay(
-            id = "9",
-            question = "Which stadium is known as the 'Home of Cricket'?",
-            answer = "Lord's Cricket Ground, London",
-            category = "History"
+        InterestingFactDisplay(
+            id = 9,
+            factText = "Virat Kohli averages over 50 in all three formats of international cricket",
+            category = FactCategory.PLAYERS
         ),
-        CricketFactDisplay(
-            id = "10",
-            question = "What is a hat-trick in cricket?",
-            answer = "Taking 3 wickets in 3 consecutive balls",
-            category = "Rules"
+        InterestingFactDisplay(
+            id = 10,
+            factText = "The cricket ball is made of cork and covered with leather",
+            category = FactCategory.RULES
         )
     )
 }

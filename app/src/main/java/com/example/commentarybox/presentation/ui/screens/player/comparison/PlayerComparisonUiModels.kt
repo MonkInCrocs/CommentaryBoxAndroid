@@ -2,38 +2,89 @@ package com.example.commentarybox.presentation.ui.screens.player.comparison
 
 /**
  * UI-specific models for Player Comparison screen
- * These are display models, not domain models
+ * Display-only models (UI layer)
  */
+
+/* ---------------- PLAYER ---------------- */
 
 data class PlayerComparisonDisplay(
     val id: String,
     val name: String,
     val country: String,
     val countryCode: String,
-    val role: String,
+    val role: PlayerRole,
     val imageUrl: String? = null
 )
 
-data class ComparisonStatDisplay(
-    val statName: String,
-    val playerOneValue: String,
-    val playerTwoValue: String,
-    val playerOneProgress: Float, // 0.0 to 1.0 for bar width
-    val playerTwoProgress: Float  // 0.0 to 1.0 for bar width
-)
+enum class PlayerRole {
+    BATTER,
+    BOWLER,
+    ALL_ROUNDER
+}
+
+/* ---------------- FORMAT ---------------- */
 
 enum class CricketFormat {
     TEST, ODI, T20I
 }
 
-// Dummy data for preview/testing
+/* ---------------- SECTIONS ---------------- */
+
+data class ComparisonSectionUiModel(
+    val title: String,
+    val type: SectionType,
+    val stats: List<ComparisonStatDisplay>
+)
+
+enum class SectionType {
+    BATTING,
+    BOWLING,
+    ALL_ROUNDER_BATTING,
+    ALL_ROUNDER_BOWLING
+}
+
+/* ---------------- STATS ---------------- */
+
+data class ComparisonStatDisplay(
+    val statKey: StatKey,
+    val label: String,
+    val playerOneValue: String,
+    val playerTwoValue: String,
+    val playerOneProgress: Float, // 0f–1f
+    val playerTwoProgress: Float  // 0f–1f
+)
+
+enum class StatKey {
+    // Batting
+    MATCHES,
+    INNINGS,
+    RUNS,
+    AVERAGE,
+    STRIKE_RATE,
+    HIGH_SCORE,
+    FIFTIES,
+    HUNDREDS,
+
+    // Bowling
+    WICKETS,
+    BOWLING_AVERAGE,
+    ECONOMY,
+    BOWLING_STRIKE_RATE,
+    BEST_BOWLING,
+    THREE_WICKET_HAUL,
+    FIVE_WICKET_HAUL
+}
+
+/* ---------------- DUMMY DATA (PREVIEW) ---------------- */
+
 object PlayerComparisonDummyData {
+
     val kohli = PlayerComparisonDisplay(
         id = "1",
         name = "Virat Kohli",
         country = "India",
         countryCode = "IND",
-        role = "Batsman"
+        role = PlayerRole.BATTER
     )
 
     val rohit = PlayerComparisonDisplay(
@@ -41,14 +92,39 @@ object PlayerComparisonDummyData {
         name = "Rohit Sharma",
         country = "India",
         countryCode = "IND",
-        role = "Batsman"
+        role = PlayerRole.BATTER
     )
 
-    val sampleStats = listOf(
-        ComparisonStatDisplay("Matches", "308", "276", 0.85f, 0.76f),
-        ComparisonStatDisplay("Runs", "14,325", "11,429", 0.95f, 0.76f),
-        ComparisonStatDisplay("Average", "58.67", "44.53", 0.88f, 0.67f),
-        ComparisonStatDisplay("Strike Rate", "93.32", "92.86", 0.72f, 0.71f),
-        ComparisonStatDisplay("High Score", "183", "264", 0.48f, 0.70f)
+    val battingSection = ComparisonSectionUiModel(
+        title = "Batting",
+        type = SectionType.BATTING,
+        stats = listOf(
+            ComparisonStatDisplay(
+                statKey = StatKey.MATCHES,
+                label = "Matches",
+                playerOneValue = "308",
+                playerTwoValue = "276",
+                playerOneProgress = 0.85f,
+                playerTwoProgress = 0.76f
+            ),
+            ComparisonStatDisplay(
+                statKey = StatKey.RUNS,
+                label = "Runs",
+                playerOneValue = "14,325",
+                playerTwoValue = "11,429",
+                playerOneProgress = 0.95f,
+                playerTwoProgress = 0.76f
+            ),
+            ComparisonStatDisplay(
+                statKey = StatKey.AVERAGE,
+                label = "Average",
+                playerOneValue = "58.67",
+                playerTwoValue = "44.53",
+                playerOneProgress = 0.88f,
+                playerTwoProgress = 0.67f
+            )
+        )
     )
+
+    val sections = listOf(battingSection)
 }

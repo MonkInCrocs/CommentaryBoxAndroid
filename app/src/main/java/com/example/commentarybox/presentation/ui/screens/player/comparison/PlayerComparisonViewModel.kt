@@ -10,17 +10,37 @@ import javax.inject.Inject
 @HiltViewModel
 class PlayerComparisonViewModel @Inject constructor() : ViewModel() {
 
-    private val _uiState = MutableStateFlow(getInitialState())
+    private val _uiState = MutableStateFlow(createInitialState())
     val uiState: StateFlow<PlayerComparisonUiState> = _uiState.asStateFlow()
 
     fun selectFormat(format: CricketFormat) {
-        _uiState.value = _uiState.value.copy(selectedFormat = format)
+        _uiState.value = _uiState.value.copy(
+            selectedFormat = format,
+            sections = buildSections(format)
+        )
     }
 
-    private fun getInitialState() = PlayerComparisonUiState(
-        playerOne = PlayerComparisonDummyData.kohli,
-        playerTwo = PlayerComparisonDummyData.rohit,
-        selectedFormat = CricketFormat.ODI,
-        comparisonStats = PlayerComparisonDummyData.sampleStats
-    )
+    private fun createInitialState(): PlayerComparisonUiState {
+        val defaultFormat = CricketFormat.ODI
+        return PlayerComparisonUiState(
+            playerOne = PlayerComparisonDummyData.kohli,
+            playerTwo = PlayerComparisonDummyData.rohit,
+            selectedFormat = defaultFormat,
+            sections = buildSections(defaultFormat)
+        )
+    }
+
+    /**
+     * 🔥 Core logic: build role-specific sections
+     */
+    private fun buildSections(format: CricketFormat): List<ComparisonSectionUiModel> {
+        // For now dummy data; later API + format logic goes here
+        return listOf(
+            PlayerComparisonDummyData.battingSection
+            // Later:
+            // bowlingSection
+            // allRounderBattingSection
+            // allRounderBowlingSection
+        )
+    }
 }

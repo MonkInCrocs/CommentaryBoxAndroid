@@ -107,20 +107,42 @@ fun PlayerComparisonScreenContent(
                 )
             }
 
-            items(uiState.comparisonStats) { stat ->
-                ComparisonStatBar(
-                    stat = stat,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                )
+            uiState.sections.forEach { section ->
+
+                // 🔹 SECTION TITLE (e.g. Batting, Bowling)
+                item {
+                    Text(
+                        text = section.title,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Bold
+                        ),
+                        modifier = Modifier.padding(
+                            start = 16.dp,
+                            top = 24.dp,
+                            bottom = 8.dp
+                        )
+                    )
+                }
+
+                // 🔹 SECTION KE ANDAR KE STATS
+                items(section.stats) { stat ->
+                    ComparisonStatBar(
+                        stat = stat,
+                        modifier = Modifier.padding(
+                            horizontal = 16.dp,
+                            vertical = 8.dp
+                        )
+                    )
+                }
             }
 
+            /* ---------- BOTTOM SPACING ---------- */
             item {
                 Spacer(modifier = Modifier.height(80.dp))
             }
         }
     }
 }
-
 @Composable
 fun PlayerComparisonHeader(
     playerOne: PlayerComparisonDisplay,
@@ -309,7 +331,7 @@ fun ComparisonStatBar(
     ) {
         // Stat Name
         Text(
-            text = stat.statName,
+            text = stat.label,
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontWeight = FontWeight.Medium
             ),
@@ -419,7 +441,7 @@ fun PlayerComparisonScreenPreview() {
         playerOne = PlayerComparisonDummyData.kohli,
         playerTwo = PlayerComparisonDummyData.rohit,
         selectedFormat = CricketFormat.ODI,
-        comparisonStats = PlayerComparisonDummyData.sampleStats
+        sections = PlayerComparisonDummyData.sections
     )
 
     CommentaryBoxTheme {
