@@ -2,13 +2,11 @@ package com.example.commentarybox.presentation.ui.screens.challenges.quiz
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -24,21 +22,19 @@ class QuizViewModel @Inject constructor(
     }
 
     private fun loadQuestions() {
-        viewModelScope.launch {
-            val challengeType = savedStateHandle.get<String>("challengeType") ?: "Famous Records"
+        val challengeType = savedStateHandle.get<String>("challengeType") ?: "Famous Records"
 
-            val questions = when (challengeType) {
-                "Famous Records" -> QuizDummyData.famousRecordsQuestions
-                "Player Nicknames" -> QuizDummyData.playerNicknamesQuestions
-                else -> QuizDummyData.famousRecordsQuestions
-            }
+        val questions = when (challengeType) {
+            "Famous Records" -> QuizDummyData.famousRecordsQuestions
+            "Player Nicknames" -> QuizDummyData.playerNicknamesQuestions
+            else -> QuizDummyData.famousRecordsQuestions
+        }
 
-            _uiState.update {
-                it.copy(
-                    challengeName = challengeType,
-                    questions = questions
-                )
-            }
+        _uiState.update {
+            it.copy(
+                challengeName = challengeType,
+                questions = questions
+            )
         }
     }
 
@@ -52,8 +48,7 @@ class QuizViewModel @Inject constructor(
         val currentState = _uiState.value
         val selectedIndex = currentState.selectedAnswerIndex ?: return
 
-        val updatedAnswers = currentState.answeredQuestions +
-                (currentState.currentQuestionIndex to selectedIndex)
+        val updatedAnswers = currentState.answeredQuestions + selectedIndex
 
         _uiState.update {
             it.copy(
@@ -84,9 +79,9 @@ class QuizViewModel @Inject constructor(
         val totalQuestions = currentState.questions.size
 
         var correctCount = 0
-        currentState.answeredQuestions.forEach { (questionIndex, selectedIndex) ->
-            val question = currentState.questions[questionIndex]
-            if (selectedIndex == question.correctAnswerIndex) {
+        currentState.answeredQuestions.forEachIndexed { questionIndex, selectedIndex ->
+            val question = currentState.questions.getOrNull(questionIndex)
+            if (selectedIndex == question?.correctAnswerIndex) {
                 correctCount++
             }
         }
@@ -98,7 +93,13 @@ class QuizViewModel @Inject constructor(
             totalQuestions = totalQuestions,
             correctAnswers = correctCount,
             wrongAnswers = wrongCount,
-            scorePercentage = percentage
+            scorePercentage = percentage,
+            message = when {
+                percentage >= 90 -> "Outstanding! You're a cricket expert! 🏆"
+                percentage >= 70 -> "Great job! You know your cricket well! 🎉"
+                percentage >= 50 -> "Good effort! Keep learning! 👍"
+                else -> "Keep practicing! You'll get better! 💪"
+            }
         )
 
         _uiState.update {

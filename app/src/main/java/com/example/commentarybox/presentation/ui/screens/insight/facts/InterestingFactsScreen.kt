@@ -114,47 +114,15 @@ private fun FactsPager(
         onPageChanged(pagerState.currentPage)
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        VerticalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxSize()
-        ) { page ->
-            FactCard(
-                fact = facts[page],
-                currentIndex = page + 1,
-                totalFacts = facts.size
-            )
-        }
-
-        // Vertical page indicators at bottom right
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 24.dp, bottom = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            repeat(minOf(facts.size, 5)) { index ->
-                val isActive = when {
-                    facts.size <= 5 -> index == pagerState.currentPage
-                    pagerState.currentPage < 2 -> index == pagerState.currentPage
-                    pagerState.currentPage >= facts.size - 2 -> {
-                        index == (pagerState.currentPage - (facts.size - 5))
-                    }
-                    else -> index == 2
-                }
-
-                Box(
-                    modifier = Modifier
-                        .size(if (isActive) 10.dp else 6.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (isActive) SelectionPurple
-                            else OnDark.copy(alpha = 0.3f)
-                        )
-                )
-            }
-        }
+    VerticalPager(
+        state = pagerState,
+        modifier = Modifier.fillMaxSize()
+    ) { page ->
+        FactCard(
+            fact = facts[page],
+            currentIndex = page + 1,
+            totalFacts = facts.size
+        )
     }
 }
 
