@@ -4,87 +4,55 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.commentarybox.data.mapper.toMatchDetailsUi
-import com.example.commentarybox.domain.repository.MatchDetailsRepository
+import com.example.commentarybox.domain.models.DetailedMatchData
+import com.example.commentarybox.domain.usecases.match.GetMatchDetailsUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import androidx.lifecycle.viewModelScope
-import com.example.commentarybox.domain.models.Match
-import com.example.commentarybox.domain.repository.MatchRepository
-import com.example.commentarybox.presentation.ui.mappers.toLiveMatchUi
-import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.jan.supabase.SupabaseClient
-import io.github.jan.supabase.postgrest.from
-import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 
 @HiltViewModel
 class MatchDetailsViewModel @Inject constructor(
-    private val repository: MatchRepository
+    private val getMatchDetailsUseCase: GetMatchDetailsUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<MatchDetailsUiState?>(null)
     val uiState: StateFlow<MatchDetailsUiState?> = _uiState
 
+    private val _matchData = MutableStateFlow<DetailedMatchData?>(null)
+    val matchData: StateFlow<DetailedMatchData?> = _matchData
+
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading
-    fun loadMatch(matchId: Int) {
+
+    fun loadMatch(matchId: Int, isLive: Boolean = true, isUpcoming: Boolean = false) {
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                val match: Match? = repository.getMatchDetails(matchId)
+                val match = getMatchDetailsUseCase(matchId, isLive, isUpcoming)
+                _matchData.value = match
+                
+                // Keep UI State for backward compatibility or refactor screen to use matchData directly
                 val ui = match?.toMatchDetailsUi()
-                // ✅ ADD LOG HERE
-                Log.d(
-                    "SCORECARD_DEBUG",
-                    "innings=${ui?.scorecard?.innings?.size}"
-                )
                 _uiState.value = ui
+                
+                Log.d("MATCH_DETAILS", "Loaded match details for $matchId")
             } catch (e: Exception) {
-                Log.e("MATCH_DETAILS", "Failed", e)
+                Log.e("MATCH_DETAILS", "Failed to load match details", e)
+                _matchData.value = null
                 _uiState.value = null
             } finally {
                 _isLoading.value = false
             }
         }
     }
+
     fun onTabSelected(tab: MatchTab) {
         _uiState.update { it?.copy(selectedTab = tab) }
     }
 }
-
-//@HiltViewModel
-//class MatchDetailsViewModel @Inject constructor(
-//    private val supabase: SupabaseClient
-//) : ViewModel() {
-//
-//    private val _uiState = MutableStateFlow<MatchDetailsUiState?>(null)
-//    val uiState: StateFlow<MatchDetailsUiState?> = _uiState
-//
-//    fun loadMatch(matchId: Int) {
-//        viewModelScope.launch {
-//            try {
-//                val match = supabase
-//                    .from("match")
-//                    .select { filter { eq("matchid", matchId) } }
-//                    .decodeSingleOrNull<Match>()
-//
-//                match?.let {
-//                    _uiState.value = it.toMatchDetailsUi()
-//                }
-//            } catch (e: Exception) {
-//                e.printStackTrace()
-//            }
-//        }
-//    }
-//    fun onTabSelected(tab: MatchTab) {
-//        _uiState.update { it?.copy(selectedTab = tab) }
-//    }
-//}
-
-/* ---------- Match Type ---------- */
 
 enum class MatchType {
     LIVE,

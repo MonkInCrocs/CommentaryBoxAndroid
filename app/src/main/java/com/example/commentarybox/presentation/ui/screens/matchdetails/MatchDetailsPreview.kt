@@ -1,5 +1,7 @@
 package com.example.commentarybox.presentation.ui.screens.matchdetails
 
+import com.example.commentarybox.domain.models.DetailedMatchData
+
 import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -283,11 +285,31 @@ fun MatchDetailsFullPreview() {
             )
         )
     }
+    val detailedData = DetailedMatchData(
+        matchId = 101,
+        matchType = "ODI Match",
+        team1Id = 1001,
+        team2Id = 1002,
+        venue = "Wankhede Stadium, Mumbai",
+        startTime = "12 April 2025 • 7:30 PM IST",
+        status = "India need 45 runs in 30 balls",
+        team1Name = "India",
+        team1Code = "IND",
+        team2Name = "Australia",
+        team2Code = "AUS",
+        team1Runs = 276,
+        team1Wickets = 7,
+        team1Overs = 50.0,
+        team2Runs = 266,
+        team2Wickets = 4,
+        team2Overs = 45.0,
+        batting = emptyList(),
+        bowling = emptyList()
+    )
+
     CommentaryBoxTheme {
         MatchDetailsContent(
-            ui = previewState,
-            onBack = {},
-            onTabSelected = {}
+            data = detailedData
         )
     }
 }

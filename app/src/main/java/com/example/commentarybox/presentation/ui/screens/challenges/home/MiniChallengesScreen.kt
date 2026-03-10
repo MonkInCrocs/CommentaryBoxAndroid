@@ -385,7 +385,7 @@ fun ProgressStatsCard(
                 icon = "✅"
             )
 
-            Divider(
+            VerticalDivider(
                 modifier = Modifier
                     .width(1.dp)
                     .height(50.dp),
@@ -398,7 +398,7 @@ fun ProgressStatsCard(
                 icon = "🔥"
             )
 
-            Divider(
+            VerticalDivider(
                 modifier = Modifier
                     .width(1.dp)
                     .height(50.dp),

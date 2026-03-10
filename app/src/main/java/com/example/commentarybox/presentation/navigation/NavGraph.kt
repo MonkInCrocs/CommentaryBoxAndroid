@@ -11,30 +11,56 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import io.github.jan.supabase.auth.status.SessionStatus
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.commentarybox.data.supabase.SupabaseClient
+import io.github.jan.supabase.auth.auth
 import com.example.commentarybox.presentation.ui.components.navigation.CustomBottomNavBar
+import com.example.commentarybox.presentation.ui.screens.auth.LoginScreen
 import com.example.commentarybox.presentation.ui.screens.home.HomeScreen
 import com.example.commentarybox.presentation.ui.screens.matchdetails.MatchDetailsScreen
 import com.example.commentarybox.presentation.ui.screens.matchdetails.MatchDetailsUiState
 import com.example.commentarybox.presentation.ui.screens.matchdetails.MatchDetailsViewModel
 import com.example.commentarybox.presentation.ui.screens.matchdetails.MatchTab
+import com.example.commentarybox.domain.models.Player
 import com.example.commentarybox.presentation.ui.screens.rankings.RankingFormat
 import com.example.commentarybox.presentation.ui.screens.rankings.RankingsScreen
 import com.example.commentarybox.presentation.ui.screens.rankings.RankingsViewModel
-import com.example.commentarybox.presentation.ui.screens.team.details.TeamHomeScreen
 import com.example.commentarybox.presentation.ui.screens.tournaments.TournamentCategory
 import com.example.commentarybox.presentation.ui.screens.tournaments.TournamentsScreen
+import com.example.commentarybox.presentation.ui.screens.insight.rules.RulesTableScreen
+import com.example.commentarybox.presentation.ui.screens.insight.facts.FactsTableScreen
+import com.example.commentarybox.presentation.ui.screens.insight.venues.VenuesTableScreen
+import com.example.commentarybox.presentation.ui.screens.tournaments.TournamentMatchListScreen
+import com.example.commentarybox.presentation.ui.screens.insight.InsightCentreScreen
+import com.example.commentarybox.presentation.ui.screens.insight.InsightDummyData
+import com.example.commentarybox.presentation.ui.screens.insight.rules.RuleDetailScreen
+import com.example.commentarybox.presentation.ui.screens.insight.facts.InterestingFactsScreen
+import com.example.commentarybox.presentation.ui.screens.insight.facts.InterestingFactDisplay
+import com.example.commentarybox.presentation.ui.screens.insight.facts.FactCategory
+import com.example.commentarybox.presentation.ui.screens.insight.venues.VenueDetailScreen
+import com.example.commentarybox.presentation.ui.screens.team.details.TeamHomeScreen
+import com.example.commentarybox.presentation.ui.screens.team.details.TeamGridScreen
+import com.example.commentarybox.presentation.ui.screens.team.details.TeamDetailsScreen
+import com.example.commentarybox.presentation.ui.screens.player.details.PlayerDetailsScreen
+import com.example.commentarybox.presentation.ui.screens.player.details.PlayerListScreen
+
 
 /**
  * COMPLETE APP NAVIGATION GRAPH
@@ -45,9 +71,28 @@ import com.example.commentarybox.presentation.ui.screens.tournaments.Tournaments
 fun AppNavGraph() {
     val navController = rememberNavController()
 
-    val currentRoute = navController
-        .currentBackStackEntryAsState().value
-        ?.destination?.route
+    val currentBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = currentBackStackEntry?.destination?.route
+
+    // Auth State Check using sessionStatus flow for robust persistence
+    val sessionStatus by SupabaseClient.client.auth.sessionStatus.collectAsState(SessionStatus.Initializing)
+    
+    // Determine session and loading state
+    val session = (sessionStatus as? SessionStatus.Authenticated)?.session
+    val isInitialized = sessionStatus !is SessionStatus.Initializing
+    
+    val startDestination = if (session == null) Screen.Login.route else Screen.Home.route
+
+    if (!isInitialized) {
+        // App-wide loading screen while verifying session
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(color = Color(0xFFF9EA32))
+        }
+        return
+    }
 
     Scaffold(
         bottomBar = {
@@ -71,9 +116,23 @@ fun AppNavGraph() {
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = Screen.Home.route,
+            startDestination = startDestination,
             modifier = Modifier.padding(padding)
         ) {
+            
+            // ==========================================
+            // AUTH SCREENS
+            // ==========================================
+            
+            composable(Screen.Login.route) {
+                LoginScreen(
+                    onSignInSuccess = {
+                        navController.navigate(Screen.Home.route) {
+                            popUpTo(Screen.Login.route) { inclusive = true }
+                        }
+                    }
+                )
+            }
 
             // ==========================================
             // BOTTOM NAVIGATION SCREENS
@@ -81,14 +140,12 @@ fun AppNavGraph() {
 
             composable(Screen.Home.route) {
                 HomeScreen(
+                    navController = navController,
                     onNavigateToTeams = {
                         navController.navigate(Screen.TeamList.route)
                     },
                     onNavigateToFavorites = {
                         navController.navigate(Screen.Favourites.route)
-                    },
-                    onNavigateToComparison = {
-                        navController.navigate(Screen.PlayerComparison.route)
                     },
                     onNavigateToPerformers = {
                         navController.navigate(Screen.TopPerformers.route)
@@ -106,14 +163,21 @@ fun AppNavGraph() {
             }
 
             composable(Screen.Tournaments.route) {
-                var selectedCategory by rememberSaveable {
-                    mutableStateOf(TournamentCategory.ALL)
-                }
+                val viewModel: com.example.commentarybox.presentation.ui.screens.tournaments.TournamentsViewModel = hiltViewModel()
+                val upcomingMatches by viewModel.upcomingMatches.collectAsStateWithLifecycle()
+                val previousMatches by viewModel.previousMatches.collectAsStateWithLifecycle()
+                val pointsTables by viewModel.pointsTables.collectAsStateWithLifecycle()
+                val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+                val error by viewModel.error.collectAsStateWithLifecycle()
+                
                 TournamentsScreen(
-                    sections = listOf(),
-                    selectedCategory = selectedCategory,
-                    onCategorySelected = {newCategory ->
-                        selectedCategory = newCategory
+                    upcomingMatches = upcomingMatches,
+                    previousMatches = previousMatches,
+                    pointsTables = pointsTables,
+                    isLoading = isLoading,
+                    error = error,
+                    onMatchClick = { matchId ->
+                        navController.navigate(Screen.MatchDetails.createRoute(matchId))
                     }
                 )
             }
@@ -124,7 +188,6 @@ fun AppNavGraph() {
                 LaunchedEffect(Unit) { viewModel.loadRankings(RankingFormat.TEST) }
                 RankingsScreen(
                     teams = ui.teams,
-                    players = ui.players,
                     selectedFormat = ui.selectedFormat,
                     onFormatChange = {format ->
                         viewModel.loadRankings(format)
@@ -139,7 +202,9 @@ fun AppNavGraph() {
             }
 
             composable(Screen.Profile.route) {
-                ProfileScreenPlaceholder(
+                val viewModel: com.example.commentarybox.presentation.ui.screens.profile.ProfileViewModel = hiltViewModel()
+                com.example.commentarybox.presentation.ui.screens.profile.ProfileDashboard(
+                    viewModel = viewModel,
                     onBack = { navController.popBackStack() }
                 )
             }
@@ -150,19 +215,66 @@ fun AppNavGraph() {
 
             composable(Screen.TeamList.route) {
                 TeamHomeScreen(
+                    onBack = { navController.popBackStack() },
                     onTeamTypeSelected = { teamType ->
-                        navController.navigate(
-                            Screen.PlayerList.createRoute(teamType)
-                        )
+                        navController.navigate(Screen.TeamGrid.createRoute(teamType))
                     }
                 )
             }
 
-            composable(Screen.PlayerComparison.route) {
-                PlayerComparisonScreenPlaceholder(
-                    onBack = { navController.popBackStack() }
+            composable(
+                route = Screen.TeamGrid.route,
+                arguments = listOf(navArgument("teamType") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val teamType = backStackEntry.arguments?.getString("teamType") ?: ""
+                TeamGridScreen(
+                    teamType = teamType,
+                    onBack = { navController.popBackStack() },
+                    onTeamClick = { team ->
+                        navController.navigate(Screen.TeamView.createRoute(team.id.toString()))
+                    }
                 )
             }
+
+            composable(
+                route = Screen.TeamView.route,
+                arguments = listOf(navArgument("teamId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val teamId = backStackEntry.arguments?.getString("teamId") ?: ""
+                TeamDetailsScreen(
+                    teamId = teamId,
+                    onBack = { navController.popBackStack() },
+                    onViewSquad = { id ->
+                        navController.navigate(Screen.PlayerList.createRoute(id))
+                    }
+                )
+            }
+
+            composable(
+                route = Screen.PlayerList.route,
+                arguments = listOf(navArgument("teamId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val teamId = backStackEntry.arguments?.getString("teamId") ?: ""
+                PlayerListScreen(
+                    teamId = teamId,
+                    onNavigateBack = { navController.popBackStack() },
+                    onPlayerClick = { player ->
+                        navController.navigate(Screen.PlayerDetails.createRoute(player.id.toString()))
+                    }
+                )
+            }
+
+            composable(
+                route = Screen.PlayerDetails.route,
+                arguments = listOf(navArgument("playerId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val playerId = backStackEntry.arguments?.getString("playerId") ?: ""
+                PlayerDetailsScreen(
+                    playerId = playerId,
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
 
             composable(Screen.TopPerformers.route) {
                 TopPerformersScreenPlaceholder(
@@ -171,32 +283,79 @@ fun AppNavGraph() {
             }
 
             composable(Screen.InsightCentre.route) {
-                InsightCentreScreenPlaceholder(
+                InsightCentreScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onRulesClick = { navController.navigate(Screen.RulesTable.route) },
+                    onFactsClick = { navController.navigate(Screen.FactsTable.route) },
+                    onVenueClick = { navController.navigate(Screen.VenuesTable.route) }
+                )
+            }
+
+            composable(Screen.RulesTable.route) {
+                RulesTableScreen(
                     onBack = { navController.popBackStack() },
-                    onInterestingFactsClick = {
-                        navController.navigate(Screen.InterestingFacts.route)
+                    onRuleClick = { rule ->
+                        navController.navigate("rule_detail/${rule.id}")
                     }
                 )
             }
 
-            composable(Screen.InterestingFacts.route) {
-                InterestingFactsScreenPlaceholder(
+            composable(Screen.FactsTable.route) {
+                FactsTableScreen(
                     onBack = { navController.popBackStack() }
                 )
             }
 
-            // ==========================================
-            // DETAIL SCREENS WITH PARAMETERS
-            // ==========================================
+            composable(Screen.VenuesTable.route) {
+                VenuesTableScreen(
+                    onBack = { navController.popBackStack() },
+                    onVenueClick = { venue ->
+                        navController.navigate("venue_detail/${venue.id}")
+                    }
+                )
+            }
 
             composable(
-                route = Screen.TournamentDetails.route,
-                arguments = listOf(navArgument("tournamentId") { type = NavType.StringType })
+                route = "rule_detail/{ruleId}",
+                arguments = listOf(navArgument("ruleId") { type = NavType.StringType })
             ) { backStackEntry ->
-                val tournamentId = backStackEntry.arguments?.getString("tournamentId") ?: ""
-                TournamentDetailsScreenPlaceholder(
-                    tournamentId = tournamentId,
-                    onBack = { navController.popBackStack() }
+                val ruleId = backStackEntry.arguments?.getString("ruleId") ?: ""
+                val viewModel: com.example.commentarybox.presentation.ui.screens.insight.rules.RulesViewModel = hiltViewModel()
+                val uiState by viewModel.uiState.collectAsState()
+                
+                if (uiState is com.example.commentarybox.presentation.ui.screens.insight.rules.RulesUiState.Success) {
+                    val rules = (uiState as com.example.commentarybox.presentation.ui.screens.insight.rules.RulesUiState.Success).rules
+                    val rule = rules.find { it.id == ruleId }
+                    if (rule != null) {
+                        RuleDetailScreen(
+                            rule = rule,
+                            onNavigateBack = { navController.popBackStack() }
+                        )
+                    }
+                }
+            }
+
+            composable(
+                route = "venue_detail/{venueId}",
+                arguments = listOf(navArgument("venueId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val venueId = backStackEntry.arguments?.getString("venueId")?.toIntOrNull() ?: return@composable
+                
+                val viewModel: com.example.commentarybox.presentation.ui.screens.insight.venues.VenuesViewModel = hiltViewModel()
+                val uiState by viewModel.uiState.collectAsState()
+                
+                if (uiState is com.example.commentarybox.presentation.ui.screens.insight.venues.VenuesUiState.Success) {
+                    val venues = (uiState as com.example.commentarybox.presentation.ui.screens.insight.venues.VenuesUiState.Success).venues
+                    val venue = venues.find { it.id == venueId }
+                    if (venue != null) {
+                        VenueDetailScreen(venue = venue, onNavigateBack = { navController.popBackStack() })
+                    }
+                }
+            }
+
+            composable(Screen.InterestingFacts.route) {
+                InterestingFactsScreen(
+                    onNavigateBack = { navController.popBackStack() }
                 )
             }
 
@@ -214,28 +373,6 @@ fun AppNavGraph() {
                     onBack = { navController.popBackStack() }
                 )
             }
-
-            composable(
-                route = Screen.PlayerDetails.route,
-                arguments = listOf(navArgument("playerId") { type = NavType.StringType })
-            ) { backStackEntry ->
-                val playerId = backStackEntry.arguments?.getString("playerId") ?: ""
-                PlayerDetailsScreenPlaceholder(
-                    playerId = playerId,
-                    onBack = { navController.popBackStack() }
-                )
-            }
-
-            composable(
-                route = Screen.PlayerList.route,
-                arguments = listOf(navArgument("teamId") { type = NavType.StringType })
-            ) { backStackEntry ->
-                val teamId = backStackEntry.arguments?.getString("teamId") ?: ""
-                PlayerListScreenPlaceholder(
-                    teamId = teamId,
-                    onBack = { navController.popBackStack() }
-                )
-            }
         }
     }
 }
@@ -245,7 +382,6 @@ private fun shouldShowBottomBar(currentRoute: String?): Boolean {
         Screen.Home.route,
         Screen.Tournaments.route,
         Screen.Rankings.route,
-        Screen.Favourites.route,
         Screen.Profile.route -> true
         else -> false
     }
@@ -275,10 +411,6 @@ fun TeamListScreenPlaceholder(onBack: () -> Unit, onTeamClick: (String) -> Unit)
     PlaceholderScreenWithBack("Team List", onBack)
 }
 
-@Composable
-fun PlayerComparisonScreenPlaceholder(onBack: () -> Unit) {
-    PlaceholderScreenWithBack("Player Comparison", onBack)
-}
 
 @Composable
 fun TopPerformersScreenPlaceholder(onBack: () -> Unit) {

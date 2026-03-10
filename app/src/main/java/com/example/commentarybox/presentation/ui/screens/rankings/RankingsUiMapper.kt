@@ -1,6 +1,5 @@
 package com.example.commentarybox.presentation.ui.screens.rankings
 
-import com.example.commentarybox.domain.models.PlayerRanking
 import com.example.commentarybox.domain.models.TeamRanking
 import com.example.commentarybox.presentation.ui.theme.TeamColors
 
@@ -14,18 +13,5 @@ fun TeamRanking.toUi(): TeamRankingUi {
         matches = matches,
         teamColor = TeamColors.get(teamShort),
         teamLogoKey = imageUrl
-    )
-}
-
-fun PlayerRanking.toUi(): PlayerRankingUi {
-    return PlayerRankingUi(
-        rank = rank,
-        name = playerName,
-        team = teamName,
-        points = points,
-        role = role,
-        format = format,
-        teamColor = TeamColors.get(teamName),
-        imageUrl = imageUrl
     )
 }

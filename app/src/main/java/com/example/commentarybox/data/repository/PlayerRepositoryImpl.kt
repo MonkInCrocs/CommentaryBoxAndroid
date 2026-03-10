@@ -2,8 +2,11 @@ package com.example.commentarybox.data.repository
 
 import com.example.commentarybox.domain.models.Player
 import com.example.commentarybox.domain.repository.PlayerRepository
+import com.example.commentarybox.data.mapper.toDomain
+import com.example.commentarybox.data.supabase.SupabasePlayer
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.query.Columns
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -17,21 +20,29 @@ class PlayerRepositoryImpl @Inject constructor(
             .select {
                 filter { eq("id", playerId) }
             }
-            .decodeSingleOrNull<Player>()
+            .decodeSingleOrNull<SupabasePlayer>()
+            ?.toDomain()
     }
 
     override suspend fun getAllPlayers(): List<Player> {
         return supabase.from("players")
             .select()
-            .decodeList<Player>()
+            .decodeList<SupabasePlayer>()
+            .map { it.toDomain() }
     }
 
     override suspend fun getPlayersByTeam(teamId: Int): List<Player> {
         return supabase.from("players")
             .select {
-                filter { eq("ipl_team_id", teamId) }
+                filter {
+                    or {
+                        eq("ipl_team_id", teamId)
+                        eq("national_team_id", teamId)
+                    }
+                }
             }
-            .decodeList<Player>()
+            .decodeList<SupabasePlayer>()
+            .map { it.toDomain() }
     }
 
     override suspend fun searchPlayers(query: String): List<Player> {
@@ -41,6 +52,7 @@ class PlayerRepositoryImpl @Inject constructor(
                     ilike("name", "%$query%")
                 }
             }
-            .decodeList<Player>()
+            .decodeList<SupabasePlayer>()
+            .map { it.toDomain() }
     }
 }

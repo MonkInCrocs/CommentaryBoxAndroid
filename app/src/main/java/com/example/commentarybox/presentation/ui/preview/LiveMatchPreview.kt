@@ -14,6 +14,7 @@ fun LiveMatchPreview() {
     LiveMatchCard(
         match = LiveMatchUi(
             matchId = 1,
+            matchType = "T20I",
             teamAName = "India",
             teamAShort = "IND",
             teamALogoKey = "IND",

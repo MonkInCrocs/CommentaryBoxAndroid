@@ -1,51 +1,28 @@
 package com.example.commentarybox.data.repository
 
 import com.example.commentarybox.data.supabase.SupabaseClient
-import com.example.commentarybox.data.supabase.SupabaseMatch
-import com.example.commentarybox.domain.models.Match
+import com.example.commentarybox.domain.models.*
 import com.example.commentarybox.domain.repository.MatchRepository
 import javax.inject.Inject
 import android.util.Log
-import com.example.commentarybox.data.mapper.toDomain
-import com.example.commentarybox.domain.repository.VenueRepository
 
-class MatchRepositoryImpl @Inject constructor(
-    private val supabaseClient: SupabaseClient,
-    private val venueRepository: VenueRepository
-) : MatchRepository {
+class MatchRepositoryImpl @Inject constructor() : MatchRepository {
 
-    override suspend fun getLiveMatches(): List<Match> {
-        val matches: List<SupabaseMatch> = supabaseClient.getMatches() // Add filters if needed
+    override suspend fun getLiveMatches(): List<DBLiveMatch> {
+        val matches = SupabaseClient.getLiveMatches()
         Log.d("DB_REPO", "Live matches fetched: ${matches.size}")
-        val venueIds = matches.mapNotNull { it.venue }.distinct()
-        val venues = venueRepository.getVenuesByIds(venueIds)
-        val venueMap = venues.associateBy { it.id }
-        return matches.map { it.toDomain(venue = venueMap[it.venue], isLive = true) }
+        return matches
     }
 
-    override suspend fun getUpcomingMatches(): List<Match> {
-        val matches: List<SupabaseMatch> = supabaseClient.getMatches() // Filter by future startTime if needed
-
-        val venueIds = matches.mapNotNull { it.venue }.distinct()
-        val venues = venueRepository.getVenuesByIds(venueIds)
-        val venueMap = venues.associateBy { it.id }
-
-        return matches.map { it.toDomain(venue = venueMap[it.venue], isUpcoming = true) }
+    override suspend fun getUpcomingMatches(): List<DBUpcomingMatch> {
+        val matches = SupabaseClient.getUpcomingMatches()
+        Log.d("DB_REPO", "Upcoming matches fetched: ${matches.size}")
+        return matches
     }
 
-    override suspend fun getPreviousMatches(): List<Match> {
-        val matches: List<SupabaseMatch> = supabaseClient.getMatches() // Filter by past startTime if needed
-
-        val venueIds = matches.mapNotNull { it.venue }.distinct()
-        val venues = venueRepository.getVenuesByIds(venueIds)
-        val venueMap = venues.associateBy { it.id }
-
-        return matches.map { it.toDomain(venue = venueMap[it.venue]) }
-    }
-
-    override suspend fun getMatchDetails(matchId: Int): Match? {
-        val match: SupabaseMatch? = supabaseClient.getMatchById(matchId)
-        val venue = match?.venue?.let { venueRepository.getVenueById(it) }
-        return match?.toDomain(venue = venue)
+    override suspend fun getPreviousMatches(): List<PreviousMatch> {
+        val matches = SupabaseClient.getPreviousMatches()
+        Log.d("DB_REPO", "Previous matches fetched: ${matches.size}")
+        return matches
     }
 }

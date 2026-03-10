@@ -1,21 +1,14 @@
 package com.example.commentarybox.data.mapper
 
-import com.example.commentarybox.domain.models.Match
+import com.example.commentarybox.domain.models.DetailedMatchData
 import com.example.commentarybox.presentation.ui.screens.matchdetails.*
 import com.example.commentarybox.presentation.ui.theme.TeamColors
 
-/*
- DB-focused mapper
- Only uses fields that actually exist in Supabase Match table
- Everything else is safely nullable / placeholder
-*/
-fun Match.toMatchDetailsUi(): MatchDetailsUiState {
+fun DetailedMatchData.toMatchDetailsUi(): MatchDetailsUiState {
 
     val title = when {
-        teamA != null && teamB != null ->
-            "${teamA.name} vs ${teamB.name}"
-        matchName != null ->
-            matchName
+        team1Name != null && team2Name != null ->
+            "$team1Name vs $team2Name"
         else ->
             "Match Details"
     }
@@ -27,26 +20,26 @@ fun Match.toMatchDetailsUi(): MatchDetailsUiState {
         // ---------- HEADER ----------
         header = MatchHeaderUi(
             title = title,
-            isLive = isLive
+            isLive = status?.contains("Live", ignoreCase = true) == true
         ),
 
         // ---------- HERO (NO SCORE YET) ----------
         hero = ScoreHeroUi(
             battingTeam = TeamUi(
-                id = teamA?.id ?: 0,
-                name = teamA?.name ?: "",
-                logoUrl = teamA?.logoUrl,
-                teamType = if (teamA?.isNationalTeam == true) "NATIONAL" else "CLUB"
+                id = team1Id ?: 0,
+                name = team1Name ?: "",
+                logoUrl = null,
+                teamType = "NATIONAL"
             ),
-            score = null,
-            overs = null,
+            score = team1Runs?.toString(),
+            overs = team1Overs?.toString(),
             runRate = null,
             requiredRate = null,
             statusText = matchType ?: "",
-            heroColor = TeamColors.get(teamA?.shortName ?: "")
+            heroColor = TeamColors.get(team1Code ?: "")
         ),
 
-                // ---------- TABS ----------
+        // ---------- TABS ----------
         tabs = listOf(
             MatchTab.INFO
         ),
@@ -54,12 +47,12 @@ fun Match.toMatchDetailsUi(): MatchDetailsUiState {
 
         // ---------- INFO ----------
         info = MatchInfoUi(
-            venueName = venueName,
+            venueName = venue,
             venueCity = null,
             dateTime = startTime ?: "TBD",
             umpires = emptyList(),
             squads = emptyList(),
-            toss = toss
+            toss = null
         ),
 
         // ---------- EMPTY (DB DOESN’T HAVE THESE YET) ----------

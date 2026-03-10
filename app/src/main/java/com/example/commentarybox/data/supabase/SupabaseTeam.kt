@@ -1,18 +1,18 @@
 package com.example.commentarybox.data.supabase
 
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 @Serializable
 data class SupabaseTeam(
     val id: Int,
     val name: String,
-    @SerialName("team_code")
-    val teamCode: String,
-    val logo: String?,
-    val country: String?,
-    @SerialName("home_city")
-    val homeCity: String?,
-    @SerialName("national_team")
-    val isNationalTeam: Boolean
+    @SerialName("team_code") val team_code: String? = null,
+    val logo: String? = null,
+    val country: String? = null,
+    @SerialName("home_city") val home_city: String? = null,
+    @SerialName("national_team") val national_team: Boolean? = null,
+    @SerialName("league_id") val league_id: Int? = null,
+    @SerialName("team_flag") val team_flag: String? = null,
+    @SerialName("created_at") val created_at: String? = null
 )

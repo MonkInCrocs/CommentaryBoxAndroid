@@ -15,14 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.commentarybox.presentation.ui.screens.insight.RuleDisplay
-import com.example.commentarybox.presentation.ui.screens.insight.InsightDummyData
+import com.example.commentarybox.domain.models.Rule
 import com.example.commentarybox.presentation.ui.theme.CommentaryBoxTheme
 import com.example.commentarybox.presentation.ui.theme.SelectionPurple
 
 @Composable
 fun RuleDetailScreen(
-    rule: RuleDisplay,
+    rule: Rule,
     onNavigateBack: () -> Unit
 ) {
     RuleDetailScreenContent(
@@ -34,7 +33,7 @@ fun RuleDetailScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RuleDetailScreenContent(
-    rule: RuleDisplay,
+    rule: Rule,
     onNavigateBack: () -> Unit
 ) {
     Scaffold(
@@ -42,7 +41,7 @@ fun RuleDetailScreenContent(
             TopAppBar(
                 title = {
                     Text(
-                        rule.name,
+                        rule.title,
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold
                         )
@@ -113,7 +112,7 @@ fun RuleDetailScreenContent(
                             )
 
                             Text(
-                                text = rule.name,
+                                text = rule.title,
                                 style = MaterialTheme.typography.headlineMedium.copy(
                                     fontWeight = FontWeight.Bold
                                 ),
@@ -160,7 +159,7 @@ fun RuleDetailScreenContent(
             item { Spacer(modifier = Modifier.height(12.dp)) }
 
             item {
-                DetailedExplanationCard(ruleName = rule.name)
+                DetailedExplanationCard(ruleName = rule.title)
             }
 
             item { Spacer(modifier = Modifier.height(24.dp)) }
@@ -172,7 +171,7 @@ fun RuleDetailScreenContent(
 
             item { Spacer(modifier = Modifier.height(12.dp)) }
 
-            items(getExamplesForRule(rule.name)) { example ->
+            items(getExamplesForRule(rule.title)) { example ->
                 ExampleCard(example = example)
             }
 
@@ -328,11 +327,10 @@ fun getExamplesForRule(ruleName: String): List<String> {
 )
 @Composable
 fun RuleDetailScreenPreview() {
-    val previewRule = RuleDisplay(
+    val previewRule = Rule(
         id = "1",
-        name = "LBW (Leg Before Wicket)",
-        description = "Batsman is out if the ball hits their leg and would have hit the stumps",
-        iconName = "lbw"
+        title = "LBW (Leg Before Wicket)",
+        description = "Batsman is out if the ball hits their leg and would have hit the stumps"
     )
 
     CommentaryBoxTheme {

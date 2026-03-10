@@ -28,7 +28,6 @@ class RankingsViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     teams = teams,
-                    players = emptyList(),
                     selectedFormat = format,
                     isLoading = false
                 )

@@ -18,14 +18,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.commentarybox.presentation.ui.screens.insight.VenueDisplay
-import com.example.commentarybox.presentation.ui.screens.insight.InsightDummyData
+import com.example.commentarybox.domain.models.Venue
 import com.example.commentarybox.presentation.ui.theme.CommentaryBoxTheme
 import com.example.commentarybox.presentation.ui.theme.SelectionPurple
 
 @Composable
 fun VenueDetailScreen(
-    venue: VenueDisplay,
+    venue: Venue,
     onNavigateBack: () -> Unit
 ) {
     VenueDetailScreenContent(
@@ -37,7 +36,7 @@ fun VenueDetailScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VenueDetailScreenContent(
-    venue: VenueDisplay,
+    venue: Venue,
     onNavigateBack: () -> Unit
 ) {
     Scaffold(
@@ -105,7 +104,7 @@ fun VenueDetailScreenContent(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
-                        text = venue.description,
+                        text = venue.description ?: "No description available.",
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(16.dp)
@@ -155,7 +154,7 @@ fun VenueDetailScreenContent(
 
 @Composable
 fun VenueHeroImage(
-    venue: VenueDisplay,
+    venue: Venue,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -190,7 +189,7 @@ fun VenueHeroImage(
 
 @Composable
 fun VenueInfoCard(
-    venue: VenueDisplay,
+    venue: Venue,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -220,7 +219,7 @@ fun VenueInfoCard(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = venue.location,
+                    text = "${venue.city ?: "Unknown City"}, ${venue.country ?: "Unknown Country"}",
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontWeight = FontWeight.Bold
                     ),
@@ -244,7 +243,7 @@ fun VenueInfoCard(
                     )
 
                     Text(
-                        text = "${venue.capacity}",
+                        text = venue.capacity?.toString() ?: "N/A",
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold
                         ),
@@ -506,10 +505,11 @@ fun getFamousMatches(venueName: String): List<FamousMatch> {
 )
 @Composable
 fun VenueDetailScreenPreview() {
-    val previewVenue = VenueDisplay(
-        id = "1",
+    val previewVenue = Venue(
+        id = 1,
         name = "Wankhede Stadium",
-        location = "Mumbai, India",
+        city = "Mumbai",
+        country = "India",
         description = "Historic venue known for hosting the 2011 Cricket World Cup Final where India defeated Sri Lanka. Also the venue for Sachin Tendulkar's emotional farewell match.",
         capacity = 33108
     )

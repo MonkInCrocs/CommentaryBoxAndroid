@@ -16,11 +16,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.example.commentarybox.domain.models.Match
+import com.example.commentarybox.domain.models.PreviousMatch
 
 @Composable
 fun PreviousMatchCard(
-    match: Match,
+    match: PreviousMatch,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -39,16 +39,16 @@ fun PreviousMatchCard(
             horizontalArrangement = Arrangement.SpaceEvenly,  // Equal spacing
             verticalAlignment = Alignment.CenterVertically
         ) {
-
-            // ============== TEAM A ==============
+ 
+            // ============== TEAM 1 ==============
             TeamScoreColumn(
-                logo = "",          // later from Team table
-                shortName = "TBD",
-                score = null,
-                overs = null,
+                logo = match.team1?.imagePath ?: "",
+                shortName = match.team1?.teamCode ?: "TBD",
+                score = match.team1Runs?.toString(),
+                overs = match.team1Overs?.toString(),
                 modifier = Modifier.weight(1f)
             )
-
+ 
             // ============== VS TEXT ==============
             Text(
                 text = "VS",
@@ -58,13 +58,13 @@ fun PreviousMatchCard(
                 fontSize = 16.sp,
                 modifier = Modifier.padding(horizontal = 12.dp)
             )
-
-            // ============== TEAM B ==============
+ 
+            // ============== TEAM 2 ==============
             TeamScoreColumn(
-                logo = "",          // later from Team table
-                shortName = "TBD",
-                score = null,
-                overs = null,
+                logo = match.team2?.imagePath ?: "",
+                shortName = match.team2?.teamCode ?: "TBD",
+                score = match.team2Runs?.toString(),
+                overs = match.team2Overs?.toString(),
                 modifier = Modifier.weight(1f)
             )
         }

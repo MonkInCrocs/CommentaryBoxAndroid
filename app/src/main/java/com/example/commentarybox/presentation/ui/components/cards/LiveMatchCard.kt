@@ -1,208 +1,178 @@
 package com.example.commentarybox.presentation.ui.components.cards
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.commentarybox.presentation.ui.screens.home.LiveMatchUi
 import com.example.commentarybox.presentation.ui.screens.home.LiveSectionItemType
+import com.example.commentarybox.presentation.ui.theme.AppYellow
+import com.example.commentarybox.presentation.ui.theme.Sansation
 
 @Composable
 fun LiveMatchCard(match: LiveMatchUi, modifier: Modifier = Modifier, onClick: (Int) -> Unit) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .background(
-                brush = matchCardGradient(
-                    leftColor = match.teamAColor,
-                    rightColor = match.teamBColor
-                ),
-                shape = RoundedCornerShape(24.dp)
-            )
-            .padding(20.dp)
-            .clickable{ onClick(match.matchId) }
+            .background(Color(0xFF161616), RoundedCornerShape(24.dp))
+            .border(1.dp, AppYellow, RoundedCornerShape(24.dp))
+            .clickable { onClick(match.matchId) }
+            .padding(vertical = 20.dp, horizontal = 24.dp)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (match.sectionType == LiveSectionItemType.LIVE) {
-                    LiveBadge()
-                } else{
-                    CompletedBadge()
-                }
-                Spacer(Modifier.width(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TeamLiveBadge(match.teamAShort)
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        "VS",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White.copy(alpha = 0.7f)
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    TeamLiveBadge(match.teamBShort)
-                }
-
-            }
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            // Header Row: Red Live Pill and Match Type
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                TeamScoreBlock(
-                    team = match.teamAName,
-                    score = match.scoreA,
-                    overs = match.oversA
+                LiveBadge(
+                    text = if (match.sectionType == LiveSectionItemType.LIVE) "1st Innings" else match.statusText
                 )
-                TeamScoreBlock(
-                    team = match.teamBName,
+                Text(
+                    text = match.matchType,
+                    color = Color.White.copy(alpha = 0.6f),
+                    fontFamily = Sansation,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 12.sp
+                )
+            }
+
+            // Body Row: Team A, VS, Team B
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Team A Start
+                TeamBlock(
+                    teamShort = match.teamAShort,
+                    logoKey = match.teamALogoKey,
+                    score = match.scoreA,
+                    overs = match.oversA,
+                    horizontalAlignment = Alignment.Start
+                )
+
+                // VS Badge
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(Color.White.copy(alpha = 0.1f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "VS",
+                        color = Color.White.copy(alpha = 0.5f),
+                        fontFamily = Sansation,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
+                }
+
+                // Team B End
+                TeamBlock(
+                    teamShort = match.teamBShort,
+                    logoKey = match.teamBLogoKey,
                     score = match.scoreB,
                     overs = match.oversB,
-                    alignEnd = true
+                    horizontalAlignment = Alignment.End
                 )
             }
-            if(!match.statusNote.isNullOrBlank()) {
-                StatusPill(
-                    match.statusNote,
-                    Modifier.align(Alignment.CenterHorizontally)
-                )
-            } else if (!match.requiredRuns.isNullOrBlank()) {
-                StatusPill(
-                    match.requiredRuns,
-                    Modifier.align(Alignment.CenterHorizontally)
-                )
-            }
-            /* Footer */
-            Text(
-                "Striker: ${match.striker}  •  Bowler: ${match.bowler}",
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.Gray
-            )
         }
     }
 }
 
 @Composable
-fun LiveBadge(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .background(
-                color = Color.Red,
-                shape = RoundedCornerShape(12.dp)
-            )
-            .padding(horizontal = 10.dp, vertical = 4.dp)
-    ) {
-        Text(
-            text = "LIVE",
-            color = Color.White,
-            style = MaterialTheme.typography.labelMedium
-        )
-    }
-}
-
-@Composable
-fun CompletedBadge(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .background(
-                color = Color(0xFF2E7D32), // Dark Green
-                shape = RoundedCornerShape(12.dp)
-            )
-            .padding(horizontal = 10.dp, vertical = 4.dp)
-    ) {
-        Text(
-            text = "COMPLETED",
-            color = Color.White,
-            style = MaterialTheme.typography.labelMedium
-        )
-    }
-}
-
-@Composable
-fun TeamScoreBlock(
-    team: String,
+private fun TeamBlock(
+    teamShort: String,
+    logoKey: String,
     score: String?,
     overs: String?,
-    alignEnd: Boolean = false
+    horizontalAlignment: Alignment.Horizontal
 ) {
-    Column(horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start) {
-        Text(team, color = Color.White, style = MaterialTheme.typography.labelMedium)
-        Text(
-            score ?: "--",
-            style = MaterialTheme.typography.headlineSmall,
-            color = Color.White,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            "${overs ?: ""} ov",
-            style = MaterialTheme.typography.bodySmall,
-            color = Color.White
-        )
-    }
-}
-
-@Composable
-fun TeamLiveBadge(shortName: String) {
-    Box(
-        modifier = Modifier
-            .background(
-                Color.White.copy(alpha = 0.12f),
-                RoundedCornerShape(8.dp)
-            )
-            .padding(horizontal = 10.dp, vertical = 4.dp)
+    Column(
+        horizontalAlignment = horizontalAlignment,
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        // Flag Image
+        AsyncImage(
+            model = logoKey,
+            contentDescription = "$teamShort Flag",
+            modifier = Modifier
+                .width(64.dp)
+                .height(44.dp)
+                .clip(RoundedCornerShape(4.dp)),
+            contentScale = ContentScale.Crop
+        )
+
+        // Team Short Name
         Text(
-            text = shortName,
-            style = MaterialTheme.typography.labelLarge,
-            color = Color.White
+            text = teamShort.uppercase(),
+            color = Color.White,
+            fontFamily = Sansation,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 16.sp
+        )
+
+        // Score
+        Text(
+            text = score ?: "-/-",
+            color = Color.White,
+            fontFamily = Sansation,
+            fontWeight = FontWeight.Black,
+            fontStyle = FontStyle.Italic,
+            fontSize = 24.sp
+        )
+
+        // Overs
+        Text(
+            text = "Ov ${overs ?: "0.0"}",
+            color = Color.White.copy(alpha = 0.7f),
+            fontFamily = Sansation,
+            fontStyle = FontStyle.Italic,
+            fontSize = 12.sp
         )
     }
 }
 
 @Composable
-fun StatusPill(
-    text: String,
-    modifier: Modifier = Modifier
-) {
-    Box(
+fun LiveBadge(text: String, modifier: Modifier = Modifier) {
+    Row(
         modifier = modifier
             .background(
-                color = Color.Black.copy(alpha = 0.35f),
-                shape = RoundedCornerShape(20.dp)
+                color = Color(0xFFE53935), // UI Red Color
+                shape = RoundedCornerShape(16.dp)
             )
-            .padding(horizontal = 14.dp, vertical = 6.dp),
-        contentAlignment = Alignment.Center
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .background(Color.White, CircleShape)
+        )
+        Spacer(Modifier.width(6.dp))
         Text(
             text = text,
-            style = MaterialTheme.typography.labelMedium,
-            color = Color.White
+            color = Color.White,
+            fontFamily = Sansation,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 12.sp
         )
     }
 }
-
-fun matchCardGradient(
-    leftColor: Color,
-    rightColor: Color
-): Brush = Brush.horizontalGradient(
-    colorStops = arrayOf(
-        0.0f to leftColor.copy(alpha = 0.85f),
-        0.45f to Color(0xFF0E0E0E),
-        0.55f to Color(0xFF0E0E0E),
-        1.0f to rightColor.copy(alpha = 0.85f)
-    )
-)

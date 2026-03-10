@@ -115,28 +115,28 @@ val previewStats = listOf(
     StatItemUiModel(
         title = "Most Runs",
         playerName = "Rohit Sharma",
-        playerImage = R.drawable.rohit,
+        playerImage = R.drawable.ic_launcher_foreground,
         teamShort = "MI",
         value = "750 Runs"
     ),
     StatItemUiModel(
         title = "High Score",
         playerName = "Rohit Sharma",
-        playerImage = R.drawable.rohit,
+        playerImage = R.drawable.ic_launcher_foreground,
         teamShort = "MI",
         value = "127 (63)"
     ),
     StatItemUiModel(
         title = "Most Wickets",
         playerName = "Bumrah",
-        playerImage = R.drawable.bumrah,
+        playerImage = R.drawable.ic_launcher_foreground,
         teamShort = "MI",
         value = "28 Wickets"
     ),
     StatItemUiModel(
         title = "Best Bowling",
         playerName = "Bumrah",
-        playerImage = R.drawable.bumrah,
+        playerImage = R.drawable.ic_launcher_foreground,
         teamShort = "MI",
         value = "5/18"
     )

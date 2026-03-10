@@ -20,16 +20,14 @@ class PlayerListViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(PlayerListUiState())
     val uiState = _uiState.asStateFlow()
 
-    init {
-        loadPlayers()
-    }
-
-    private fun loadPlayers() {
+    fun loadPlayers(teamId: String) {
+        val id = teamId.toIntOrNull() ?: return
+        
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
             try {
-                val players = repository.getAllPlayers()
+                val players = repository.getPlayersByTeam(id)
                 _uiState.update {
                     it.copy(
                         players = players,

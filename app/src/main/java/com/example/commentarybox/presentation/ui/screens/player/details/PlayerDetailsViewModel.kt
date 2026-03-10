@@ -47,7 +47,9 @@ class PlayerDetailsViewModel @Inject constructor(
             }
         }
     }
-
+    fun updateTab(tab: String) {
+        _uiState.update { it.copy(selectedStatTab = tab) }
+    }
     /**
      * Load player directly from Player object
      */

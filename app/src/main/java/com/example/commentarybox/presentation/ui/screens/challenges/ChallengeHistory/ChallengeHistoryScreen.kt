@@ -171,7 +171,7 @@ fun StatsOverviewCard(
                     value = totalChallenges.toString(),
                     label = "Completed"
                 )
-                Divider(
+                VerticalDivider(
                     modifier = Modifier
                         .width(1.dp)
                         .height(60.dp),
@@ -182,7 +182,7 @@ fun StatsOverviewCard(
                     value = currentStreak.toString(),
                     label = "Current Streak"
                 )
-                Divider(
+                VerticalDivider(
                     modifier = Modifier
                         .width(1.dp)
                         .height(60.dp),
@@ -197,7 +197,7 @@ fun StatsOverviewCard(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Divider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
             Spacer(modifier = Modifier.height(16.dp))
 

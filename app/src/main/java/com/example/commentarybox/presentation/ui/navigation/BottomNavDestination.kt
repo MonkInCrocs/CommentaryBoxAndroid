@@ -15,7 +15,6 @@ enum class BottomNavDestination(
 ) {
     HOME("home", "Home", Icons.Default.Home),
     TOURNAMENTS("tournaments", "Tournaments", Icons.AutoMirrored.Filled.List),
-    FAVOURITE("favourites", "Favourite", Icons.Default.Favorite),
-    RANKINGS("rankings", "Rankings", Icons.Default.Star),
+    RANKINGS("rankings", "Ranking", Icons.Default.Star),
     PROFILE("profile", "Profile", Icons.Default.Person)
 }

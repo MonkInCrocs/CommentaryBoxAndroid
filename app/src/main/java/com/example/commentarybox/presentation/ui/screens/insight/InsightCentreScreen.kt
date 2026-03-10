@@ -1,15 +1,19 @@
 package com.example.commentarybox.presentation.ui.screens.insight
 
 import android.content.res.Configuration
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.*
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Stadium
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,12 +24,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.commentarybox.presentation.ui.theme.CommentaryBoxTheme
+import androidx.compose.ui.unit.sp
+import com.example.commentarybox.presentation.ui.components.buttons.HomePageButtonComponent
+import com.example.commentarybox.presentation.ui.theme.*
 import com.example.commentarybox.presentation.ui.theme.SelectionPurple
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -33,24 +40,132 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 @Composable
 fun InsightCentreScreen(
-    viewModel: InsightCentreViewModel = hiltViewModel(),
-    onNavigateBack: () -> Unit,
-    onVenueClick: (VenueDisplay) -> Unit = {},
-    onRuleClick: (RuleDisplay) -> Unit = {},
-    onBasicClick: (MatchBasicDisplay) -> Unit = {},
-    onInterestingFactsClick: () -> Unit = {}
+    onNavigateBack: () -> Unit = {},
+    onRulesClick: () -> Unit = {},
+    onFactsClick: () -> Unit = {},
+    onVenueClick: () -> Unit = {}
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(DarkBackground)
+            .padding(16.dp)
+    ) {
+        // Header with Back Button
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                onClick = onNavigateBack,
+                shape = CircleShape,
+                color = DarkSurface,
+                modifier = Modifier.size(40.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        tint = OnDark,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
 
-    InsightCentreScreenContent(
-        uiState = uiState,
-        onNavigateBack = onNavigateBack,
-        onTabSelected = { viewModel.selectTab(it) },
-        onVenueClick = onVenueClick,
-        onRuleClick = onRuleClick,
-        onBasicClick = onBasicClick,
-        onInterestingFactsClick = onInterestingFactsClick
-    )
+            Text(
+                text = "Insights",
+                modifier = Modifier.weight(1f),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = Sansation
+                ),
+                color = OnDark
+            )
+
+            // Empty box to balance the back button
+            Spacer(modifier = Modifier.size(40.dp))
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // 2-Column Grid
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                CategoryCard(
+                    title = "Rules",
+                    icon = Icons.AutoMirrored.Filled.MenuBook,
+                    onClick = onRulesClick,
+                    modifier = Modifier.weight(1f)
+                )
+                CategoryCard(
+                    title = "Facts",
+                    icon = Icons.Default.Bolt,
+                    onClick = onFactsClick,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                CategoryCard(
+                    title = "Venues",
+                    icon = Icons.Default.Stadium,
+                    onClick = onVenueClick,
+                    modifier = Modifier.weight(1f)
+                )
+                // Placeholder to maintain grid symmetry
+                Spacer(modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryCard(
+    title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.aspectRatio(1f),
+        shape = RoundedCornerShape(20.dp),
+        color = DarkSurface,
+        border = BorderStroke(2.dp, AppYellow)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = title,
+                modifier = Modifier.size(64.dp),
+                tint = AppLightBlue // Using the blue from theme as seen in screenshot gradient
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = Sansation
+                ),
+                color = OnDark
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

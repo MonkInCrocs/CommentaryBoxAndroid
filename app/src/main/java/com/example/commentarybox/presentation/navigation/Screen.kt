@@ -8,10 +8,15 @@ sealed class Screen(val route: String) {
     object Favourites : Screen("favourites")
     object Profile : Screen("profile")
 
+    // AUTH SCREENS
+    object Login : Screen("login")
+
     // MAIN FEATURE SCREENS
-    object PlayerComparison : Screen("player_comparison")
     object TopPerformers : Screen("top_performers")
     object InsightCentre : Screen("insight")
+    object RulesTable : Screen("rules_table")
+    object FactsTable : Screen("facts_table")
+    object VenuesTable : Screen("venues_table")
     object InterestingFacts : Screen("interesting_facts")
 
     object Teams : Screen("teams")
@@ -35,4 +40,10 @@ sealed class Screen(val route: String) {
 
     // TEAM SCREENS
     object TeamList : Screen("team_list")
+    object TeamGrid : Screen("team_grid/{teamType}") {
+        fun createRoute(teamType: String) = "team_grid/$teamType"
+    }
+    object TeamView : Screen("team_view/{teamId}") {
+        fun createRoute(teamId: String) = "team_view/$teamId"
+    }
 }

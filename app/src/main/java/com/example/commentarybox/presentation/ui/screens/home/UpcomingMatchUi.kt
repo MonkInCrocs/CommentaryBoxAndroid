@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 
 data class UpcomingMatchUi(
     val matchId: Int,
+    val matchType: String,
 
     val teamAName: String,
     val teamAShortName: String,

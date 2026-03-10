@@ -31,7 +31,7 @@ fun PointsTableTab(
             .fillMaxSize()
             .padding(12.dp)
     ) {
-        PointsTableHeader()
+        PointsTableTabHeader()
         Spacer(modifier = Modifier.height(8.dp))
 
         LazyColumn {
@@ -43,7 +43,7 @@ fun PointsTableTab(
 }
 
 @Composable
-private fun PointsTableHeader() {
+private fun PointsTableTabHeader() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -115,9 +115,9 @@ private fun RowText(text: String) {
 
 val previewPointsTable = PointsTableUiModel(
     standings = listOf(
-        TeamStandingUiModel(1, "RCB", 14, 9, 4, 1, 19, "+1.23"),
-        TeamStandingUiModel(2, "CSK", 14, 8, 5, 1, 17, "+0.89"),
-        TeamStandingUiModel(3, "MI", 14, 8, 6, 0, 16, "+0.45"),
-        TeamStandingUiModel(4, "KKR", 14, 7, 6, 1, 15, "+0.32")
+        TeamStandingUiModel(1, "Royal Challengers Bengaluru", "RCB", 14, 9, 4, 1, 19, "+1.23"),
+        TeamStandingUiModel(2, "Chennai Super Kings", "CSK", 14, 8, 5, 1, 17, "+0.89"),
+        TeamStandingUiModel(3, "Mumbai Indians", "MI", 14, 8, 6, 0, 16, "+0.45"),
+        TeamStandingUiModel(4, "Kolkata Knight Riders", "KKR", 14, 7, 6, 1, 15, "+0.32")
     )
 )

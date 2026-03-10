@@ -41,10 +41,10 @@ class FavoriteTeamViewModel @Inject constructor(
                 val players = getTeamPlayersUseCase(teamId)
 
                 val upcomingMatches = getUpcomingMatchesUseCase()
-                    .filter { it.teamAId == teamId || it.teamBId == teamId }
+                    .filter { it.team1Id == teamId || it.team2Id == teamId }
 
                 val previousMatches = getPreviousMatchesUseCase()
-                    .filter { it.teamAId == teamId || it.teamBId == teamId }
+                    .filter { it.team1Id == teamId || it.team2Id == teamId }
 
                 // 2️⃣ Map to UI model
                 val teamUi = team?.toTeamUi(

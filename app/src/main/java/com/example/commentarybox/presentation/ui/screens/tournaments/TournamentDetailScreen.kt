@@ -1,5 +1,12 @@
 package com.example.commentarybox.presentation.ui.screens.tournaments
 
+import com.example.commentarybox.presentation.ui.screens.tournaments.TournamentUiState
+import com.example.commentarybox.presentation.ui.screens.tournaments.TeamUiModel
+import com.example.commentarybox.presentation.ui.screens.tournaments.MatchUiModel
+import com.example.commentarybox.presentation.ui.screens.tournaments.TeamScoreUiModel
+import com.example.commentarybox.presentation.ui.screens.tournaments.MatchStatus
+import com.example.commentarybox.presentation.ui.screens.tournaments.PointsTableUiModel
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,10 +21,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-enum class TournamentTab {
-    MATCHES, POINTS, STATS, TEAMS
-}
 
 @Composable
 fun TournamentDetailsScreen(
@@ -158,20 +161,22 @@ private fun TournamentDetailsScreenPreview() {
             MatchUiModel(
                 matchId = 1,
                 matchNumber = 1,
+                matchType = "T20I",
                 venue = "Wankhede Stadium, Mumbai",
                 dateTime = "2025-04-12T19:30",
-                team1 = TeamScoreUiModel(1, "CSK", null, 168,7,20f),
-                team2 = TeamScoreUiModel(2, "MI", null, 170,2, 18.2f),
+                team1 = TeamScoreUiModel(1, "Chennai Super Kings", "CSK", null, 168,7,20.0),
+                team2 = TeamScoreUiModel(2, "Mumbai Indians", "MI", null, 170,2, 18.2),
                 resultText = "MI won by 8 wickets",
                 status = MatchStatus.COMPLETED
             ),
             MatchUiModel(
                 matchId = 2,
                 matchNumber = 2,
+                matchType = "T20I",
                 venue = "Eden Gardens, Kolkata",
                 dateTime = "2025-04-13T19:30",
-                team1 = TeamScoreUiModel(3, "KKR", null, 142, 8, 20f),
-                team2 = TeamScoreUiModel(4, "RCB", null, 143, 4, 18.2f),
+                team1 = TeamScoreUiModel(3, "Kolkata Knight Riders", "KKR", null, 142, 8, 20.0),
+                team2 = TeamScoreUiModel(4, "Royal Challengers Bangalore", "RCB", null, 143, 4, 18.2),
                 resultText = "RCB won by 6 wickets",
                 status = MatchStatus.COMPLETED
             )

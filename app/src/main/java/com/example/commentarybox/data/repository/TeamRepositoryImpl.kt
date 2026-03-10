@@ -20,6 +20,31 @@ class TeamRepositoryImpl @Inject constructor() : TeamRepository {
             .map { it.toDomain() }
     }
 
+    override suspend fun getTeamsByLeague(leagueId: Int): List<Team> {
+        return SupabaseClient.client
+            .from("teams")
+            .select {
+                filter { eq("league_id", leagueId) }
+            }
+            .decodeList<SupabaseTeam>()
+            .map { it.toDomain() }
+    }
+
+    override suspend fun getNationalTeams(): List<Team> {
+        return SupabaseClient.client
+            .from("teams")
+            .select {
+                filter {
+                    or {
+                        neq("league_id", 1)
+                        exact("league_id", null)
+                    }
+                }
+            }
+            .decodeList<SupabaseTeam>()
+            .map { it.toDomain() }
+    }
+
     override suspend fun getTeamById(teamId: Int): Team {
         return SupabaseClient.client
             .from("teams")

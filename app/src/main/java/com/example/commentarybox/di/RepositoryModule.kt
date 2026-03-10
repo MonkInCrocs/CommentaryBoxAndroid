@@ -3,15 +3,21 @@ package com.example.commentarybox.di
 import com.example.commentarybox.data.repository.FixturesRepositoryImpl
 import com.example.commentarybox.data.repository.MatchRepositoryImpl
 import com.example.commentarybox.data.repository.PlayerRepositoryImpl
+import com.example.commentarybox.data.repository.MatchDetailsRepositoryImpl
 import com.example.commentarybox.data.repository.RankingsRepositoryImpl
 import com.example.commentarybox.domain.repository.TeamRepository
 import com.example.commentarybox.data.repository.TeamRepositoryImpl
 import com.example.commentarybox.data.repository.VenueRepositoryImpl
 import com.example.commentarybox.domain.repository.FixturesRepository
+import com.example.commentarybox.domain.repository.MatchDetailsRepository
 import com.example.commentarybox.domain.repository.MatchRepository
 import com.example.commentarybox.domain.repository.PlayerRepository
 import com.example.commentarybox.domain.repository.RankingsRepository
 import com.example.commentarybox.domain.repository.VenueRepository
+import com.example.commentarybox.data.repository.RulesRepositoryImpl
+import com.example.commentarybox.domain.repository.RulesRepository
+import com.example.commentarybox.data.repository.FactsRepositoryImpl
+import com.example.commentarybox.domain.repository.FactsRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -57,4 +63,21 @@ abstract class RepositoryModule {
         impl: VenueRepositoryImpl
     ): VenueRepository
 
+    @Binds
+    @Singleton
+    abstract fun bindMatchDetailsRepository(
+        impl: MatchDetailsRepositoryImpl
+    ): MatchDetailsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindRulesRepository(
+        impl: RulesRepositoryImpl
+    ): RulesRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFactsRepository(
+        impl: FactsRepositoryImpl
+    ): FactsRepository
 }

@@ -1,5 +1,10 @@
 package com.example.commentarybox.presentation.ui.screens.tournaments
 
+import com.example.commentarybox.presentation.ui.screens.tournaments.TournamentStatus
+import com.example.commentarybox.presentation.ui.screens.tournaments.TournamentCategory
+import com.example.commentarybox.presentation.ui.screens.tournaments.TournamentUi
+import com.example.commentarybox.presentation.ui.screens.tournaments.TournamentSection
+
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -21,67 +26,21 @@ import com.example.commentarybox.presentation.ui.theme.CommentaryBoxTheme
 )
 @Composable
 fun TournamentsScreenPreview() {
-    val sampleTournaments = listOf(
-        TournamentUi(
-            id = "ipl_2025",
-            name = "IPL",
-            year = 2025,
-            logoKey = "ipl",
-            matches = 74,
-            startDate = "March 22",
-            endDate = "June 3",
-            category = TournamentCategory.T20_LEAGUES,
-            timeStatus = TournamentStatus.LIVE
-        ),
-        TournamentUi(
-            id = "wpl_2024",
-            name = "WPL",
-            year = 2024,
-            logoKey = "wpl",
-            matches = 30,
-            startDate = "March 5",
-            endDate = "May 19",
-            category = TournamentCategory.WOMEN,
-            timeStatus = TournamentStatus.PAST
-        ),
-        TournamentUi(
-            id = "wc2024",
-            name = "Cricket World Cup",
-            year = 2026,
-            logoKey = "wc",
-            matches = 48,
-            startDate = "February 20",
-            endDate = "March 15",
-            category = TournamentCategory.INTERNATIONAL,
-            timeStatus = TournamentStatus.UPCOMING
-        ),
-        TournamentUi(
-            id = "ipl_2024",
-            name = "IPL",
-            year = 2024,
-            logoKey = "ipl",
-            matches = 74,
-            startDate = "Mar 22",
-            endDate = "Jun 3",
-            category = TournamentCategory.T20_LEAGUES,
-            timeStatus = TournamentStatus.PAST
-        )
+    val sampleMatch = MatchUiModel(
+        matchId = 1,
+        matchNumber = 1,
+        matchType = "T20I",
+        venue = "Wankhede Stadium, Mumbai",
+        dateTime = "2025-04-12T19:30",
+        team1 = TeamScoreUiModel(1, "Chennai Super Kings", "CSK", null, 168,7,20.0),
+        team2 = TeamScoreUiModel(2, "Mumbai Indians", "MI", null, 170,2, 18.2),
+        resultText = "MI won by 8 wickets",
+        status = MatchStatus.COMPLETED
     )
-    val selectedCategory = remember { mutableStateOf(TournamentCategory.ALL) }
-    val sections = listOf(
-        TournamentSection(
-            status = TournamentStatus.LIVE,
-            tournaments = sampleTournaments.filter { it.timeStatus == TournamentStatus.LIVE }
-        ),
-        TournamentSection(
-            status = TournamentStatus.UPCOMING,
-            tournaments = sampleTournaments.filter { it.timeStatus == TournamentStatus.UPCOMING }
-        ),
-        TournamentSection(
-            status = TournamentStatus.PAST,
-            tournaments = sampleTournaments.filter { it.timeStatus == TournamentStatus.PAST }
-        )
-    )
+    
+    val upcomingMatches = listOf(sampleMatch.copy(status = MatchStatus.UPCOMING, resultText = "NS"))
+    val previousMatches = listOf(sampleMatch)
+
     CommentaryBoxTheme {
         Scaffold(
             bottomBar = {
@@ -97,9 +56,9 @@ fun TournamentsScreenPreview() {
                     .background(Color.Black)
             ) {
                 TournamentsScreen(
-                    sections = sections,
-                    selectedCategory = selectedCategory.value,
-                    onCategorySelected = { selectedCategory.value = it }
+                    upcomingMatches = upcomingMatches,
+                    previousMatches = previousMatches,
+                    isLoading = false
                 )
             }
         }

@@ -23,7 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.example.commentarybox.domain.models.Match
+import com.example.commentarybox.domain.models.DBUpcomingMatch
+import com.example.commentarybox.domain.models.PreviousMatch
 import com.example.commentarybox.domain.models.Player
 import com.example.commentarybox.presentation.ui.components.cards.PreviousMatchCard
 import com.example.commentarybox.presentation.ui.components.cards.UpcomingMatchCard
@@ -122,11 +123,11 @@ private fun TeamContent(
         }
 
         if (team.upcomingMatches.isNotEmpty()) {
-            MatchesSection("Upcoming Matches", team.upcomingMatches, true)
+            UpcomingMatchesSection(team.upcomingMatches)
         }
 
         if (team.previousMatches.isNotEmpty()) {
-            MatchesSection("Previous Matches", team.previousMatches, false)
+            PreviousMatchesSection(team.previousMatches)
         }
     }
 }
@@ -193,20 +194,22 @@ private fun PlayerMiniCard(
 }
 
 @Composable
-private fun MatchesSection(
-    title: String,
-    matches: List<Match>,
-    isUpcoming: Boolean
-) {
+private fun UpcomingMatchesSection(matches: List<DBUpcomingMatch>) {
     Column(Modifier.padding(16.dp)) {
-        SectionHeader(title)
-
+        SectionHeader("Upcoming Matches")
         matches.forEach {
-            if (isUpcoming) {
-                UpcomingMatchCard(match = it.toUpcomingMatchUi(), onClick = {})
-            } else {
-                PreviousMatchCard(match = it)
-            }
+            UpcomingMatchCard(match = it.toUpcomingMatchUi(), onClick = {})
+            Spacer(Modifier.height(12.dp))
+        }
+    }
+}
+
+@Composable
+private fun PreviousMatchesSection(matches: List<PreviousMatch>) {
+    Column(Modifier.padding(16.dp)) {
+        SectionHeader("Previous Matches")
+        matches.forEach {
+            PreviousMatchCard(match = it)
             Spacer(Modifier.height(12.dp))
         }
     }

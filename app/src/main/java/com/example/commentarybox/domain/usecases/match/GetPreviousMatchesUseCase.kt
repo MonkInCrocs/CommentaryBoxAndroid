@@ -1,13 +1,13 @@
 package com.example.commentarybox.domain.usecases.match
 
-import com.example.commentarybox.domain.models.Match
-import com.example.commentarybox.domain.repository.FixturesRepository
+import com.example.commentarybox.domain.models.PreviousMatch
+import com.example.commentarybox.domain.repository.MatchRepository
 import javax.inject.Inject
 
 class GetPreviousMatchesUseCase @Inject constructor(
-    private val repository: FixturesRepository
+    private val repository: MatchRepository
 ) {
-    suspend operator fun invoke(): List<Match> {
-        return repository.getRecentMatches()
+    suspend operator fun invoke(): List<PreviousMatch> {
+        return repository.getPreviousMatches()
     }
 }

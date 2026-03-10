@@ -1,9 +1,9 @@
 package com.example.commentarybox.domain.repository
 
-import com.example.commentarybox.domain.models.Match
+import com.example.commentarybox.domain.models.*
 
 interface FixturesRepository {
-    suspend fun getRecentMatches(): List<Match>
-    suspend fun getUpcomingMatches(): List<Match>
-    suspend fun getLiveMatches(): List<Match>
+    suspend fun getRecentMatches(): List<PreviousMatch>
+    suspend fun getUpcomingMatches(): List<DBUpcomingMatch>
+    suspend fun getLiveMatches(): List<DBLiveMatch>
 }

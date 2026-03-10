@@ -1,217 +1,205 @@
 package com.example.commentarybox.presentation.ui.screens.profile
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Policy
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.commentarybox.presentation.ui.screens.home.LiveActivityToggleCard
+import com.example.commentarybox.presentation.ui.theme.RacingSansOne
+import com.example.commentarybox.presentation.ui.theme.Sansation
 
 @Composable
 fun ProfileDashboard(
-    viewModel: ProfileViewModel = viewModel()) {
+    viewModel: ProfileViewModel = viewModel(),
+    onBack: () -> Unit = {}
+) {
     val state by viewModel.uiState.collectAsState()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFF15181F))
-    ) {
-        // App Bar Space
-        Spacer(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .background(Color(0xFF1A1D26))
-        )
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // User Avatar
-            Icon(
-                imageVector = Icons.Default.Person,
-                contentDescription = null,
-                modifier = Modifier
-                    .size(80.dp)
-                    .background(Color(0xFF2A9D61), shape = CircleShape)
-                    .padding(16.dp),
-                tint = Color.White
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                state.userName,
-                color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Text(state.userHandle, color = Color.LightGray)
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Sections
-            ProfileSection(title = "SETTINGS", options = state.settingsOptions)
-            ProfileSection(title = "PREFERENCES", options = state.preferencesOptions)
-            ProfileSection(title = "SUPPORT & LEGAL", options = state.supportOptions)
+    if (state.isSignedOut) {
+        LaunchedEffect(Unit) {
+            // This is handled by NavGraph observing the session state, 
+            // but we could also trigger mandatory navigation here.
         }
     }
-}
 
-@Composable
-fun ProfileSection(title: String, icon: ImageVector? = null, options: List<ProfileOption>) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            icon?.let {
-                Icon(it, contentDescription = null, tint = Color(0xFF2A9D61), modifier = Modifier.size(20.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-            }
-            Text(title, color = Color.Gray, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
-        }
-
-        options.forEach { option ->
-            Row(
+    Scaffold(
+        topBar = {
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { option.onClick() }
-                    .padding(vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .height(60.dp)
+                    .background(Color.Black),
+                contentAlignment = Alignment.Center
             ) {
-                option.icon?.let {
-                    Icon(it, contentDescription = null, tint = option.iconColor, modifier = Modifier.size(24.dp))
-                    Spacer(modifier = Modifier.width(16.dp))
-                }
-                Text(option.title, color = option.textColor, fontSize = 16.sp)
+                Text(
+                    text = "Profile",
+                    fontFamily = Sansation,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 24.sp,
+                    color = Color.White
+                )
             }
-        }
-        Divider(color = Color.Gray, thickness = 0.5.dp, modifier = Modifier.padding(vertical = 8.dp))
-    }
-}
-
-@Composable
-@Preview(showBackground = true, showSystemUi = true)
-fun ProfileDashboardPreview() {
-    val fakeState = ProfileUiState(
-        userName = "Aaliya Hussain",
-        userHandle = "@aaliya_dev",
-        settingsOptions = listOf(
-            ProfileOption(
-                title = "Edit Profile",
-                icon = Icons.Default.Edit,
-                onClick = {}
-            ),
-            ProfileOption(
-                title = "Account",
-                icon = Icons.Default.Person,
-                onClick = {}
-            ),
-            ProfileOption(
-                title = "Notifications",
-                icon = Icons.Default.Notifications,
-                onClick = {}
-            ),
-            ProfileOption(
-                title = "Subscription",
-                onClick = {}
-            )
-        ),
-        preferencesOptions = listOf(
-            ProfileOption(
-                title = "Favourite Team",
-                onClick = {}
-            )
-        ),
-        supportOptions = listOf(
-            ProfileOption(
-                title = "Privacy Policy",
-                icon = Icons.Default.Policy,
-                onClick = {}
-            ),
-            ProfileOption(
-                title = "Terms of Service",
-                onClick = {}
-            ),
-            ProfileOption(
-                title = "About",
-                icon = Icons.Default.Info,
-                onClick = {}
-            ),
-            ProfileOption(
-                title = "Delete Account",
-                icon = Icons.Default.Delete,
-                textColor = Color.Red,
-                iconColor = Color.Red,
-                onClick = {}
-            )
-        )
-    )
-
-    ProfileDashboardPreviewContent(fakeState)
-}
-
-@Composable
-fun ProfileDashboardPreviewContent(state: ProfileUiState) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFF15181F))
-    ) {
-        // App Bar Space
-        Spacer(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-        )
-
+        },
+        containerColor = Color.Black
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // User Avatar
-            Icon(
-                imageVector = Icons.Default.Person,
-                contentDescription = null,
-                modifier = Modifier
-                    .size(80.dp)
-                    .background(Color(0xFF2A9D61), shape = CircleShape)
-                    .padding(16.dp),
-                tint = Color.White
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(state.userName, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Text(state.userHandle, color = Color.LightGray)
+            // User Avatar Section
+            UserAvatar(name = state.fullName, email = state.email)
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Sections
-            ProfileSection(title = "SETTINGS", options = state.settingsOptions)
-            ProfileSection(title = "PREFERENCES", options = state.preferencesOptions)
-            ProfileSection(title = "SUPPORT & LEGAL", options = state.supportOptions)
+            // Score Card
+            QuizScoreCard(score = state.score)
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Live Activity Toggle
+            LiveActivityToggleCard()
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Menu Items
+            ProfileMenuItem(title = "Privacy Policy") { /* Link to URL */ }
+            ProfileMenuItem(title = "Logout") { viewModel.signOut() }
+            ProfileMenuItem(title = "Delete Account", color = Color.Red.copy(alpha = 0.8f)) { 
+                viewModel.deleteAccount() 
+            }
+            
+            Spacer(modifier = Modifier.height(40.dp))
         }
+    }
+}
+
+@Composable
+fun UserAvatar(name: String, email: String) {
+    val initial = name.firstOrNull()?.uppercase() ?: "?"
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            modifier = Modifier
+                .size(100.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.1f))
+                .border(2.dp, Color(0xFFF9EA32), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = initial,
+                fontFamily = RacingSansOne,
+                fontSize = 44.sp,
+                color = Color.White
+            )
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = name,
+            fontFamily = Sansation,
+            fontWeight = FontWeight.Bold,
+            fontSize = 22.sp,
+            color = Color.White
+        )
+        Text(
+            text = email,
+            fontFamily = Sansation,
+            fontSize = 14.sp,
+            color = Color.Gray
+        )
+    }
+}
+
+@Composable
+fun QuizScoreCard(score: Int) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(Color.White.copy(alpha = 0.05f))
+            .border(0.5.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(20.dp))
+            .padding(20.dp)
+    ) {
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Quiz Master",
+                    fontFamily = Sansation,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    color = Color.White
+                )
+                Text(
+                    text = "$score",
+                    fontFamily = RacingSansOne,
+                    fontSize = 26.sp,
+                    color = Color(0xFFF9EA32)
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            LinearProgressIndicator(
+                progress = { score.toFloat() / 100f },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(CircleShape),
+                color = Color(0xFFF9EA32),
+                trackColor = Color.White.copy(alpha = 0.1f)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Keep playing mini challenges to increase your score!",
+                fontFamily = Sansation,
+                fontSize = 12.sp,
+                color = Color.Gray,
+                textAlign = TextAlign.Start
+            )
+        }
+    }
+}
+
+@Composable
+fun ProfileMenuItem(title: String, color: Color = Color.White, onClick: () -> Unit) {
+    Column(modifier = Modifier.clickable { onClick() }) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 16.dp, horizontal = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                fontFamily = Sansation,
+                fontSize = 18.sp,
+                color = color
+            )
+            // Optional arrow icon matching iOS style
+            Text(
+                text = "›",
+                fontSize = 24.sp,
+                color = Color.Gray.copy(alpha = 0.5f)
+            )
+        }
+        HorizontalDivider(color = Color.White.copy(alpha = 0.1f), thickness = 0.5.dp)
     }
 }

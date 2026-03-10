@@ -8,51 +8,88 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.commentarybox.domain.models.Team
 import com.example.commentarybox.presentation.ui.screens.player.details.TeamsViewModel
-import com.example.commentarybox.presentation.ui.theme.CommentaryBoxTheme
 
 @Composable
 fun TeamGridScreen(
     teamType: String,
+    onBack: () -> Unit,
     onTeamClick: (Team) -> Unit,
     viewModel: TeamsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val teams = when (teamType) {
-        "INTERNATIONAL" -> state.teams.filter { it.isNationalTeam }
-        "IPL" -> state.teams.filter { !it.isNationalTeam }
-        else -> state.teams
+    androidx.compose.runtime.LaunchedEffect(teamType) {
+        viewModel.loadTeams(teamType)
     }
 
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+    val teams = state.teams
+
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
-            .padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(16.dp)
     ) {
-        items(teams) { team ->
-            TeamCard(
-                team = team,
-                onClick = { onTeamClick(team) }
+        // Top Bar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.Default.ArrowBackIosNew,
+                    contentDescription = "Back",
+                    tint = Color.White
+                )
+            }
+            Spacer(modifier = Modifier.weight(1f))
+            Text(
+                text = teamType,
+                color = Color.White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
             )
+            Spacer(modifier = Modifier.weight(1f))
+            Box(Modifier.size(48.dp))
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            items(teams) { team ->
+                TeamCard(
+                    team = team,
+                    onClick = { onTeamClick(team) }
+                )
+            }
         }
     }
 }
@@ -64,31 +101,34 @@ private fun TeamCard(
 ) {
     Card(
         modifier = Modifier
-            .height(140.dp)
+            .height(180.dp) // Taller cards to match screenshot
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, Color(0xFFB6A94A)),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, Color(0xFFF9EA32)), // AppYellow
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFF1A1A1A)
+            containerColor = Color(0xFF111111)
         )
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-
             AsyncImage(
-                model = team.logoUrl ?: "",
+                model = team.teamFlag ?: team.logoUrl ?: "",
                 contentDescription = team.name,
-                modifier = Modifier.size(48.dp)
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
-                text = team.name,
+                text = team.shortName ?: team.name,
                 color = Color.White,
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
                 textAlign = TextAlign.Center
             )
         }

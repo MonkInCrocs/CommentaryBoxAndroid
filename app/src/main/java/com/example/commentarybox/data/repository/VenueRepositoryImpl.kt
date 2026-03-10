@@ -6,12 +6,10 @@ import com.example.commentarybox.domain.models.Venue
 import com.example.commentarybox.domain.repository.VenueRepository
 import javax.inject.Inject
 
-class VenueRepositoryImpl @Inject constructor(
-    private val supabaseClient: SupabaseClient
-) : VenueRepository {
+class VenueRepositoryImpl @Inject constructor() : VenueRepository {
 
     override suspend fun getVenueById(id: Int): Venue? {
-        return supabaseClient
+        return SupabaseClient
             .getVenueById(id)
             ?.toDomain()
     }
@@ -19,12 +17,12 @@ class VenueRepositoryImpl @Inject constructor(
     override suspend fun getVenuesByIds(ids: List<Int>): List<Venue> {
         if (ids.isEmpty()) return emptyList()
 
-        val venues = supabaseClient.getVenuesByIds(ids)
+        val venues = SupabaseClient.getVenuesByIds(ids)
         return venues.map { it.toDomain() }
     }
 
     override suspend fun getAllVenues(): List<Venue> {
-        return supabaseClient
+        return SupabaseClient
             .getAllVenues()
             .map { it.toDomain() }
     }

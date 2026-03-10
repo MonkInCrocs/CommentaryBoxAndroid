@@ -10,7 +10,7 @@ import com.example.commentarybox.domain.utils.finishedWithinHours
 import com.example.commentarybox.presentation.ui.mappers.toLiveMatchUi
 import com.example.commentarybox.presentation.ui.mappers.toUpcomingMatchUi
 import dagger.hilt.android.lifecycle.HiltViewModel
-import jakarta.inject.Inject
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -25,51 +25,36 @@ class HomeViewModel @Inject constructor(
     private val RECENT_FINISH_WINDOW_HOURS = 12
     private val _uiState = MutableStateFlow(HomeUiState(isLoading = true))
     val uiState: StateFlow<HomeUiState> = _uiState
+
     init {
         loadHomeData()
     }
+
     private fun loadHomeData() {
         viewModelScope.launch {
-            val liveMatches = getLiveMatchesUseCase()
-            val finishedMatches = getPreviousMatchesUseCase()
-            val upcomingMatches = getUpcomingMatchesUseCase()
-            val recentFinished = finishedMatches
-                .filter { it.finishedWithinHours(RECENT_FINISH_WINDOW_HOURS) }
-                .ifEmpty {
-                    finishedMatches
-                        .sortedByDescending { it.startTime }
-                        .take(3) // fallback
-                }
-            val liveUi = liveMatches.map {
-                it.toLiveMatchUi(LiveSectionItemType.LIVE)
-            }
+            try {
+                val liveMatches = getLiveMatchesUseCase()
+                val finishedMatches = getPreviousMatchesUseCase()
+                val upcomingMatches = getUpcomingMatchesUseCase()
 
-            val recentUi = recentFinished.map {
-                it.toLiveMatchUi(LiveSectionItemType.RECENTLY_FINISHED)
+                val liveUi = liveMatches.map {
+                    it.toLiveMatchUi(LiveSectionItemType.LIVE)
+                }.take(MAX_CAROUSEL_ITEMS)
+
+                Log.d("HOME_VM", "Live Matches Size: ${liveMatches.size}")
+                Log.d("HOME_VM", "Upcoming Matches Size: ${upcomingMatches.size}")
+                Log.d("HOME_VM", "Finished Matches Size: ${finishedMatches.size}")
+
+                _uiState.value = HomeUiState(
+                    liveMatches = liveUi,
+                    upcomingMatches = upcomingMatches.take(MAX_CAROUSEL_ITEMS).map { it.toUpcomingMatchUi() },
+                    isLoading = false
+                )
+            } catch (e: Exception) {
+                Log.e("HOME_VM", "Error loading data", e)
+                _uiState.value = _uiState.value.copy(isLoading = false, error = e.localizedMessage)
             }
-            val liveSectionItems =
-                (liveUi + recentUi)
-                    .sortedWith(compareByDescending<LiveMatchUi> {
-                            it.sectionType == LiveSectionItemType.LIVE
-                        }.thenByDescending { it.startTime }
-                    )
-                    .take(MAX_CAROUSEL_ITEMS)
-            Log.d("HOME_VM", "Live Matches Size: ${liveMatches.size}")
-            Log.d("HOME_VM", "Upcoming Matches Size: ${upcomingMatches.size}")
-            Log.d("HOME_VM", "Finished Matches Size: ${finishedMatches.size}")
-            Log.d("HOME_VM", "Recent Finished Matches Size: ${recentFinished.size}")
-            _uiState.value = HomeUiState(
-                liveMatches = liveSectionItems,
-                upcomingMatches = upcomingMatches.take(MAX_CAROUSEL_ITEMS).map { it.toUpcomingMatchUi() },
-                featureCards = defaultFeatures(),
-                isLoading = false
-            )
         }
     }
-    private fun defaultFeatures() = listOf(
-        HomeFeature("Stats", "stats"),
-        HomeFeature("Rankings", "rankings"),
-        HomeFeature("Player Details", "teams"),
-        HomeFeature("Archive", "archive"),
-    )
+
 }

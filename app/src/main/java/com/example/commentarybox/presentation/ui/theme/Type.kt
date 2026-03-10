@@ -8,80 +8,99 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.commentarybox.R
 
-// Numbers / Scores
+// iOS Font Families
+val RacingSansOne = FontFamily(
+    Font(R.font.racingsansone_regular, FontWeight.Normal)
+)
+
+val Sansation = FontFamily(
+    Font(R.font.sansation_regular, FontWeight.Normal),
+    Font(R.font.sansation_light, FontWeight.Light),
+    Font(R.font.sansation_bold, FontWeight.Bold)
+)
+
 val Chillax = FontFamily(
-    Font(R.font.chillax_regular, FontWeight.Normal),
-    Font(R.font.chillax_medium, FontWeight.Medium),
-    Font(R.font.chillax_bold, FontWeight.Bold)
-)
-
-// Headings
-val Tanker = FontFamily(
-    Font(R.font.tanker_regular, FontWeight.Normal)
-)
-
-// Body text
-val Ranade = FontFamily(
-    Font(R.font.ranade_regular, FontWeight.Normal),
-    Font(R.font.ranade_medium, FontWeight.Medium),
-    Font(R.font.ranade_bold, FontWeight.Bold)
+    Font(R.font.sansation_regular, FontWeight.Normal) // Fallback if chillax not in R.font
 )
 
 val AppTypography = Typography(
-
-    // 🔥 Big screen titles
+    // Racing Sans One - Typically for numbers and display
     displayLarge = TextStyle(
-        fontFamily = Tanker,
+        fontFamily = RacingSansOne,
         fontSize = 32.sp,
-        lineHeight = 36.sp
+        lineHeight = 40.sp
     ),
-
-    // Section headings
-    headlineLarge = TextStyle(
-        fontFamily = Tanker,
+    displayMedium = TextStyle(
+        fontFamily = RacingSansOne,
+        fontSize = 28.sp
+    ),
+    displaySmall = TextStyle(
+        fontFamily = RacingSansOne,
         fontSize = 24.sp
     ),
+
+    // Sansation - Main Body and Headlines
+    headlineLarge = TextStyle(
+        fontFamily = Sansation,
+        fontWeight = FontWeight.Bold,
+        fontSize = 22.sp
+    ),
     headlineMedium = TextStyle(
-        fontFamily = Tanker,
+        fontFamily = Sansation,
+        fontWeight = FontWeight.Bold,
         fontSize = 20.sp
     ),
+    headlineSmall = TextStyle(
+        fontFamily = Sansation,
+        fontWeight = FontWeight.Bold,
+        fontSize = 18.sp
+    ),
 
-    // Card titles, match titles
     titleLarge = TextStyle(
-        fontFamily = Tanker,
-        fontSize = 30.sp
+        fontFamily = Sansation,
+        fontWeight = FontWeight.Bold,
+        fontSize = 28.sp
     ),
-
-    // Normal body text
-    bodySmall = TextStyle(
-        fontFamily = Ranade,
-        fontSize = 12.sp
+    titleMedium = TextStyle(
+        fontFamily = Sansation,
+        fontWeight = FontWeight.Bold,
+        fontSize = 17.sp
     ),
-    bodyLarge = TextStyle(
-        fontFamily = Ranade,
-        fontSize = 16.sp
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = Ranade,
+    titleSmall = TextStyle(
+        fontFamily = Sansation,
+        fontWeight = FontWeight.Bold,
         fontSize = 14.sp
     ),
 
-    // Small labels, captions
-    labelLarge = TextStyle(
-        fontFamily = Ranade,
-        fontWeight = FontWeight.Medium,
+    bodyLarge = TextStyle(
+        fontFamily = Sansation,
+        fontWeight = FontWeight.Normal,
+        fontSize = 17.sp
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = Sansation,
+        fontWeight = FontWeight.Normal,
+        fontSize = 15.sp
+    ),
+    bodySmall = TextStyle(
+        fontFamily = Sansation,
+        fontWeight = FontWeight.Light,
         fontSize = 13.sp
     ),
 
-    // 🔢 Numbers, scores, overs
-    labelSmall = TextStyle(
-        fontFamily = Chillax,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp
+    labelLarge = TextStyle(
+        fontFamily = Sansation,
+        fontWeight = FontWeight.Bold,
+        fontSize = 14.sp
     ),
     labelMedium = TextStyle(
-        fontFamily = Chillax,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp
+        fontFamily = Sansation,
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.sp
+    ),
+    labelSmall = TextStyle(
+        fontFamily = Sansation,
+        fontWeight = FontWeight.Normal,
+        fontSize = 10.sp
     )
 )

@@ -1,6 +1,10 @@
 package com.example.commentarybox.presentation.ui.mappers
 
-import com.example.commentarybox.domain.models.*
+import com.example.commentarybox.domain.models.Scorecard
+import com.example.commentarybox.domain.models.InningsScorecard
+import com.example.commentarybox.domain.models.BattingInnings
+import com.example.commentarybox.domain.models.BowlingInnings
+import com.example.commentarybox.domain.models.Team
 import com.example.commentarybox.presentation.ui.screens.matchdetails.*
 
 fun Scorecard.toScorecardUi(): ScorecardUi =

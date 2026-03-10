@@ -27,7 +27,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.border
 import com.example.commentarybox.presentation.ui.modifiers.glassBackground
 import com.example.commentarybox.presentation.ui.modifiers.glassmorphism
 import com.example.commentarybox.presentation.ui.navigation.BottomNavDestination
@@ -49,65 +52,27 @@ fun CustomBottomNavBar(
                 .height(72.dp)
                 .background(
                     brush = Brush.verticalGradient(
-                        listOf(Color(0xFF0C1424), Color(0xFF050A14))
+                        listOf(Color(0xFF1C1C1E).copy(alpha = 0.9f), Color(0xFF000000).copy(alpha = 0.95f))
                     ),
                     shape = RoundedCornerShape(28.dp)
                 )
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+                .border(
+                    width = 0.5.dp,
+                    color = Color.White.copy(alpha = 0.1f),
+                    shape = RoundedCornerShape(28.dp)
+                )
+                .padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            NavItem(
-                destination = BottomNavDestination.HOME,
-                currentRoute = currentRoute,
-                onClick = onItemSelected
-            )
-            NavItem(
-                destination = BottomNavDestination.TOURNAMENTS,
-                currentRoute = currentRoute,
-                onClick = onItemSelected
-            )
-            Spacer(modifier = Modifier.width(48.dp))
-            NavItem(
-                destination = BottomNavDestination.RANKINGS,
-                currentRoute = currentRoute,
-                onClick = onItemSelected
-            )
-            NavItem(
-                destination = BottomNavDestination.PROFILE,
-                currentRoute = currentRoute,
-                onClick = onItemSelected
-            )
+            BottomNavDestination.values().forEach { destination ->
+                NavItem(
+                    destination = destination,
+                    currentRoute = currentRoute,
+                    onClick = onItemSelected
+                )
+            }
         }
-        CenterActionButton(
-            isSelected = currentRoute == BottomNavDestination.FAVOURITE.route,
-            onClick = { onItemSelected(BottomNavDestination.FAVOURITE.route) }
-        )
-    }
-}
-
-@Composable
-private fun CenterActionButton(
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .size(72.dp)
-            .offset(y = (-24).dp)
-            .background(
-                color = Color(0xFF2F80FF),
-                shape = CircleShape
-            )
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = Icons.Default.Favorite,
-            contentDescription = "Favourite",
-            tint = Color.White,
-            modifier = Modifier.size(32.dp)
-        )
     }
 }
 
@@ -118,24 +83,28 @@ private fun NavItem(
     onClick: (String) -> Unit
 ) {
     val selected = currentRoute == destination.route
-    val tint = if (selected) Color(0xFF2F80FF) else Color.White.copy(alpha = 0.85f)
+    val tint = if (selected) Color(0xFF2F80FF) else Color.White.copy(alpha = 0.6f)
 
     Column(
         modifier = Modifier
             .clickable { onClick(destination.route) }
-            .padding(vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
         Icon(
             imageVector = destination.icon,
             contentDescription = destination.label,
             tint = tint,
-            modifier = Modifier.size(22.dp)
+            modifier = Modifier.size(24.dp)
         )
         Spacer(Modifier.height(4.dp))
         Text(
             text = destination.label,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 11.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+            ),
             color = tint
         )
     }

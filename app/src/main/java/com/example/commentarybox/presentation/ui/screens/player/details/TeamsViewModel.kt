@@ -19,28 +19,27 @@ class TeamsViewModel @Inject constructor(
 
     private val TAG = "TeamsVM"
 
-    init {
-        Log.d(TAG, "TeamsViewModel created")
-        loadTeams()
-    }
     private val _uiState = MutableStateFlow(TeamsUiState(isLoading = true))
     val uiState: StateFlow<TeamsUiState> = _uiState
 
     init {
+        Log.d(TAG, "TeamsViewModel created")
         loadTeams()
     }
 
-    fun loadTeams() {
+    fun loadTeams(category: String? = null) {
         viewModelScope.launch {
-            Log.d(TAG, "loadTeams() called")
+            Log.d(TAG, "loadTeams() called with category: $category")
 
             _uiState.value = _uiState.value.copy(isLoading = true)
 
             try {
-                // Fetch all teams from repository
-                val teams = teamRepository.getAllTeams()
+                val teams = when (category) {
+                    "IPL" -> teamRepository.getTeamsByLeague(1)
+                    "National" -> teamRepository.getNationalTeams()
+                    else -> teamRepository.getAllTeams()
+                }
                 Log.d(TAG, "Teams fetched from DB: ${teams.size}")
-
 
                 _uiState.value = TeamsUiState(
                     isLoading = false,

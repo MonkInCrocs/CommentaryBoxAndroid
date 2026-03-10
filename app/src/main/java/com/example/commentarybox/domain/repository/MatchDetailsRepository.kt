@@ -1,10 +1,11 @@
 package com.example.commentarybox.domain.repository
 
-import com.example.commentarybox.domain.models.Match
+import com.example.commentarybox.domain.models.DetailedMatchData
 
 interface MatchDetailsRepository {
-    suspend fun getLiveMatch(matchId: String): Match?
-    suspend fun getPastMatch(matchId: String): Match?
-    suspend fun getUpcomingMatch(matchId: String): Match?
-    suspend fun getMatchesByTeam(teamId: String): List<Match>
+    suspend fun getLiveMatch(matchId: Int): DetailedMatchData?
+    suspend fun getPastMatch(matchId: Int): DetailedMatchData?
+    suspend fun getUpcomingMatch(matchId: Int): DetailedMatchData?
+    suspend fun getMatchesByTeam(teamId: Int): List<DetailedMatchData>
 }
+

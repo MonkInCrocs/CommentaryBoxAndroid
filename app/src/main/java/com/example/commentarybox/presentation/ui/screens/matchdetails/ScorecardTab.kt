@@ -8,7 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -75,7 +75,7 @@ fun InningsScorecardSection(
                 color = Color(0xFF4CAF50)
             )
         }
-        Divider(color = Color.White.copy(alpha = 0.15f))
+        HorizontalDivider(color = Color.White.copy(alpha = 0.15f))
         /* ---------- Collapsible Content ---------- */
         if (expanded) {
             Spacer(Modifier.height(12.dp))
@@ -131,7 +131,7 @@ private fun BattingTable(batsmen: List<BatsmanUi>) {
         )
         batsmen.forEach { batsman ->
             BattingRow(batsman = batsman)
-            Divider(
+            HorizontalDivider(
                 modifier = Modifier.padding(top = 8.dp),
                 color = Color.White.copy(alpha = 0.08f),
                 thickness = 1.dp
@@ -269,7 +269,7 @@ fun PartnershipsSection(partnerships: List<PartnershipUi>) {
                         }
                     }
                     if (index != partnerships.lastIndex) {
-                        Divider(
+                        HorizontalDivider(
                             modifier = Modifier.padding(vertical = 12.dp),
                             color = Color.White.copy(alpha = 0.08f)
                         )
@@ -355,7 +355,7 @@ private fun TableHeader(
             )
         }
     }
-    Divider(
+    HorizontalDivider(
         modifier = Modifier.padding(vertical = 8.dp),
         color = Color.White.copy(alpha = 0.15f)
     )

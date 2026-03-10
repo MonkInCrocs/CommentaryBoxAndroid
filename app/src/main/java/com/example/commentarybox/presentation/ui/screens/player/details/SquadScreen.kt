@@ -1,6 +1,8 @@
 package com.example.commentarybox.presentation.ui.screens.player.details
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -8,7 +10,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -30,11 +32,16 @@ import com.example.commentarybox.domain.models.Player
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerListScreen(
+    teamId: String,
     viewModel: PlayerListViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit = {},
     onPlayerClick: (Player) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
+
+    androidx.compose.runtime.LaunchedEffect(teamId) {
+        viewModel.loadPlayers(teamId)
+    }
 
     Scaffold(
         topBar = {
@@ -43,21 +50,23 @@ fun PlayerListScreen(
                     Column {
                         Text(
                             text = "Squad",
-                            fontSize = 22.sp,
+                            fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
-                        Text(
-                            text = uiState.teamName,
-                            fontSize = 14.sp,
-                            color = Color.Gray
-                        )
+                        if (uiState.teamName.isNotEmpty()) {
+                            Text(
+                                text = uiState.teamName,
+                                fontSize = 12.sp,
+                                color = Color.Gray
+                            )
+                        }
                     }
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = Icons.Default.ArrowBackIosNew,
                             contentDescription = "Back",
                             tint = Color.White
                         )
@@ -71,13 +80,13 @@ fun PlayerListScreen(
         containerColor = Color.Black
     ) { padding ->
         LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+            columns = GridCells.Fixed(3),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            contentPadding = PaddingValues(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(uiState.players) { player ->
                 PlayerCard(player = player) {
@@ -96,45 +105,46 @@ private fun PlayerCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(200.dp),
-        shape = RoundedCornerShape(14.dp),
+            .height(160.dp)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, Color(0xFF333333)),
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFF1A1A1A)
-        ),
-        onClick = onClick
+            containerColor = Color(0xFF111111)
+        )
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
+                .padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-
             AsyncImage(
                 model = player.photo,
                 contentDescription = player.name,
                 modifier = Modifier
-                    .size(90.dp)
+                    .size(70.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF2A2A2A)),
+                    .background(Color(0xFF222222)),
                 contentScale = ContentScale.Crop
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Text(
                 text = player.name,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
                 color = Color.White,
                 textAlign = TextAlign.Center,
-                maxLines = 2
+                maxLines = 2,
+                lineHeight = 14.sp
             )
 
             Text(
-                text = player.role ?: "Player",
-                fontSize = 12.sp,
+                text = "Player",
+                fontSize = 9.sp, // Made more compact
                 color = Color.Gray
             )
         }

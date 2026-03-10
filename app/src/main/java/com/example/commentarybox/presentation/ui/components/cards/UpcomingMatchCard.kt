@@ -1,31 +1,29 @@
 package com.example.commentarybox.presentation.ui.components.cards
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.commentarybox.presentation.ui.screens.home.UpcomingMatchUi
-
+import com.example.commentarybox.presentation.ui.theme.AppYellow
+import com.example.commentarybox.presentation.ui.theme.Sansation
 
 @Composable
 fun UpcomingMatchCard(
@@ -36,151 +34,143 @@ fun UpcomingMatchCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(
-                brush = matchCardGradient(
-                    leftColor = match.teamAColor,
-                    rightColor = match.teamBColor
-                ),
-                shape = RoundedCornerShape(24.dp)
-            )
-            .padding(14.dp)
-            .clickable{ onClick() }
+            .background(Color(0xFF161616), RoundedCornerShape(24.dp))
+            .border(1.dp, AppYellow, RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(24.dp))
+            .clickable { onClick() }
+            .padding(20.dp)
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            // Header: Format Badge and Date/Time
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TeamBadge(
-                    modifier = Modifier.weight(1f),
-                    url = match.teamALogoKey,
-                    fullName = match.teamAName
-                )
-                Text(
-                    text = "VS",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = Color.White.copy(alpha = 0.85f)
-                )
-                TeamBadge(
-                    modifier = Modifier.weight(1f),
-                    url = match.teamBLogoKey,
-                    fullName = match.teamBName
-                )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.Schedule,
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.7f),
-                    modifier = Modifier.size(14.dp)
-                )
+                // Match Type Badge
+                Box(
+                    modifier = Modifier
+                        .background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        text = match.matchType,
+                        color = Color.White.copy(alpha = 0.6f),
+                        fontFamily = Sansation,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp
+                    )
+                }
+
+                // Date Time
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Schedule,
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = 0.4f),
+                        modifier = Modifier.size(14.dp)
+                    )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = "${match.matchDate} • ${match.matchTime}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.85f)
+                        text = "${match.matchDate} at ${match.matchTime}",
+                        color = Color.White.copy(alpha = 0.7f),
+                        fontFamily = Sansation,
+                        fontSize = 12.sp
                     )
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.LocationOn,
-                    contentDescription = null,
-                    tint = Color.Red,
-                    modifier = Modifier.size(14.dp)
+
+            // Teams Row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Team A
+                UpcomingTeamBlock(
+                    shortName = match.teamAShortName,
+                    logoKey = match.teamALogoKey,
+                    alignment = Alignment.Start
                 )
-                Spacer(Modifier.width(6.dp))
+
+                // VS Badge
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .background(Color.White.copy(alpha = 0.06f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
                     Text(
-                        text = "${match.venueName}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.85f)
+                        text = "VS",
+                        color = Color.White.copy(alpha = 0.4f),
+                        fontFamily = Sansation,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
                     )
+                }
+
+                // Team B
+                UpcomingTeamBlock(
+                    shortName = match.teamBShortName,
+                    logoKey = match.teamBLogoKey,
+                    alignment = Alignment.End
+                )
             }
-            Spacer(Modifier.height(8.dp))
-            LiveActivityToggle()
+
+            // Footer: Venue
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Place,
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = 0.4f),
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = match.venueName ?: "",
+                        color = Color.White.copy(alpha = 0.6f),
+                        fontFamily = Sansation,
+                        fontSize = 13.sp
+                    )
+                }
+            }
         }
     }
 }
 
-
 @Composable
-fun TeamBadge(
-    modifier: Modifier = Modifier,
-    url: String?,
-    fullName: String
+private fun UpcomingTeamBlock(
+    shortName: String,
+    logoKey: String?,
+    alignment: Alignment.Horizontal
 ) {
     Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = alignment,
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Box(
+        AsyncImage(
+            model = logoKey,
+            contentDescription = "$shortName Flag",
             modifier = Modifier
-                .size(64.dp)
-                .background(
-                    Color.Black.copy(alpha = 0.25f),
-                    RoundedCornerShape(16.dp)
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            AsyncImage(
-                model = url,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(CircleShape)
-                    .background(Color.Transparent)
-            )
-        }
-        Spacer(Modifier.height(6.dp))
-        Box(modifier = Modifier
-            .height(28.dp)
-            .padding(horizontal = 6.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = fullName,
-                style = MaterialTheme.typography.labelMedium,
-                color = Color.White.copy(alpha = 0.8f),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.widthIn(max = 120.dp)
-            )
-        }
+                .width(72.dp)
+                .height(48.dp)
+                .clip(RoundedCornerShape(4.dp)),
+            contentScale = ContentScale.Crop
+        )
+        Text(
+            text = shortName.uppercase(),
+            color = Color.White,
+            fontFamily = Sansation,
+            fontWeight = FontWeight.Bold,
+            fontSize = 18.sp,
+            modifier = Modifier.padding(horizontal = 4.dp)
+        )
     }
 }
 
-@Composable
-fun LiveActivityToggle() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                Color.Black.copy(alpha = 0.35f),
-                RoundedCornerShape(50)
-            )
-            .padding(horizontal = 14.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = "ENABLE LIVE ACTIVITY",
-            style = MaterialTheme.typography.labelMedium,
-            color = Color.White
-        )
-        Switch(
-            checked = false,
-            onCheckedChange = {},
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = Color(0xFF1E88E5)
-            )
-        )
-    }
-}

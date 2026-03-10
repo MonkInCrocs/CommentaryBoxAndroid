@@ -14,7 +14,8 @@ private val DarkColorScheme = darkColorScheme(
     onPrimary = OnDark,
     onSecondary = OnDark,
     onBackground = OnDark,
-    onSurface = OnDark
+    onSurface = OnDark,
+    onSurfaceVariant = OnDarkSecondary // Mapping iOS secondary label
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -25,7 +26,8 @@ private val LightColorScheme = lightColorScheme(
     onPrimary = OnLight,
     onSecondary = OnLight,
     onBackground = OnLight,
-    onSurface = OnLight
+    onSurface = OnLight,
+    onSurfaceVariant = OnLightSecondary // Mapping iOS secondary label
 )
 
 @Composable

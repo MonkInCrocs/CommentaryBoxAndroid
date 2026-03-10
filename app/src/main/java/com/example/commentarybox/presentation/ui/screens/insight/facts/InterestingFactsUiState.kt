@@ -1,4 +1,4 @@
-package com.example.commentarybox.presentation.screens.insight.facts
+package com.example.commentarybox.presentation.ui.screens.insight.facts
 
 /**
  * UI state for the Interesting Facts screen

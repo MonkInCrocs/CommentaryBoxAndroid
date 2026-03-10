@@ -1,7 +1,11 @@
 package com.example.commentarybox.presentation.ui.screens.tournaments
 
+enum class TournamentTab {
+    MATCHES, POINTS, STATS, TEAMS
+}
+
 enum class TournamentStatus {
-    LIVE, UPCOMING, PAST
+    PREVIOUS, UPCOMING, POINTS_TABLE, LIVE, PAST
 }
 
 data class TournamentSection(
@@ -28,35 +32,9 @@ data class TournamentUi(
     val timeStatus: TournamentStatus
 )
 
-data class TournamentYearSection(
-    val year: Int,
-    val tournaments: List<TournamentUi>
-)
-
-data class MatchUiModel(
-    val matchId: Int,
-    val matchNumber: Int?,
-    val venue: String?,
-    val dateTime: String?,           // ISO / formatted string
-    val team1: TeamScoreUiModel,
-    val team2: TeamScoreUiModel,
-    val resultText: String?,
-    val status: MatchStatus
-)
-
-data class TeamScoreUiModel(
-    val teamId: Int,
-    val shortName: String,
-    val logoUrl: String?,     // URL from DB / CDN
-    val runs: Int?,
-    val wickets: Int?,
-    val overs: Float?
-)
-
-enum class MatchStatus { UPCOMING, LIVE, COMPLETED, ABANDONED }
-
 data class TeamStandingUiModel(
     val position: Int,
+    val teamName: String,
     val teamShortName: String,
     val matches: Int,
     val wins: Int,
@@ -66,16 +44,57 @@ data class TeamStandingUiModel(
     val netRunRate: String
 )
 
-data class PointsTableUiModel(
+data class PointsTableSection(
+    val groupName: String,
     val standings: List<TeamStandingUiModel>
 )
 
+data class TournamentUiState(
+    val tournamentName: String,
+    val selectedTab: TournamentTab = TournamentTab.MATCHES,
+    val matches: List<MatchUiModel> = emptyList(),
+    val pointsTable: PointsTableUiModel = PointsTableUiModel(emptyList()),
+    val stats: List<StatItemUiModel> = emptyList(),
+    val teams: List<TeamUiModel> = emptyList()
+)
+
+data class PointsTableUiModel(
+    val standings: List<TeamStandingUiModel> = emptyList(),
+    val groups: List<PointsTableSection> = emptyList()
+)
+
+data class MatchUiModel(
+    val matchId: Int,
+    val matchNumber: Int,
+    val matchType: String,
+    val venue: String,
+    val dateTime: String,
+    val team1: TeamScoreUiModel,
+    val team2: TeamScoreUiModel,
+    val resultText: String?,
+    val status: MatchStatus
+)
+
+data class TeamScoreUiModel(
+    val id: Int,
+    val name: String,
+    val teamCode: String,
+    val logoUrl: String?,
+    val runs: Int?,
+    val wickets: Int?,
+    val overs: Double?
+)
+
+enum class MatchStatus {
+    UPCOMING, LIVE, COMPLETED
+}
+
 data class StatItemUiModel(
-    val title: String,        // "Most Runs"
+    val title: String,
     val playerName: String,
     val playerImage: Int,
     val teamShort: String,
-    val value: String         // "750 Runs", "127 (63)"
+    val value: String
 )
 
 data class TeamUiModel(
@@ -83,19 +102,4 @@ data class TeamUiModel(
     val name: String,
     val shortName: String,
     val logo: Int
-)
-
-data class TournamentUiState(
-    val tournamentName: String,
-    val selectedTab: TournamentTab,
-    val matches: List<MatchUiModel>,
-    val pointsTable: PointsTableUiModel,
-    val stats: List<StatItemUiModel>,
-    val teams: List<TeamUiModel>
-)
-
-data class TeamScoreUi(
-    val teamShortName: String,
-    val score: String,
-    val overs: String
 )

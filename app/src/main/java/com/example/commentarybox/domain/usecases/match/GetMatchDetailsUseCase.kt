@@ -8,7 +8,7 @@ class GetMatchDetailsUseCase @Inject constructor(
 ) {
 
     suspend operator fun invoke(
-        matchId: String,
+        matchId: Int,
         isLive: Boolean,
         isUpcoming: Boolean
     ) = when {
