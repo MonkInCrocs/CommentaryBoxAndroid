@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CommentaryBox"
+rootProject.name = "CommentaryBoxAndroid"
 include(":app")

@@ -2,228 +2,201 @@ package com.example.commentarybox.presentation.ui.screens.challenges.home
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
+import coil.decode.SvgDecoder
+import coil.request.ImageRequest
 import com.example.commentarybox.presentation.ui.theme.CommentaryBoxTheme
-import com.example.commentarybox.presentation.ui.theme.SelectionPurple
+import com.example.commentarybox.domain.models.UserProfile
+
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 
 @Composable
 fun MiniChallengesScreen(
     viewModel: MiniChallengesViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit,
     onChallengeClick: (ChallengeTypeDisplay) -> Unit,
-    onTodaysChallengeClick: () -> Unit,
-    onViewHistoryClick: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // Refresh data whenever the user returns to this screen
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.loadData()
+    }
 
     MiniChallengesScreenContent(
         uiState = uiState,
         onNavigateBack = onNavigateBack,
-        onChallengeClick = onChallengeClick,
-        onTodaysChallengeClick = onTodaysChallengeClick,
-        onViewHistoryClick = onViewHistoryClick
+        onChallengeClick = onChallengeClick
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MiniChallengesScreenContent(
     uiState: MiniChallengesUiState,
     onNavigateBack: () -> Unit,
     onChallengeClick: (ChallengeTypeDisplay) -> Unit,
-    onTodaysChallengeClick: () -> Unit,
-    onViewHistoryClick: () -> Unit
 ) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = "🎯",
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                        Text(
-                            "MINI CHALLENGES",
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Bold
-                            )
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
-        }
-    ) { paddingValues ->
-        LazyColumn(
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .statusBarsPadding()
+    ) {
+        // Custom Header with User Profile
+        MiniChallengeHeader(
+            userName = uiState.userProfile?.fullName ?: "User",
+            totalScore = uiState.userProfile?.miniChallengeScore ?: 0,
+            onBackClick = onNavigateBack
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = "Categories",
+            style = MaterialTheme.typography.headlineMedium.copy(
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            ),
+            modifier = Modifier.padding(horizontal = 20.dp)
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // 2-Column Grid of Categories
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .padding(paddingValues)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(bottom = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item { Spacer(modifier = Modifier.height(8.dp)) }
-
-            // Subtitle
-            item {
-                Text(
-                    text = "Test your cricket knowledge!",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+            items(uiState.challengeTypes) { challenge ->
+                CategoryCard(
+                    challenge = challenge,
+                    onClick = { onChallengeClick(challenge) }
                 )
             }
-
-            item { Spacer(modifier = Modifier.height(24.dp)) }
-
-            // Section: Choose Your Challenge
-            item {
-                Text(
-                    text = "CHOOSE YOUR CHALLENGE",
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            item { Spacer(modifier = Modifier.height(12.dp)) }
-
-            // 10 Game Modes Grid
-            item {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    modifier = Modifier.height(650.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    userScrollEnabled = false
-                ) {
-                    items(uiState.challengeTypes) { challenge ->
-                        GameModeCard(
-                            challenge = challenge,
-                            onClick = { onChallengeClick(challenge) }
-                        )
-                    }
-                }
-            }
-
-            item { Spacer(modifier = Modifier.height(24.dp)) }
-
-            // Today's Challenge Section
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "TODAY'S CHALLENGE",
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = "New",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = SelectionPurple
-                    )
-                }
-            }
-
-            item { Spacer(modifier = Modifier.height(12.dp)) }
-
-            // Today's Challenge Card
-            uiState.todaysChallenge?.let { challenge ->
-                item {
-                    TodaysChallengeCard(
-                        challenge = challenge,
-                        onClick = onTodaysChallengeClick
-                    )
-                }
-            }
-
-            item { Spacer(modifier = Modifier.height(24.dp)) }
-
-            // Previous Challenges Section
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "YOUR PROGRESS",
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    TextButton(onClick = onViewHistoryClick) {
-                        Text(
-                            text = "View All",
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = SelectionPurple
-                        )
-                    }
-                }
-            }
-
-            item { Spacer(modifier = Modifier.height(12.dp)) }
-
-            // Stats Card
-            item {
-                ProgressStatsCard(
-                    totalChallenges = uiState.totalChallengesCompleted,
-                    currentStreak = uiState.dailyStreak,
-                    averageScore = uiState.averageScore
-                )
-            }
-
-            item { Spacer(modifier = Modifier.height(80.dp)) }
         }
     }
 }
 
 @Composable
-fun GameModeCard(
+fun MiniChallengeHeader(
+    userName: String,
+    totalScore: Int,
+    onBackClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(20.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Back Button
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF1A1A1A))
+                .clickable(onClick = onBackClick),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.ChevronLeft,
+                contentDescription = "Back",
+                tint = Color.White,
+                modifier = Modifier.size(24.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.width(16.dp))
+
+        // Profile Section
+        Box(
+            modifier = Modifier
+                .width(100.dp)
+                .border(2.dp, Color(0xFFFFD700), RoundedCornerShape(12.dp))
+                .padding(8.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                // Avatar Placeholder
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFF333333)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(text = "👤", fontSize = 16.sp)
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = userName,
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    maxLines = 1
+                )
+
+                Text(
+                    text = totalScore.toString(),
+                    color = Color.Gray,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.width(16.dp))
+
+        Text(
+            text = "Mini Challenges",
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            ),
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+fun CategoryCard(
     challenge: ChallengeTypeDisplay,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -231,242 +204,69 @@ fun GameModeCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .height(130.dp)
+            .aspectRatio(0.85f)
+            .border(1.dp, Color(0xFFFFD700), RoundedCornerShape(20.dp))
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = Color(0xFF121212)
         ),
-        shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = RoundedCornerShape(20.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // Icon
-            Text(
-                text = challenge.icon,
-                style = MaterialTheme.typography.displayMedium
+            // SVG Icon
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(challenge.iconRes)
+                    .decoderFactory(SvgDecoder.Factory())
+                    .build(),
+                contentDescription = null,
+                modifier = Modifier.size(80.dp),
+                contentScale = ContentScale.Fit
             )
-
-            Spacer(modifier = Modifier.height(8.dp))
 
             // Name
             Text(
                 text = challenge.name,
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
                 ),
-                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
-                maxLines = 2
+                modifier = Modifier.padding(horizontal = 4.dp)
             )
 
-            Spacer(modifier = Modifier.height(4.dp))
-
-            // Question Count
+            // Progress
             Text(
-                text = "${challenge.questionCount} Questions",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = "${challenge.completedCount}/${challenge.totalCount}",
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Gray,
+                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
+                )
             )
         }
     }
 }
 
-@Composable
-fun TodaysChallengeCard(
-    challenge: TodaysChallengeDisplay,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        ),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Icon
-            Box(
-                modifier = Modifier
-                    .size(70.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.background),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "📅",
-                    style = MaterialTheme.typography.displayMedium
-                )
-            }
-
-            // Challenge Details
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = challenge.title,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = challenge.description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Play Button
-                Button(
-                    onClick = onClick,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = SelectionPurple
-                    ),
-                    shape = RoundedCornerShape(8.dp),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-                ) {
-                    Text(
-                        "PLAY NOW",
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.Bold
-                        )
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun ProgressStatsCard(
-    totalChallenges: Int,
-    currentStreak: Int,
-    averageScore: Int,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-            StatItem(
-                label = "Completed",
-                value = totalChallenges.toString(),
-                icon = "✅"
-            )
-
-            VerticalDivider(
-                modifier = Modifier
-                    .width(1.dp)
-                    .height(50.dp),
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
-
-            StatItem(
-                label = "Streak",
-                value = currentStreak.toString(),
-                icon = "🔥"
-            )
-
-            VerticalDivider(
-                modifier = Modifier
-                    .width(1.dp)
-                    .height(50.dp),
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
-
-            StatItem(
-                label = "Avg Score",
-                value = "$averageScore%",
-                icon = "⭐"
-            )
-        }
-    }
-}
-
-@Composable
-fun StatItem(
-    label: String,
-    value: String,
-    icon: String,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = icon,
-            style = MaterialTheme.typography.titleLarge
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleLarge.copy(
-                fontWeight = FontWeight.Bold
-            ),
-            color = SelectionPurple
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Preview(
-    name = "Mini Challenges Screen – Dark",
-    showBackground = true,
-    uiMode = Configuration.UI_MODE_NIGHT_YES
-)
+@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun MiniChallengesScreenPreview() {
     val previewState = MiniChallengesUiState(
-        challengeTypes = ChallengesDummyData.challengeTypes,
-        todaysChallenge = ChallengesDummyData.todaysChallenge,
-        totalChallengesCompleted = 45,
-        dailyStreak = 7,
-        averageScore = 78
+        userProfile = UserProfile("1", "Atharv", 9),
+        challengeTypes = ChallengesDummyData.challengeTypes
     )
 
     CommentaryBoxTheme {
         MiniChallengesScreenContent(
             uiState = previewState,
             onNavigateBack = {},
-            onChallengeClick = {},
-            onTodaysChallengeClick = {},
-            onViewHistoryClick = {}
+            onChallengeClick = {}
         )
     }
 }

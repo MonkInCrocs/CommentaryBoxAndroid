@@ -46,4 +46,10 @@ sealed class Screen(val route: String) {
     object TeamView : Screen("team_view/{teamId}") {
         fun createRoute(teamId: String) = "team_view/$teamId"
     }
+
+    // MINI CHALLENGES
+    object MiniChallenges : Screen("mini_challenges")
+    object MiniChallengeGame : Screen("mini_challenge_game/{category}") {
+        fun createRoute(category: String) = "mini_challenge_game/$category"
+    }
 }

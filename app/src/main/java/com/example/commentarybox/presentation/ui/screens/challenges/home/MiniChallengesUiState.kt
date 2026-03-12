@@ -1,11 +1,11 @@
 package com.example.commentarybox.presentation.ui.screens.challenges.home
 
+import com.example.commentarybox.domain.models.UserProfile
+
 data class MiniChallengesUiState(
+    val userProfile: UserProfile? = null,
     val challengeTypes: List<ChallengeTypeDisplay> = emptyList(),
     val todaysChallenge: TodaysChallengeDisplay? = null,
-    val totalChallengesCompleted: Int = 0,
-    val dailyStreak: Int = 0,
-    val averageScore: Int = 0,
     val isLoading: Boolean = false,
     val error: String? = null
 )

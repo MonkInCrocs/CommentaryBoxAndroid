@@ -1,5 +1,6 @@
 package com.example.commentarybox.data.supabase
 
+import android.util.Log
 import com.example.commentarybox.BuildConfig
 import com.example.commentarybox.domain.models.*
 import io.github.jan.supabase.auth.Auth
@@ -8,6 +9,7 @@ import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
+import io.github.jan.supabase.postgrest.query.filter.FilterOperator
 
 object SupabaseClient {
 
@@ -219,9 +221,64 @@ object SupabaseClient {
 
     suspend fun getTeamRankings(format: String): List<com.example.commentarybox.data.supabase.SupabaseTeamRanking> {
         return client.from("team_rankings")
-            .select(columns = io.github.jan.supabase.postgrest.query.Columns.raw("*, team:teams!team_id(name, team_code, logo, team_flag)")) {
+            .select(columns = Columns.raw("*, team:teams!team_id(name, team_code, logo, team_flag)")) {
                 filter { eq("format", format) }
             }
             .decodeList()
+    }
+
+    // ==========================================
+    // MINI CHALLENGES
+    // ==========================================
+
+    suspend fun getMiniChallengesByCategory(category: String): List<SupabaseMiniChallenge> {
+        return client.from("mini_challenges")
+            .select {
+                filter { eq("category", category) }
+            }
+            .decodeList<SupabaseMiniChallenge>()
+    }
+
+    suspend fun getUserChallengeScores(userId: String): List<SupabaseUserChallengeScore> {
+        return client.from("user_challenge_scores")
+            .select {
+                filter { eq("user_id", userId) }
+            }
+            .decodeList<SupabaseUserChallengeScore>()
+    }
+
+    suspend fun updateUserChallengeScore(userId: String, category: String, score: Int) {
+        val entry = SupabaseUserChallengeScore(userId = userId, category = category, score = score)
+        client.from("user_challenge_scores").upsert(entry) {
+            onConflict = "user_id,category"
+        }
+    }
+
+    suspend fun getUserProfile(userId: String): SupabaseUser? {
+        return client.from("users")
+            .select {
+                filter { eq("id", userId) }
+            }
+            .decodeSingleOrNull<SupabaseUser>()
+    }
+
+    suspend fun upsertUserProfile(userId: String, fullName: String?) {
+        try {
+            val existing = getUserProfile(userId)
+            if (existing == null) {
+                val user = SupabaseUser(id = userId, fullName = fullName)
+                client.from("users").insert(user)
+            }
+        } catch (e: Exception) {
+            Log.e("SupabaseClient", "Error ensuring user profile exists", e)
+        }
+    }
+
+    suspend fun updateUserProfileScore(userId: String, score: Int) {
+        client.from("users").update(
+            mapOf("mini_challenge_score" to score)
+        ) {
+            filter { eq("id", userId) }
+        }
     }
 }

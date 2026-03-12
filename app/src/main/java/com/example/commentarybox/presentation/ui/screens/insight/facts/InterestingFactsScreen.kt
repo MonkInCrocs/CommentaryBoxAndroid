@@ -26,9 +26,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
-import coil.decode.SvgDecoder
-import coil.request.ImageRequest
+import com.example.commentarybox.presentation.ui.components.cards.FactCard
 import com.example.commentarybox.R
 import com.example.commentarybox.presentation.ui.theme.*
 
@@ -64,25 +62,31 @@ private fun InterestingFactsScreenContent(
             .fillMaxSize()
             .background(DarkBackground)
     ) {
-        // Custom Top Bar
-        Row(
+        // Premium Top Bar
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+            contentAlignment = Alignment.Center
         ) {
-            IconButton(onClick = onNavigateBack) {
+            IconButton(
+                onClick = onNavigateBack,
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .background(DarkSurface, CircleShape)
+            ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Back",
                     tint = OnDark
                 )
             }
-            Spacer(modifier = Modifier.width(8.dp))
+            
             Text(
-                text = "INTERESTING FACTS",
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.Bold
+                text = "Facts",
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = Sansation
                 ),
                 color = OnDark
             )
@@ -149,9 +153,16 @@ private fun FactsPager(
                 .weight(1f)
                 .fillMaxWidth()
         ) { page ->
-            FactCard(
-                fact = facts[page]
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                FactCard(
+                    fact = facts[page]
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -160,7 +171,7 @@ private fun FactsPager(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 48.dp),
+                .padding(bottom = 64.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -172,10 +183,10 @@ private fun FactsPager(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Previous",
                     tint = if (currentPage > 0) OnDark else OnDark.copy(alpha = 0.3f),
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.size(48.dp)
                 )
             }
-            Spacer(modifier = Modifier.width(64.dp))
+            Spacer(modifier = Modifier.width(48.dp))
             IconButton(
                 onClick = onNavigateNext,
                 enabled = currentPage < facts.size - 1
@@ -184,137 +195,10 @@ private fun FactsPager(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = "Next",
                     tint = if (currentPage < facts.size - 1) OnDark else OnDark.copy(alpha = 0.3f),
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.size(48.dp)
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun FactCard(
-    fact: InterestingFactDisplay
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(0.85f),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = DarkSurface
-            ),
-            border = BorderStroke(1.dp, AppYellow)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 24.dp, vertical = 32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                // Large Gradient Icon at the top
-                Box(
-                    modifier = Modifier
-                        .weight(1.5f)
-                        .fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    GradientSvgIcon(
-                        rawResourceId = getCategoryRawIcon(fact.category),
-                        modifier = Modifier.size(140.dp)
-                    )
-                }
-
-                // Fact text in the middle
-                Text(
-                    text = fact.factText,
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        lineHeight = 28.sp,
-                        fontFamily = Sansation
-                    ),
-                    color = OnDark,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f)
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Category tag at the bottom
-                Surface(
-                    color = Color(0xFF153344), // Dark bluish tag background
-                    shape = CircleShape
-                ) {
-                    Text(
-                        text = fact.category.displayName,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = Sansation
-                        ),
-                        color = Color(0xFF00BFFF) // Light blue text
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun GradientSvgIcon(
-    rawResourceId: Int,
-    modifier: Modifier = Modifier
-) {
-    val gradient = Brush.verticalGradient(
-        colors = listOf(
-            Color(0xFF80E1C5), // Teal/Cyan
-            Color(0xFFC7E28E)  // Light Green
-        )
-    )
-
-    AsyncImage(
-        model = ImageRequest.Builder(LocalContext.current)
-            .data(rawResourceId)
-            .decoderFactory(SvgDecoder.Factory())
-            .build(),
-        contentDescription = null,
-        modifier = modifier
-            .drawWithContent {
-                drawContent()
-                drawRect(
-                    brush = gradient,
-                    blendMode = BlendMode.SrcIn
-                )
-            }
-    )
-}
-
-private fun getCategoryRawIcon(category: FactCategory): Int {
-    return when (category) {
-        FactCategory.FAMOUS_RECORD -> R.raw.asset_famous_records
-        FactCategory.PLAYER_NICKNAME -> R.raw.asset_legends
-        FactCategory.WORLD_CUP -> R.raw.asset_world_cup
-        FactCategory.IPL -> R.raw.asset_ipl
-        FactCategory.MINI_CHALLENGES -> R.raw.asset_mini_challenges
-        FactCategory.RULES -> R.raw.asset_rules
-        FactCategory.STADIUM -> R.raw.asset_stadium
-        FactCategory.TEAM -> R.raw.asset_team
-        FactCategory.EQUIPMENT_TERMINOLOGY -> R.raw.asset_equipment
-        FactCategory.UNIQUE_RECORD -> R.raw.asset_unique
-        FactCategory.FACTS -> R.raw.asset_fast_facts
-        FactCategory.BOWLING -> R.raw.asset_bowling
-        FactCategory.BATTING -> R.raw.asset_batting
-        FactCategory.PLAYER_STATS -> R.raw.asset_player
-        FactCategory.COMPARISON -> R.raw.asset_compare
-        FactCategory.HISTORICAL_RULES -> R.raw.asset_historic
-        FactCategory.INTERNATIONAL -> R.raw.asset_national_teams
-        else -> R.raw.asset_fast_facts
     }
 }
 

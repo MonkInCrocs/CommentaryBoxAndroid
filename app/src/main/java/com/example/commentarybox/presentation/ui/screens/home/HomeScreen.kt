@@ -61,6 +61,7 @@ fun HomeScreen(
     onNavigateToPerformers: () -> Unit = {},
     onNavigateToRankings: () -> Unit = {},
     onNavigateToInsights: () -> Unit = {},
+    onNavigateToMiniChallenges: () -> Unit = {},
     onNavigateToMatchDetails: (Int) -> Unit = {}
 ) {
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
@@ -78,6 +79,7 @@ fun HomeScreen(
             onNavigateToPerformers = onNavigateToPerformers,
             onNavigateToRankings = onNavigateToRankings,
             onNavigateToInsights = onNavigateToInsights,
+            onNavigateToMiniChallenges = onNavigateToMiniChallenges,
             onNavigateToMatchDetails = onNavigateToMatchDetails
         )
     }
@@ -91,6 +93,7 @@ fun HomeScreenContent(
     onNavigateToPerformers: () -> Unit,
     onNavigateToRankings: () -> Unit,
     onNavigateToInsights: () -> Unit,
+    onNavigateToMiniChallenges: () -> Unit,
     onNavigateToMatchDetails: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -187,7 +190,8 @@ fun HomeScreenContent(
                     onNavigateToFavorites = onNavigateToFavorites,
                     onNavigateToPerformers = onNavigateToPerformers,
                     onNavigateToRankings = onNavigateToRankings,
-                    onNavigateToInsights = onNavigateToInsights
+                    onNavigateToInsights = onNavigateToInsights,
+                    onNavigateToMiniChallenges = onNavigateToMiniChallenges
                 )
                 
                 // Advertisement
@@ -252,7 +256,8 @@ fun FeatureGrid(
     onNavigateToFavorites: () -> Unit,
     onNavigateToPerformers: () -> Unit,
     onNavigateToRankings: () -> Unit,
-    onNavigateToInsights: () -> Unit
+    onNavigateToInsights: () -> Unit,
+    onNavigateToMiniChallenges: () -> Unit
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -271,7 +276,7 @@ fun FeatureGrid(
             HomePageButtonComponent(
                 title = "Mini Challenges",
                 assetResId = R.raw.asset_mini_challenges,
-                onClick = { /* TODO: Challenges View */ },
+                onClick = onNavigateToMiniChallenges,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -439,6 +444,7 @@ fun HomeScreenPreview() {
                 onNavigateToPerformers = {},
                 onNavigateToRankings = {},
                 onNavigateToInsights = {},
+                onNavigateToMiniChallenges = {},
                 onNavigateToMatchDetails = {},
                 modifier = Modifier.padding(padding)
             )

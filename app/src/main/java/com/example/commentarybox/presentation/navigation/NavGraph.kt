@@ -60,6 +60,8 @@ import com.example.commentarybox.presentation.ui.screens.team.details.TeamGridSc
 import com.example.commentarybox.presentation.ui.screens.team.details.TeamDetailsScreen
 import com.example.commentarybox.presentation.ui.screens.player.details.PlayerDetailsScreen
 import com.example.commentarybox.presentation.ui.screens.player.details.PlayerListScreen
+import com.example.commentarybox.presentation.ui.screens.challenges.home.MiniChallengesScreen
+import com.example.commentarybox.presentation.ui.screens.challenges.gameplay.MiniChallengeGameScreen
 
 
 /**
@@ -155,6 +157,9 @@ fun AppNavGraph() {
                     },
                     onNavigateToInsights = {
                         navController.navigate(Screen.InsightCentre.route)
+                    },
+                    onNavigateToMiniChallenges = {
+                        navController.navigate(Screen.MiniChallenges.route)
                     },
                     onNavigateToMatchDetails = { matchId ->
                         navController.navigate(Screen.MatchDetails.createRoute(matchId))
@@ -286,7 +291,7 @@ fun AppNavGraph() {
                 InsightCentreScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onRulesClick = { navController.navigate(Screen.RulesTable.route) },
-                    onFactsClick = { navController.navigate(Screen.FactsTable.route) },
+                    onFactsClick = { navController.navigate(Screen.InterestingFacts.route) },
                     onVenueClick = { navController.navigate(Screen.VenuesTable.route) }
                 )
             }
@@ -359,6 +364,24 @@ fun AppNavGraph() {
                 )
             }
 
+            composable(Screen.MiniChallenges.route) {
+                MiniChallengesScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onChallengeClick = { challenge ->
+                        navController.navigate(Screen.MiniChallengeGame.createRoute(challenge.name))
+                    }
+                )
+            }
+
+            composable(
+                route = Screen.MiniChallengeGame.route,
+                arguments = listOf(navArgument("category") { type = NavType.StringType })
+            ) {
+                MiniChallengeGameScreen(
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
             composable(
                 route = Screen.MatchDetails.route,
                 arguments = listOf(navArgument("matchId") { type = NavType.IntType })
@@ -382,7 +405,8 @@ private fun shouldShowBottomBar(currentRoute: String?): Boolean {
         Screen.Home.route,
         Screen.Tournaments.route,
         Screen.Rankings.route,
-        Screen.Profile.route -> true
+        Screen.Profile.route,
+        Screen.InterestingFacts.route -> true
         else -> false
     }
 }

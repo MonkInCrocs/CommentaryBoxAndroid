@@ -16,8 +16,10 @@ import com.example.commentarybox.domain.repository.RankingsRepository
 import com.example.commentarybox.domain.repository.VenueRepository
 import com.example.commentarybox.data.repository.RulesRepositoryImpl
 import com.example.commentarybox.domain.repository.RulesRepository
-import com.example.commentarybox.data.repository.FactsRepositoryImpl
 import com.example.commentarybox.domain.repository.FactsRepository
+import com.example.commentarybox.data.repository.ChallengesRepositoryImpl
+import com.example.commentarybox.data.repository.FactsRepositoryImpl
+import com.example.commentarybox.domain.repository.ChallengesRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -80,4 +82,10 @@ abstract class RepositoryModule {
     abstract fun bindFactsRepository(
         impl: FactsRepositoryImpl
     ): FactsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindChallengesRepository(
+        impl: ChallengesRepositoryImpl
+    ): ChallengesRepository
 }

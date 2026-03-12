@@ -4,6 +4,7 @@ data class ChallengeTypeDisplay(
     val id: String,
     val name: String,
     val description: String,
-    val icon: String,
-    val questionCount: Int
+    val iconRes: Int,
+    val completedCount: Int = 0,
+    val totalCount: Int = 10
 )

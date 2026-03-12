@@ -1,5 +1,8 @@
 #!/bin/sh
 
+# Force Gradle Home to non-synced location to avoid iCloud corruption
+export GRADLE_USER_HOME="/Users/atharv/.gradle"
+
 #
 # Copyright © 2015 the original authors.
 #
