@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">CommentaryBox</string>
+    <string name="widget_name_upcoming_small">Upcoming Match (Small)</string>
+    <string name="widget_name_upcoming_large">Upcoming Matches (Large)</string>
+    <string name="widget_name_previous_small">Recent Result (Small)</string>
+    <string name="widget_name_previous_large">Recent Results (Large)</string>
+    <string name="widget_name_match_countdown">Match Countdown</string>
 </resources>

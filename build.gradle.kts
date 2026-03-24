@@ -16,3 +16,7 @@ buildscript {
         classpath(libs.hilt.android.gradle.plugin)
     }
 }
+
+allprojects {
+    layout.buildDirectory.set(layout.projectDirectory.dir("build"))
+}

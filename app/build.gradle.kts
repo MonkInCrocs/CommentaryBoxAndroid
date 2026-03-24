@@ -9,11 +9,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.commentarybox"
+    namespace = "com.commentarybox.official"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.commentarybox"
+        applicationId = "com.commentarybox.official"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
@@ -38,7 +38,7 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -148,4 +148,11 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     coreLibraryDesugaring(libs.desugar.jdk.libs)
+
+    // Glance Widgets
+    implementation(libs.glance.appwidget)
+    implementation(libs.glance.preview)
+
+    // WorkManager
+    implementation(libs.work.runtime.ktx)
 }
